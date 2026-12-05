@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>理科マスター道場 v1｜中学受験・理科コンプリート</title>
+  <title>science_master v1｜中学受験・理科コンプリート</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) 設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="理科道場">
+  <meta name="apple-mobile-web-app-title" content="science_master">
 
   <!-- Google Fonts: Shippori Mincho & Zen Kaku Gothic New -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,7 +72,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
-            理科マスター道場 <span class="text-xs font-sans font-bold text-brand bg-brand-light px-1.5 py-0.5 rounded ml-1">v1</span>
+            science_master <span class="text-xs font-sans font-bold text-brand bg-brand-light px-1.5 py-0.5 rounded ml-1">v1</span>
           </h1>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全6分野・全220問コンプリート版</p>
         </div>
@@ -231,7 +231,7 @@
               🔀 シャッフル
             </button>
             <button type="button" id="btn-start-collapse" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold shadow-sm transition">
-              🚀 この条件で集中する（たたむ）
+              条件確定
             </button>
           </div>
         </div>
@@ -3029,7 +3029,7 @@
         .join('\n') || '  - （なし）';
 
       const lines = [
-        `【理科マスター道場 v1 学習結果レポート（v2設計・補強用）】`,
+        `【science_master v1 学習結果レポート（v2設計・補強用）】`,
         `対象プレイヤー：${name} ／ アプリ版：${APP_VERSION}`,
         `戦績サマリー：総合 ${stats.score}pt ／ 殿堂入り ${stats.mastered}/${QUESTIONS.length}問 ／ 確認中 ${stats.checking}問 ／ 要復習 ${stats.review}問（記憶抜け:${memoryCount}, 解き方ミス:${logicCount}）`,
         ``,
@@ -3039,7 +3039,7 @@
         `■ 要復習問題リスト（v2で類題・深掘り解説を厚くしたい候補）`,
         weakDetails.length > 0 ? weakDetails.join('\n') : '（要復習問題はまだありません）',
         ``,
-        `※このレポートをもとに、理科マスター道場 v2 の強化ポイントや追加問題セットを一緒に設計してください。`
+        `※このレポートをもとに、science_master v2 の強化ポイントや追加問題セットを一緒に設計してください。`
       ];
       return lines.join('\n');
     }
@@ -3083,7 +3083,7 @@
       document.getElementById('filter-toggle-bar').addEventListener('click', () => setFilterOpen(!state.isFilterOpen));
       document.getElementById('btn-start-collapse').addEventListener('click', () => {
         setFilterOpen(false);
-        showToast('出題条件をたたみました！集中して解こう');
+        showToast('条件を確定しました！');
       });
 
       document.querySelectorAll('.field-btn').forEach(btn => {
