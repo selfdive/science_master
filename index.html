@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>理科マスター道場 v1｜中学受験・理科コンプリート</title>
+
+  <!-- iOS ホーム画面追加 (Web Clip) 設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="理科道場">
+
+  <!-- Google Fonts: Shippori Mincho & Zen Kaku Gothic New -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F7F5F0',
+            card: '#FFFFFF',
+            sand: '#E4E0D8',
+            ink: '#26292E',
+            muted: '#646B73',
+            brand: { DEFAULT: '#1E4E68', dark: '#14384B', light: '#E8F2F7' },
+            bio: { DEFAULT: '#1E7A5C', light: '#E6F5EF' },
+            geo: { DEFAULT: '#2563EB', light: '#EFF6FF' },
+            chem: { DEFAULT: '#7C3AED', light: '#F3E8FF' },
+            phy: { DEFAULT: '#C96A1B', light: '#FDF1E6' },
+            exp: { DEFAULT: '#0D9488', light: '#CCFBF1' },
+            news: { DEFAULT: '#BE123C', light: '#FFE4E6' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body, button, input, select, textarea, span, p, div, a, label, li, code, pre {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+    }
+    h1, h2, .font-serif-title {
+      font-family: 'Shippori Mincho', serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-brand-light selection:text-brand">
+
+  <!-- =====================================================================
+       ヘッダー：タイトル・家族5人切替・定着サマリー・戦績カードボタン
+       ===================================================================== -->
+  <header class="bg-card/95 backdrop-blur-sm border-b border-sand sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 py-2 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center shrink-0 font-bold text-base shadow-sm">
+          🔬
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
+            理科マスター道場 <span class="text-xs font-sans font-bold text-brand bg-brand-light px-1.5 py-0.5 rounded ml-1">v1</span>
+          </h1>
+          <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全6分野・全220問コンプリート版</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <!-- 家族プレイヤー切替（5名） -->
+        <div class="flex items-center gap-1 bg-linen border border-sand rounded-full px-2.5 py-1">
+          <span class="text-xs" aria-hidden="true">👤</span>
+          <select
+            id="user-select"
+            aria-label="プレイヤー切替"
+            class="bg-transparent text-xs sm:text-sm font-bold text-brand focus:outline-none cursor-pointer pr-1"
+          >
+            <option value="Tomo">Tomo</option>
+            <option value="Aki">Aki</option>
+            <option value="Mika">Mika</option>
+            <option value="guest1">guest1</option>
+            <option value="guest2">guest2</option>
+          </select>
+        </div>
+
+        <!-- 定着率バッジ（PC/タブレット表示） -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-linen border border-sand text-xs tabular-nums">
+          <span class="text-muted">👑殿堂:</span>
+          <strong id="header-mastered-count" class="text-bio font-bold">0</strong>
+          <span class="text-sand">/</span>
+          <span class="text-muted">🌱確認:</span>
+          <strong id="header-checking-count" class="text-brand font-bold">0</strong>
+          <span class="text-sand">/</span>
+          <span class="text-muted">🔥復習:</span>
+          <strong id="header-review-count" class="text-phy font-bold">0</strong>
+        </div>
+
+        <!-- 戦績・弱点・v2レポートモーダルボタン -->
+        <button
+          id="open-stats-btn"
+          type="button"
+          class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs font-bold border border-sand bg-card hover:border-brand text-ink transition flex items-center gap-1.5"
+        >
+          <span>🏅</span>
+          <span>戦績・弱点</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       メインコンテンツ
+       ===================================================================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6 space-y-5">
+
+    <!-- 1. 折りたたみ式フィルターカード（全軸All対応） -->
+    <section class="bg-card rounded-2xl border border-sand shadow-sm overflow-hidden">
+      <button
+        id="filter-toggle-bar"
+        type="button"
+        aria-expanded="true"
+        aria-controls="filter-panel-body"
+        class="w-full px-4 sm:px-5 py-3 bg-linen/60 hover:bg-linen transition flex items-center justify-between gap-2 text-left"
+      >
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span class="text-xs font-bold text-brand shrink-0">⚙️ 出題条件</span>
+          <span id="filter-summary-pills" class="text-xs font-bold text-ink truncate">
+            All / 全単元 / All / 5問（選択クイズ）
+          </span>
+        </div>
+        <span id="filter-toggle-label" class="px-2.5 py-1 rounded-full bg-card border border-sand text-[11px] font-bold text-muted shrink-0">
+          ▲ たたむ
+        </span>
+      </button>
+
+      <div id="filter-panel-body" class="p-4 sm:p-5 border-t border-sand space-y-4">
+        <!-- 1. 分野を選ぶ -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-muted tracking-wider">1. 分野を選ぶ（全6分野＋All）</label>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" role="group" aria-label="分野選択">
+            <button type="button" data-field="All" class="field-btn py-2 px-1.5 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">All</button>
+            <button type="button" data-field="生物" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-bio">🌿生物</button>
+            <button type="button" data-field="地学" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-geo">🌍地学</button>
+            <button type="button" data-field="化学" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-chem">🧪化学</button>
+            <button type="button" data-field="物理" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-phy">📐物理</button>
+            <button type="button" data-field="実験" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-exp">🔬実験</button>
+            <button type="button" data-field="時事" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-news">📰時事</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <!-- 2. 単元を選ぶ -->
+          <div class="md:col-span-7 space-y-1.5">
+            <label for="unit-select" class="block text-xs font-bold text-muted tracking-wider">2. 単元を選ぶ（分野と連動）</label>
+            <select
+              id="unit-select"
+              class="w-full py-2 px-3 rounded-xl text-xs sm:text-sm font-medium bg-linen border border-sand text-ink focus:outline-none focus:border-brand"
+            ></select>
+          </div>
+
+          <!-- 3. 難易度レベル -->
+          <div class="md:col-span-5 space-y-1.5">
+            <label class="block text-xs font-bold text-muted tracking-wider">3. 難易度レベル</label>
+            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="難易度選択">
+              <button type="button" data-diff="All" class="diff-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">All</button>
+              <button type="button" data-diff="基本" class="diff-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-bio">★基本</button>
+              <button type="button" data-diff="応用" class="diff-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-phy">★★応用</button>
+            </div>
+          </div>
+
+          <!-- 4. 出題タイプ -->
+          <div class="md:col-span-6 space-y-1.5">
+            <label class="block text-xs font-bold text-muted tracking-wider">4. 出題タイプ</label>
+            <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="出題タイプ選択">
+              <button type="button" data-type="All" class="type-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">All</button>
+              <button type="button" data-type="知識フラッシュ" class="type-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate">⚡知識</button>
+              <button type="button" data-type="解き方ステップ" class="type-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate">📐解き方</button>
+              <button type="button" data-type="なぜ？理由" class="type-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate">🔍なぜ？</button>
+            </div>
+          </div>
+
+          <!-- 5. 出題コース -->
+          <div class="md:col-span-6 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-muted tracking-wider">5. 出題コース</label>
+              <span id="deck-summary-label" class="text-xs font-bold text-brand tabular-nums">5問出題</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="出題コース選択">
+              <button type="button" data-course="quick" class="course-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">5問</button>
+              <button type="button" data-course="standard" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">10問</button>
+              <button type="button" data-course="all" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">全問</button>
+              <button type="button" data-course="review" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-phy border-sand hover:border-phy">🔥弱点</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 弱点コース選択時のみ表示される「原因別」絞り込みバー -->
+        <div id="weak-reason-filter-bar" class="hidden bg-phy-light/70 border border-phy/25 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-phy">🔥 弱点の絞り込み：</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-weak-filter="all" class="weak-filter-btn px-2.5 py-1 rounded-lg font-bold bg-phy text-white transition">すべて</button>
+            <button type="button" data-weak-filter="memory" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">🧠 記憶抜け</button>
+            <button type="button" data-weak-filter="logic" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">📐 解き方ミス</button>
+            <button type="button" data-weak-filter="checking" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-brand transition">🌱 あと1回で殿堂</button>
+          </div>
+        </div>
+
+        <!-- 回答形式トグル ＆ たたんでスタート -->
+        <div class="pt-3 border-t border-sand flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-muted">回答形式：</span>
+            <div class="inline-flex rounded-lg bg-linen p-0.5 border border-sand">
+              <button type="button" id="mode-quiz-btn" class="px-3 py-1 rounded-md font-bold bg-card text-brand shadow-sm transition">選択クイズ</button>
+              <button type="button" id="mode-flash-btn" class="px-3 py-1 rounded-md font-medium text-muted hover:text-ink transition">一問一答フラッシュ</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button type="button" id="shuffle-restart-btn" class="px-3 py-2 rounded-xl bg-linen hover:bg-sand/50 text-ink font-bold border border-sand transition">
+              🔀 シャッフル
+            </button>
+            <button type="button" id="btn-start-collapse" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold shadow-sm transition">
+              🚀 この条件で集中する（たたむ）
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. メイン学習カードエリア -->
+    <section id="study-stage" class="bg-card rounded-2xl border border-sand shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-6 py-3 border-b border-sand bg-linen/50 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span id="q-progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand text-white tabular-nums">1 / 5</span>
+          <span id="q-diff-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-bio-light text-bio">★基本</span>
+          <span id="q-field-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-bio-light text-bio">生物</span>
+          <span id="q-unit-badge" class="text-xs font-bold text-ink">循環器官</span>
+          <span id="q-type-badge" class="text-[11px] px-2 py-0.5 rounded bg-card border border-sand text-muted">知識フラッシュ</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 ml-auto">
+          <span id="q-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-linen text-muted border border-sand">未回答</span>
+          <span id="q-pdf-ref" class="text-[11px] text-muted font-mono">PDF P.001</span>
+        </div>
+      </div>
+
+      <div class="w-full h-1.5 bg-linen">
+        <div id="study-progress-bar" class="h-full bg-brand transition-all duration-300" style="width: 20%;"></div>
+      </div>
+
+      <div id="question-body" class="p-5 sm:p-7 space-y-6">
+        <div class="space-y-3">
+          <p id="q-prompt" class="text-base sm:text-lg font-bold text-ink leading-relaxed"></p>
+          <div id="q-hint-box" class="hidden bg-linen/80 border border-sand rounded-xl px-4 py-2.5 text-xs sm:text-sm text-muted"></div>
+        </div>
+
+        <!-- 選択クイズモード -->
+        <div id="quiz-choices-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- フラッシュカードモード -->
+        <div id="flash-reveal-container" class="hidden text-center py-4">
+          <button
+            id="btn-reveal-answer"
+            type="button"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-brand hover:bg-brand-dark text-white font-bold text-sm sm:text-base shadow-sm transition"
+          >
+            💡 答えと解き方イメージを見る
+          </button>
+          <p class="text-xs text-muted mt-2">頭の中で答えを思い浮かべてからタップしよう！</p>
+        </div>
+
+        <!-- 解説・SVG図解・自己仕分けエリア -->
+        <div id="explanation-panel" class="hidden space-y-5 pt-5 border-t border-sand animate-fade-up">
+          <div id="answer-banner" class="rounded-xl p-4 border flex items-start gap-3">
+            <span id="answer-icon" class="text-2xl shrink-0">⭕</span>
+            <div class="space-y-1 min-w-0">
+              <div id="answer-verdict" class="text-xs font-bold uppercase tracking-wider">正解！</div>
+              <div id="answer-text" class="text-base sm:text-lg font-bold text-ink"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div class="md:col-span-6 bg-linen/70 rounded-2xl border border-sand p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-brand">🖼️ 記憶リンク図解</span>
+                <span class="text-[11px] text-muted">イメージで覚えよう</span>
+              </div>
+              <div id="svg-diagram-box" class="w-full flex items-center justify-center min-h-[140px]"></div>
+            </div>
+
+            <div class="md:col-span-6 bg-linen/70 rounded-2xl border border-sand p-4 space-y-2.5 flex flex-col justify-center">
+              <div class="text-xs font-bold text-brand">📝 解き方イメージ・覚え方ポイント</div>
+              <div id="explanation-steps" class="space-y-2 text-xs sm:text-sm text-ink leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- 記憶定着の3ボタン仕分け -->
+          <div class="bg-linen rounded-2xl p-4 border border-sand space-y-3">
+            <div class="text-center text-xs sm:text-sm font-bold text-ink">
+              今の理解度を仕分けしよう！（2回連続「完璧」で👑殿堂入り）
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button
+                id="btn-mark-memory"
+                type="button"
+                class="py-3 px-3 rounded-xl bg-card border-2 border-phy text-phy hover:bg-phy-light font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"
+              >
+                <span>🧠</span>
+                <span>記憶抜け（復習）</span>
+              </button>
+              <button
+                id="btn-mark-logic"
+                type="button"
+                class="py-3 px-3 rounded-xl bg-card border-2 border-amber-500 text-amber-700 hover:bg-amber-50 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"
+              >
+                <span>📐</span>
+                <span>解き方ミス（復習）</span>
+              </button>
+              <button
+                id="btn-mark-mastered"
+                type="button"
+                class="py-3 px-3 rounded-xl bg-bio hover:opacity-90 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>✨</span>
+                <span id="btn-mark-mastered-label">完璧！（覚えた）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 完了リザルト画面 -->
+      <div id="result-screen" class="hidden p-6 sm:p-10 text-center space-y-6 animate-fade-up">
+        <div class="text-5xl">🏆</div>
+        <div class="space-y-1.5">
+          <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-ink">セット完了！お疲れさま！</h2>
+          <p class="text-sm text-muted">あやふやな問題だけ潰すと、一気に得意科目になるよ！</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-linen rounded-xl p-3 border border-sand">
+            <div class="text-[11px] text-muted">今回解いた数</div>
+            <div id="res-total" class="text-xl font-bold text-ink tabular-nums mt-0.5">5</div>
+          </div>
+          <div class="bg-bio-light rounded-xl p-3 border border-bio/20">
+            <div class="text-[11px] text-bio font-bold">✨ 完璧</div>
+            <div id="res-mastered" class="text-xl font-bold text-bio tabular-nums mt-0.5">4</div>
+          </div>
+          <div class="bg-phy-light rounded-xl p-3 border border-phy/20">
+            <div class="text-[11px] text-phy font-bold">🔥 要復習</div>
+            <div id="res-review" class="text-xl font-bold text-phy tabular-nums mt-0.5">1</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-retry-review" type="button" class="px-5 py-3 rounded-xl bg-phy text-white font-bold text-sm hover:opacity-90 transition">
+            🔥 要復習だけすぐ解き直す
+          </button>
+          <button id="btn-retry-same" type="button" class="px-5 py-3 rounded-xl bg-brand text-white font-bold text-sm hover:bg-brand-dark transition">
+            🔁 もう1セット挑戦する
+          </button>
+        </div>
+      </div>
+
+      <!-- 下部ナビゲーション -->
+      <div id="stage-footer" class="px-4 sm:px-6 py-3 bg-linen/50 border-t border-sand flex items-center justify-between text-xs">
+        <button id="btn-prev-q" type="button" class="px-3 py-1.5 rounded-lg border border-sand bg-card hover:border-brand text-ink font-medium transition">
+          ← 前の問題
+        </button>
+        <span id="streak-indicator" class="font-bold text-brand tabular-nums">連続正解: 0</span>
+        <button id="btn-next-q" type="button" class="px-3 py-1.5 rounded-lg border border-sand bg-card hover:border-brand text-ink font-medium transition">
+          スキップ →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       モーダル：マイ戦績カード ＆ 分野別進捗 ＆ 要復習 ＆ v2作成用レポート出力
+       ===================================================================== -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-[1px] p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-card rounded-2xl border border-sand max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-4 border-b border-sand flex items-center justify-between">
+        <h2 class="font-serif-title text-base sm:text-lg font-bold text-ink">🏅 マイ戦績カード ＆ 弱点</h2>
+        <button id="close-stats-modal" type="button" class="text-muted hover:text-ink font-bold px-2 py-1">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+
+        <!-- 1. マイ戦績カード -->
+        <div class="bg-brand text-white rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-white/75 font-bold tracking-wider">PLAYER RECORD (v1)</div>
+              <div class="text-xl sm:text-2xl font-bold flex items-center gap-2 mt-0.5">
+                <span>👤</span>
+                <span id="stat-current-user-name">Tomo</span>
+              </div>
+            </div>
+            <div class="text-right tabular-nums">
+              <div class="text-[11px] text-white/75 font-bold">総合スコア</div>
+              <div class="text-2xl sm:text-3xl font-black tracking-tight">
+                <span id="stat-user-score">0</span>
+                <span class="text-xs font-bold ml-0.5">pt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/85 font-bold">👑 全問殿堂入りチャレンジ</span>
+              <span id="stat-mastery-ratio" class="font-bold tabular-nums">0 / 60問（0%）</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="stat-mastery-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+            <div class="bg-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-white/85">💪 弱点克服</span>
+              <strong id="stat-overcome" class="text-sm tabular-nums">0回</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-white/85">⚡ 最大連続正解</span>
+              <strong id="stat-max-streak" class="text-sm tabular-nums">0問</strong>
+            </div>
+          </div>
+          <div class="text-[10px] text-white/70 text-center">
+            配点：殿堂入り 100pt ／ 弱点克服 +50pt ／ 確認中 30pt ／ 最大連続 ×10pt
+          </div>
+        </div>
+
+        <!-- 2. 内訳ステータス（3枠） -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-bio-light rounded-xl p-2.5 border border-bio/20">
+            <div class="text-[11px] text-bio font-bold">👑 殿堂入り</div>
+            <div id="stat-mastered" class="text-xl font-bold text-bio tabular-nums">0</div>
+          </div>
+          <div class="bg-brand-light rounded-xl p-2.5 border border-brand/20">
+            <div class="text-[11px] text-brand font-bold">🌱 確認中(1回)</div>
+            <div id="stat-checking" class="text-xl font-bold text-brand tabular-nums">0</div>
+          </div>
+          <div class="bg-phy-light rounded-xl p-2.5 border border-phy/20">
+            <div class="text-[11px] text-phy font-bold">🔥 要復習</div>
+            <div id="stat-review" class="text-xl font-bold text-phy tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- 3. 分野別の殿堂入り進捗（6分野ミニバー） -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-muted tracking-wider">📚 分野別 殿堂入りマップ</h3>
+          <div id="field-progress-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+
+        <!-- 4. 要復習リスト -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-muted tracking-wider">🔥 要復習リスト（原因別）</h3>
+            <button id="btn-jump-weak-from-modal" type="button" class="text-[11px] font-bold text-phy hover:underline">
+              この弱点だけすぐ解く →
+            </button>
+          </div>
+          <div id="weak-list-box" class="bg-linen rounded-xl border border-sand p-3 max-h-44 overflow-y-auto space-y-1.5 text-xs">
+            <p class="text-muted">まだ要復習の問題はありません。</p>
+          </div>
+        </div>
+
+        <!-- 5. バージョン2作成用レポート出力（保護者様向け・PDCA引き継ぎ用） -->
+        <div class="bg-brand-light/60 border border-brand/20 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-brand">🚀 バージョン2作成用データ出力</span>
+            <span class="text-[10px] text-muted">v1結果を次版へ反映</span>
+          </div>
+          <p class="text-[11px] text-muted leading-relaxed">
+            v1で解いた結果（単元ごとの弱点傾向・記憶抜け／解き方ミス・要復習ID）をまとめます。コピーしてAIに送ると、弱点に特化したv2の追加問題や改修がスムーズに行えます。
+          </p>
+          <button
+            id="btn-export-v2-report"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold transition shadow-sm"
+          >
+            📤 v2作成用レポートをコピー
+          </button>
+        </div>
+
+        <!-- リセット導線 -->
+        <div class="pt-2 border-t border-sand flex justify-end">
+          <button id="btn-open-reset-confirm" type="button" class="text-xs text-muted hover:text-ink underline underline-offset-2">
+            <span id="reset-target-user-label">Tomo</span> の学習履歴をリセット
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-ink/50 p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-card rounded-2xl border border-sand max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <h3 class="font-serif-title text-base font-bold text-ink">
+        <span id="reset-modal-user-name">Tomo</span> の履歴をリセットしますか？
+      </h3>
+      <p class="text-xs text-muted leading-relaxed">このプレイヤーの殿堂入り・要復習・スコア記録が初期状態に戻ります（他の家族のデータは消えません）。</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-reset-cancel" type="button" class="py-2.5 rounded-xl border border-sand bg-linen text-ink text-xs font-bold">やめる</button>
+        <button id="btn-reset-ok" type="button" class="py-2.5 rounded-xl bg-phy text-white text-xs font-bold">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+    メッセージ
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SVG図解テンプレート（全6分野の重要図解を小学生向けに簡潔可視化）
+    // =========================================================================
+    const DIAGRAMS = {
+      heart: `
+        <svg viewBox="0 0 260 150" class="w-full max-w-[260px] h-auto">
+          <rect x="20" y="15" width="105" height="52" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="72" y="38" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369A1">右心房</text>
+          <text x="72" y="55" text-anchor="middle" font-size="9" fill="#0369A1">大静脈から入る</text>
+          <rect x="135" y="15" width="105" height="52" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+          <text x="187" y="38" text-anchor="middle" font-size="12" font-weight="bold" fill="#B91C1C">左心房</text>
+          <text x="187" y="55" text-anchor="middle" font-size="9" fill="#B91C1C">肺静脈から入る</text>
+          <rect x="20" y="75" width="105" height="60" rx="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+          <text x="72" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369A1">右心室</text>
+          <text x="72" y="120" text-anchor="middle" font-size="9" fill="#0369A1">肺へ(肺動脈・静脈血)</text>
+          <rect x="135" y="75" width="105" height="60" rx="8" fill="#FECACA" stroke="#DC2626" stroke-width="4"/>
+          <text x="187" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#991B1B">左心室 ★壁が厚い</text>
+          <text x="187" y="120" text-anchor="middle" font-size="9" fill="#991B1B">全身へ(大動脈・動脈血)</text>
+        </svg>`,
+      digestion: `
+        <svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+          <rect x="8" y="15" width="76" height="34" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+          <text x="46" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">炭水化物</text>
+          <rect x="92" y="15" width="76" height="34" rx="6" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.5"/>
+          <text x="130" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#9D174D">タンパク質</text>
+          <rect x="176" y="15" width="76" height="34" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="214" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730A3">脂 肪</text>
+          <text x="46" y="68" text-anchor="middle" font-size="9" fill="#334155">だ液・すい液・腸液</text>
+          <text x="130" y="68" text-anchor="middle" font-size="9" fill="#334155">胃液・すい液・腸液</text>
+          <text x="214" y="68" text-anchor="middle" font-size="9" fill="#334155">胆液(乳化)＋すい・腸</text>
+          <path d="M46 76 L46 92 M130 76 L130 92 M214 76 L214 92" stroke="#64748B" stroke-width="2"/>
+          <rect x="8" y="96" width="160" height="32" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="88" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#166534">小腸の毛細血管へ吸収</text>
+          <rect x="176" y="96" width="76" height="32" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+          <text x="214" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#5B21B6">リンパ管へ</text>
+        </svg>`,
+      eye_ear: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <circle cx="130" cy="65" r="50" fill="#FFFFFF" stroke="#1E4E68" stroke-width="2.5"/>
+          <ellipse cx="95" cy="65" rx="10" ry="24" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+          <text x="45" y="35" font-size="10" font-weight="bold" fill="#0369A1">水晶体(レンズ)</text>
+          <text x="32" y="50" font-size="9" fill="#475569">遠く→薄く / 近く→厚く</text>
+          <line x1="178" y1="30" x2="178" y2="100" stroke="#DC2626" stroke-width="3" stroke-dasharray="4 2"/>
+          <text x="190" y="68" font-size="11" font-weight="bold" fill="#DC2626">網膜</text>
+          <text x="188" y="83" font-size="9" fill="#64748B">光を電気信号へ</text>
+        </svg>`,
+      photosynthesis: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="15" y="18" width="105" height="94" rx="10" fill="#E6F5EF" stroke="#1E7A5C" stroke-width="2"/>
+          <text x="67" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E7A5C">☀️ 光合成 (昼)</text>
+          <text x="67" y="58" text-anchor="middle" font-size="10" fill="#334155">CO₂ ＋ 水 ＋ 日光</text>
+          <text x="67" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E7A5C">↓ 葉緑体</text>
+          <text x="67" y="96" text-anchor="middle" font-size="10" font-weight="bold" fill="#065F46">デンプン ＋ 酸素</text>
+          <rect x="140" y="18" width="105" height="94" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="192" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">🌙 呼吸 (1日中)</text>
+          <text x="192" y="58" text-anchor="middle" font-size="10" fill="#334155">デンプン ＋ 酸素</text>
+          <text x="192" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">↓ 全身の細胞</text>
+          <text x="192" y="96" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400E">エネルギー ＋ CO₂</text>
+        </svg>`,
+      plant_class: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="12" y="16" width="112" height="98" rx="10" fill="#E6F5EF" stroke="#1E7A5C" stroke-width="2"/>
+          <text x="68" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E7A5C">双子葉類（子葉2枚）</text>
+          <text x="68" y="56" text-anchor="middle" font-size="9.5" fill="#334155">葉：網目状（網状脈）</text>
+          <text x="68" y="74" text-anchor="middle" font-size="9.5" fill="#334155">茎：維管束が輪状</text>
+          <text x="68" y="92" text-anchor="middle" font-size="9.5" fill="#334155">根：主根と側根</text>
+          <rect x="136" y="16" width="112" height="98" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="192" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">単子葉類（子葉1枚）</text>
+          <text x="192" y="56" text-anchor="middle" font-size="9.5" fill="#334155">葉：平行（平行脈）</text>
+          <text x="192" y="74" text-anchor="middle" font-size="9.5" fill="#334155">茎：維管束バラバラ</text>
+          <text x="192" y="92" text-anchor="middle" font-size="9.5" fill="#334155">根：ひげ根</text>
+        </svg>`,
+      survival: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <line x1="36" y1="108" x2="236" y2="108" stroke="#475569" stroke-width="2"/>
+          <line x1="36" y1="18" x2="36" y2="108" stroke="#475569" stroke-width="2"/>
+          <path d="M36 24 Q190 26 218 106" fill="none" stroke="#1E7A5C" stroke-width="3"/>
+          <line x1="36" y1="24" x2="218" y2="106" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <path d="M36 24 Q55 96 218 106" fill="none" stroke="#C96A1B" stroke-width="3"/>
+          <text x="145" y="34" font-size="9.5" font-weight="bold" fill="#1E7A5C">晩死型（ヒト・アリ）</text>
+          <text x="132" y="64" font-size="9.5" font-weight="bold" fill="#2563EB">一定型（小鳥）</text>
+          <text x="68" y="95" font-size="9.5" font-weight="bold" fill="#C96A1B">早死型（魚類）</text>
+          <text x="136" y="123" text-anchor="middle" font-size="9" fill="#64748B">相対年齢 →</text>
+        </svg>`,
+      sun_altitude: `
+        <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto">
+          <line x1="20" y1="112" x2="240" y2="112" stroke="#475569" stroke-width="2"/>
+          <circle cx="55" cy="112" r="4" fill="#1E4E68"/>
+          <line x1="55" y1="112" x2="105" y2="24" stroke="#DC2626" stroke-width="2.5"/>
+          <text x="112" y="28" font-size="10" font-weight="bold" fill="#DC2626">夏至：基準＋23.4°</text>
+          <line x1="55" y1="112" x2="155" y2="45" stroke="#1E7A5C" stroke-width="2.5"/>
+          <text x="160" y="50" font-size="10" font-weight="bold" fill="#1E7A5C">春/秋：90°−緯度</text>
+          <line x1="55" y1="112" x2="195" y2="76" stroke="#2563EB" stroke-width="2.5"/>
+          <text x="196" y="80" font-size="10" font-weight="bold" fill="#2563EB">冬至：基準−23.4°</text>
+          <text x="55" y="128" text-anchor="middle" font-size="9" fill="#64748B">観測者</text>
+          <text x="225" y="128" text-anchor="middle" font-size="9" fill="#64748B">南</text>
+        </svg>`,
+      moon_eclipse: `
+        <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto">
+          <text x="130" y="20" text-anchor="middle" font-size="10" font-weight="bold" fill="#B45309">☀️ 日食（新月）：月が太陽をかくす</text>
+          <circle cx="42" cy="44" r="14" fill="#F59E0B"/>
+          <circle cx="130" cy="44" r="7" fill="#334155"/>
+          <circle cx="212" cy="44" r="11" fill="#3B82F6"/>
+          <text x="42" y="68" text-anchor="middle" font-size="9" fill="#475569">太陽</text>
+          <text x="130" y="68" text-anchor="middle" font-size="9" font-weight="bold" fill="#334155">月</text>
+          <text x="212" y="68" text-anchor="middle" font-size="9" fill="#1D4ED8">地球</text>
+          <line x1="20" y1="78" x2="240" y2="78" stroke="#E4E0D8" stroke-width="1"/>
+          <text x="130" y="95" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E4E68">🌕 月食（満月）：地球の影に月が入る</text>
+          <circle cx="42" cy="114" r="12" fill="#F59E0B"/>
+          <circle cx="130" cy="114" r="11" fill="#3B82F6"/>
+          <circle cx="212" cy="114" r="7" fill="#991B1B"/>
+          <text x="130" y="133" text-anchor="middle" font-size="9" font-weight="bold" fill="#1D4ED8">地球</text>
+          <text x="212" y="133" text-anchor="middle" font-size="9" fill="#991B1B">月(赤黒)</text>
+        </svg>`,
+      weather: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="14" y="16" width="108" height="98" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="68" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#B45309">高気圧（晴れ）</text>
+          <text x="68" y="56" text-anchor="middle" font-size="10" fill="#475569">空気がギュウギュウ</text>
+          <text x="68" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#D97706">↓ 下降気流</text>
+          <text x="68" y="98" text-anchor="middle" font-size="9" fill="#92400E">雲ができにくい</text>
+          <rect x="138" y="16" width="108" height="98" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="192" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369A1">低気圧（くも・雨）</text>
+          <text x="192" y="56" text-anchor="middle" font-size="10" fill="#475569">空気がスカスカ</text>
+          <text x="192" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284C7">↑ 上昇気流</text>
+          <text x="192" y="98" text-anchor="middle" font-size="9" fill="#075985">冷やされ雲ができる</text>
+        </svg>`,
+      neutralization: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="14" y="16" width="106" height="98" rx="8" fill="#F8FAFC" stroke="#7C3AED" stroke-width="1.8"/>
+          <text x="67" y="32" text-anchor="middle" font-size="9" font-weight="bold" fill="#6D28D9">アルカリ＋塩酸をたす</text>
+          <polyline points="28,96 68,52 108,52" fill="none" stroke="#7C3AED" stroke-width="3"/>
+          <text x="67" y="108" text-anchor="middle" font-size="8.5" fill="#475569">完全中和後は平坦！</text>
+          <rect x="140" y="16" width="106" height="98" rx="8" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.8"/>
+          <text x="193" y="32" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369A1">塩酸＋アルカリをたす</text>
+          <polyline points="154,96 192,58 232,40" fill="none" stroke="#0284C7" stroke-width="3"/>
+          <text x="193" y="108" text-anchor="middle" font-size="8.5" fill="#475569">中和後も固体が増える！</text>
+        </svg>`,
+      gas_collect: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="10" y="18" width="76" height="94" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+          <text x="48" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369A1">水上置換</text>
+          <text x="48" y="58" text-anchor="middle" font-size="9" fill="#334155">水に溶けにくい</text>
+          <text x="48" y="76" text-anchor="middle" font-size="9" font-weight="bold" fill="#0284C7">O₂・H₂・N₂</text>
+          <text x="48" y="96" text-anchor="middle" font-size="8.5" fill="#475569">基本の王様！</text>
+          <rect x="92" y="18" width="76" height="94" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <text x="130" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#B45309">上方置換</text>
+          <text x="130" y="58" text-anchor="middle" font-size="9" fill="#334155">水に溶け</text>
+          <text x="130" y="74" text-anchor="middle" font-size="9" fill="#334155">空気より軽い</text>
+          <text x="130" y="96" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#B45309">アンモニア</text>
+          <rect x="174" y="18" width="76" height="94" rx="8" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+          <text x="212" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#6D28D9">下方置換</text>
+          <text x="212" y="58" text-anchor="middle" font-size="9" fill="#334155">水に溶け</text>
+          <text x="212" y="74" text-anchor="middle" font-size="9" fill="#334155">空気より重い</text>
+          <text x="212" y="96" text-anchor="middle" font-size="9" font-weight="bold" fill="#6D28D9">塩素・HCl等</text>
+        </svg>`,
+      forces: `
+        <svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+          <rect x="95" y="50" width="70" height="40" rx="8" fill="#E8F2F7" stroke="#1E4E68" stroke-width="2"/>
+          <text x="130" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#1E4E68">おもり</text>
+          <line x1="130" y1="50" x2="130" y2="16" stroke="#1E7A5C" stroke-width="4"/>
+          <polygon points="130,8 123,20 137,20" fill="#1E7A5C"/>
+          <text x="144" y="28" font-size="10" font-weight="bold" fill="#1E7A5C">上向きの力</text>
+          <text x="144" y="42" font-size="9" fill="#475569">(弾性力・浮力・張力)</text>
+          <line x1="130" y1="90" x2="130" y2="124" stroke="#DC2626" stroke-width="4"/>
+          <polygon points="130,132 123,120 137,120" fill="#DC2626"/>
+          <text x="144" y="116" font-size="10" font-weight="bold" fill="#DC2626">下向きの力(重力)</text>
+          <text x="14" y="74" font-size="11" font-weight="bold" fill="#1E4E68">上 ＝ 下</text>
+        </svg>`,
+      buoyancy: `
+        <svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+          <rect x="40" y="38" width="180" height="88" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <rect x="95" y="24" width="70" height="56" rx="6" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+          <rect x="95" y="38" width="70" height="42" fill="#F59E0B" fill-opacity="0.35"/>
+          <text x="130" y="62" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400E">沈んだ体積</text>
+          <line x1="130" y1="80" x2="130" y2="108" stroke="#0284C7" stroke-width="3"/>
+          <polygon points="130,72 124,84 136,84" fill="#0284C7"/>
+          <text x="130" y="120" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369A1">浮力 ＝ おしのけた液体の重さ</text>
+        </svg>`,
+      pulley: `
+        <svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+          <line x1="40" y1="14" x2="220" y2="14" stroke="#475569" stroke-width="4"/>
+          <line x1="100" y1="14" x2="100" y2="68" stroke="#1E7A5C" stroke-width="3"/>
+          <line x1="150" y1="14" x2="150" y2="68" stroke="#1E7A5C" stroke-width="3"/>
+          <circle cx="125" cy="68" r="25" fill="#F1F5F9" stroke="#334155" stroke-width="2.5"/>
+          <line x1="125" y1="93" x2="125" y2="106" stroke="#DC2626" stroke-width="3"/>
+          <rect x="103" y="106" width="44" height="24" rx="4" fill="#FECACA" stroke="#DC2626" stroke-width="2"/>
+          <text x="125" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#991B1B">おもり</text>
+          <text x="58" y="48" font-size="10" font-weight="bold" fill="#1E7A5C">張力</text>
+          <text x="160" y="48" font-size="10" font-weight="bold" fill="#1E7A5C">張力</text>
+          <text x="125" y="72" text-anchor="middle" font-size="9" fill="#334155">動滑車</text>
+        </svg>`,
+      lever: `
+        <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto">
+          <line x1="25" y1="62" x2="235" y2="62" stroke="#1E4E68" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="120,65 110,92 130,92" fill="#64748B"/>
+          <text x="120" y="106" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">支点</text>
+          <text x="130" y="28" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E4E68">反時計回り(力×距離) ＝ 時計回り(力×距離)</text>
+        </svg>`,
+      circuit: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="18" y="20" width="95" height="90" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="65" y="42" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">電池＝階段</text>
+          <text x="65" y="64" text-anchor="middle" font-size="10" fill="#334155">直列2個 → 力 2</text>
+          <text x="65" y="84" text-anchor="middle" font-size="10" fill="#334155">並列2個 → 力 1</text>
+          <rect x="147" y="20" width="95" height="90" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="194" y="42" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369A1">電球＝壁</text>
+          <text x="194" y="64" text-anchor="middle" font-size="10" fill="#334155">直列2個 → 壁 2</text>
+          <text x="194" y="84" text-anchor="middle" font-size="10" fill="#334155">並列2個 → 壁 1/2</text>
+          <text x="130" y="70" text-anchor="middle" font-size="16" font-weight="bold" fill="#1E4E68">÷</text>
+        </svg>`,
+      lens: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <line x1="10" y1="68" x2="250" y2="68" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <ellipse cx="145" cy="68" rx="9" ry="44" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+          <circle cx="95" cy="68" r="3.5" fill="#DC2626"/>
+          <text x="95" y="84" text-anchor="middle" font-size="9" font-weight="bold" fill="#DC2626">焦点</text>
+          <circle cx="45" cy="68" r="3.5" fill="#1E4E68"/>
+          <text x="45" y="84" text-anchor="middle" font-size="9" font-weight="bold" fill="#1E4E68">2倍</text>
+          <text x="24" y="34" font-size="9" font-weight="bold" fill="#1E4E68">①小さい実像</text>
+          <text x="70" y="34" font-size="9" font-weight="bold" fill="#0369A1">②大きい実像</text>
+          <text x="120" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#DC2626">③焦点の内側→大きい虚像</text>
+        </svg>`,
+      earthquake: `
+        <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+          <rect x="14" y="18" width="110" height="94" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="69" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369A1">P波（初期微動）</text>
+          <text x="69" y="60" text-anchor="middle" font-size="10" fill="#334155">小さくて速い</text>
+          <text x="69" y="82" text-anchor="middle" font-size="10" font-weight="bold" fill="#0284C7">秒速 5〜7km</text>
+          <rect x="136" y="18" width="110" height="94" rx="8" fill="#FFE4E6" stroke="#BE123C" stroke-width="2"/>
+          <text x="191" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#BE123C">S波（主要動）</text>
+          <text x="191" y="60" text-anchor="middle" font-size="10" fill="#334155">大きくて遅い</text>
+          <text x="191" y="82" text-anchor="middle" font-size="10" font-weight="bold" fill="#BE123C">秒速 3〜5km</text>
+        </svg>`,
+      generic: `
+        <svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <rect x="20" y="18" width="220" height="84" rx="12" fill="#FFFFFF" stroke="#1E4E68" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="130" y="56" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E4E68">🔑 コア知識・公式カード</text>
+          <text x="130" y="78" text-anchor="middle" font-size="10" fill="#64748B">右のポイントを頭の中で図にしよう！</text>
+        </svg>`
+    };
+
+    // =========================================================================
+    // 2. 分野スタイル・設定（v1→v2 履歴引き継ぎ互換キー）
+    // =========================================================================
+    const APP_VERSION = 'v1.0-complete(全6分野・220問)';
+    const FAMILY_STORAGE_KEY = 'science_dojo_v1_family';
+    const FAMILY_MEMBERS = ['Tomo', 'Aki', 'Mika', 'guest1', 'guest2'];
+    const ALL_FIELDS = ['生物', '地学', '化学', '物理', '実験', '時事'];
+
+    const FIELD_STYLES = {
+      '生物': { badge: 'bg-bio-light text-bio', active: 'font-bold bg-bio text-white border-bio', bar: 'bg-bio' },
+      '地学': { badge: 'bg-geo-light text-geo', active: 'font-bold bg-geo text-white border-geo', bar: 'bg-geo' },
+      '化学': { badge: 'bg-chem-light text-chem', active: 'font-bold bg-chem text-white border-chem', bar: 'bg-chem' },
+      '物理': { badge: 'bg-phy-light text-phy', active: 'font-bold bg-phy text-white border-phy', bar: 'bg-phy' },
+      '実験': { badge: 'bg-exp-light text-exp', active: 'font-bold bg-exp text-white border-exp', bar: 'bg-exp' },
+      '時事': { badge: 'bg-news-light text-news', active: 'font-bold bg-news text-white border-news', bar: 'bg-news' }
+    };
+
+    // =========================================================================
+    // 3. マスター問題データ（ステップ2①：生物50問 ＋ 時事10問 ＝ 60問監査済）
+    //    ※すべて choices[0] を正解とし、表示時に自動シャッフルする安全設計
+    // =========================================================================
+    const QUESTIONS = [
+      // ==================== 🌿 生物：循環器官（5問：基本3 / 応用2） ====================
+      {
+        id: 'bio_01', field: '生物', unit: '循環器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.003',
+        prompt: '心臓の4つの部屋の名前のルールで、「房（心房）」と「室（心室）」はそれぞれどんな役割の部屋？',
+        choices: ['房＝血液が入ってくる入り口 ／ 室＝血液を送り出す奥の部屋', '房＝血液を送り出す部屋 ／ 室＝血液が入ってくる入り口', '房＝肺とつながる部屋 ／ 室＝全身とつながる部屋', '房＝動脈血の部屋 ／ 室＝静脈血の部屋'],
+        answerIndex: 0, diagram: 'heart',
+        steps: ['【部屋の名前】右・左は「自分から見て」右側・左側（図では左右が逆に見えるので注意！）。', '【房と室】「房」は心臓の入り口、「室」は血液を送り出す奥の部屋。']
+      },
+      {
+        id: 'bio_02', field: '生物', unit: '循環器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.006',
+        prompt: '4種類の血管の名前で、「動脈」と「静脈」を見分ける正しいルールは？',
+        choices: ['動脈＝心臓から出る血管 ／ 静脈＝心臓へ入る血管', '動脈＝酸素が多い血管 ／ 静脈＝酸素が少ない血管', '動脈＝全身とつながる血管 ／ 静脈＝肺とつながる血管', '動脈＝赤い血管 ／ 静脈＝青い血管'],
+        answerIndex: 0, diagram: 'heart',
+        steps: ['【大と肺】大＝全身とつながる、肺＝肺とつながる。', '【動と静】動＝勢いよく心臓から出る、静＝勢いを失って心臓へ入る！']
+      },
+      {
+        id: 'bio_03', field: '生物', unit: '循環器官', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.008',
+        prompt: '心臓の4つの部屋のうち、もっとも筋肉の壁が厚い部屋はどこ？また、その理由は？',
+        choices: ['左心室：遠くて広範囲な全身へ血液を送るため', '右心室：肺へ勢いよく血液を送るため', '左心房：肺から戻る血液を受け止めるため', '右心房：全身から戻る血液をためるため'],
+        answerIndex: 0, diagram: 'heart',
+        steps: ['右心房→右心室、左心房→左心室はすぐ隣なので大きな力は不要。', '右心室は近い「肺」へ。左心室は遠くて広範囲な「全身」へ送るため、最も厚い筋肉が必要！']
+      },
+      {
+        id: 'bio_04', field: '生物', unit: '循環器官', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.010',
+        prompt: '「肺動脈」と「肺静脈」を流れる血液の組み合わせとして正しいものはどれ？',
+        choices: ['肺動脈＝静脈血（黒っぽい赤） ／ 肺静脈＝動脈血（鮮やかな赤）', '肺動脈＝動脈血（鮮やかな赤） ／ 肺静脈＝静脈血（黒っぽい赤）', '両方とも動脈血（鮮やかな赤）が流れている', '両方とも静脈血（黒っぽい赤）が流れている'],
+        answerIndex: 0, diagram: 'heart',
+        steps: ['【超頻出ひっかけ】血管名（動脈＝出る）と血液名（動脈血＝酸素が多い）は別！', '肺動脈は「酸素をもらいに肺へ行く」ので静脈血。肺静脈は「肺で酸素をもらって帰る」ので動脈血！']
+      },
+      {
+        id: 'bio_05', field: '生物', unit: '循環器官', diff: '応用', type: '解き方ステップ', pdfPage: 'P.005',
+        prompt: '心臓がドクンドクンと拍動するとき、「右心房・左心房」と「右心室・左心室」はどのように連動して動く？',
+        choices: ['右心房と左心房が同時にしぼむとき、右心室と左心室は同時にふくらむ', '右心房と右心室が同時にしぼみ、そのあと左心房と左心室がしぼむ', '4つの部屋すべてが同時にしぼみ、同時にふくらむ', '左心室だけが動き、他の3つの部屋は動かない'],
+        answerIndex: 0, diagram: 'heart',
+        steps: ['【心臓のセット運動】上の2部屋（右心房・左心房）がセット、下の2部屋（右心室・左心室）がセットで交互に動く！', '心房がしぼんで血液を心室へ送り出す瞬間、心室はふくらんで血液を受け止める。']
+      },
+
+      // ==================== 🌿 生物：消化器官（6問：基本3 / 応用3） ====================
+      {
+        id: 'bio_06', field: '生物', unit: '消化器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.014',
+        prompt: '消化器官「基本の七五三」において、食べ物が通る【消化管7種】の正しい順番は？',
+        choices: ['口 → 食道 → 胃 → 十二指腸 → 小腸 → 大腸 → 肛門', '口 → 食道 → 胃 → 小腸 → 十二指腸 → 大腸 → 肛門', '口 → 気管 → 胃 → 十二指腸 → 小腸 → 大腸 → 肛門', '口 → 食道 → 肝臓 → 胃 → 小腸 → 大腸 → 肛門'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['【七五三】消化管7種・消化液5種・栄養素3種。', '食道は通るだけ、大腸は「水分吸収」、小腸は「消化と吸収」の主役！']
+      },
+      {
+        id: 'bio_07', field: '生物', unit: '消化器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.024',
+        prompt: '脂肪の消化を助ける「胆液（胆汁）」はどこで作られ、どこに貯められる？また、消化酵素はある？',
+        choices: ['肝臓で作られ、胆のうに貯められる（消化酵素なし）', '胆のうで作られ、肝臓に貯められる（リパーゼあり）', 'すい臓で作られ、胆のうに貯められる（消化酵素なし）', '胃せんから出され、十二指腸に貯められる（ペプシンあり）'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['胆液は「肝臓」で作られ、「胆のう」に貯められて十二指腸へ出る。', '【重要】消化酵素は含まない！脂肪を細かい粒にする（乳化）ことでリパーゼを助ける。']
+      },
+      {
+        id: 'bio_08', field: '生物', unit: '消化器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.025',
+        prompt: '5種類の消化液のうち、「炭水化物・タンパク質・脂肪」の3大栄養素すべてに作用する消化液の組み合わせは？',
+        choices: ['すい液 と 腸液', 'だ液 と 胃液', '胆液 と すい液', '胃液 と 腸液'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['だ液＝炭水化物のみ、胃液＝タンパク質のみ、胆液＝脂肪のみ。', 'すい液（十二指腸）と腸液（小腸）は3大栄養素すべてを分解できるオールラウンダー！']
+      },
+      {
+        id: 'bio_09', field: '生物', unit: '消化器官', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.019',
+        prompt: '炭水化物（デンプン）が最終的に「ブドウ糖」に分解されるとき、関わる消化酵素の正しい組み合わせは？',
+        choices: ['アミラーゼ（デンプン→麦芽糖）と マルターゼ（麦芽糖→ブドウ糖）', 'ペプシン（デンプン→ペプトン）と トリプシン（ペプトン→アミノ酸）', 'リパーゼ（デンプン→脂肪酸）と アミラーゼ', 'マルターゼ（デンプン→麦芽糖）と エレプシン（麦芽糖→ブドウ糖）'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['【炭水化物（縦の視点）】デンプン →(アミラーゼ:だ液/すい液)→ 麦芽糖 →(マルターゼ:すい液/腸液)→ ブドウ糖。', 'ブドウ糖は小腸の毛細血管から吸収される！']
+      },
+      {
+        id: 'bio_10', field: '生物', unit: '消化器官', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.020',
+        prompt: 'タンパク質が「ペプトン」を経て最終的に「アミノ酸」に分解される順番で、働く消化酵素3つを順に並べると？',
+        choices: ['ペプシン（胃液）→ トリプシン（すい液）→ エレプシン（腸液）', 'アミラーゼ（だ液）→ ペプシン（胃液）→ リパーゼ（腸液）', 'トリプシン（胃液）→ ペプシン（すい液）→ マルターゼ（腸液）', 'エレプシン（胃液）→ ペプシン（すい液）→ トリプシン（腸液）'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['【語尾に「シン」がつく＝タンパク質担当！】', '胃液（ペプシン・塩酸を含む強酸性）→ すい液（トリプシン）→ 腸液（エレプシン）でアミノ酸へ！']
+      },
+      {
+        id: 'bio_11', field: '生物', unit: '消化器官', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.021',
+        prompt: '脂肪がリパーゼによって分解された「脂肪酸とモノグリセリド」は、小腸のどこから吸収される？',
+        choices: ['リンパ管（他の2つは毛細血管）', '毛細血管（3大栄養素すべて同じ）', '大腸の壁から直接吸収される', '門脈を通って直接肝臓へ運ばれる'],
+        answerIndex: 0, diagram: 'digestion',
+        steps: ['炭水化物（ブドウ糖）とタンパク質（アミノ酸）→ 小腸の「毛細血管」へ。', '脂肪（脂肪酸＋モノグリセリド）だけが「リンパ管」へ吸収される！']
+      },
+
+      // ==================== 🌿 生物：感覚器官（5問：基本3 / 応用2） ====================
+      {
+        id: 'bio_12', field: '生物', unit: '感覚器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.029',
+        prompt: '目のつくりで、光の入る量を調整する部分と、光をキャッチして電気信号に変える部分の組み合わせは？',
+        choices: ['光の量調整＝虹彩（こうさい） ／ キャッチ＝網膜（もうまく）', '光の量調整＝角膜（かくまく） ／ キャッチ＝水晶体（すいしょうたい）', '光の量調整＝水晶体 ／ キャッチ＝硝子体（しょうしたい）', '光の量調整＝網膜 ／ キャッチ＝虹彩'],
+        answerIndex: 0, diagram: 'eye_ear',
+        steps: ['①角膜(透明な膜) → ②虹彩(光の量調整) → ③水晶体(レンズ) → ④硝子体(形を保つゼリー) → ⑤網膜(電気信号へ)。']
+      },
+      {
+        id: 'bio_13', field: '生物', unit: '感覚器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.030',
+        prompt: '耳のつくりで、鼓膜に伝わった空気の振動を増幅させる骨と、音の振動を電気信号に変える器官は？',
+        choices: ['増幅＝耳小骨（じしょうこつ） ／ 電気信号へ＝うずまき管', '増幅＝三半規管 ／ 電気信号へ＝外耳道', '増幅＝うずまき管 ／ 電気信号へ＝鼓膜', '増幅＝外耳道 ／ 電気信号へ＝耳小骨'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【音のルート】外耳道 → 鼓膜 → 耳小骨（振動を増幅） → うずまき管（さらに増幅＆電気信号へ） → 神経 → 脳。']
+      },
+      {
+        id: 'bio_14', field: '生物', unit: '感覚器官', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.030',
+        prompt: '耳の中にあって、音の聞き取りではなく「体の傾きや回転（バランス）」を感じる器官はどれ？',
+        choices: ['三半規管（さんはんきかん）', 'うずまき管', '耳小骨', '鼓膜'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['耳には「音を聞くセンサー（うずまき管）」と「体の傾き・回転センサー（三半規管）」の2つが入っている！']
+      },
+      {
+        id: 'bio_15', field: '生物', unit: '感覚器官', diff: '応用', type: '解き方ステップ', pdfPage: 'P.029',
+        prompt: '暗い部屋から明るい外へ出て、すぐ目の前の本（近く）を見たとき、目の「虹彩」と「水晶体」はどう変化する？',
+        choices: ['虹彩は狭まり、水晶体は厚くなる', '虹彩は広がり、水晶体は薄くなる', '虹彩は狭まり、水晶体は薄くなる', '虹彩は広がり、水晶体は厚くなる'],
+        answerIndex: 0, diagram: 'eye_ear',
+        steps: ['【STEP 1：明るさ→虹彩】明るいので光を減らすため「狭める」。', '【STEP 2：距離→水晶体】近くを見るので光を強く曲げるため「厚くする」（遠くは薄く）。']
+      },
+      {
+        id: 'bio_16', field: '生物', unit: '感覚器官', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.031',
+        prompt: '鼻と口（舌）の感覚器官で、それぞれ「におい」「味」をキャッチして電気信号に変える部位の名前は？',
+        choices: ['鼻＝嗅上皮（きゅうじょうひ） ／ 舌＝味蕾（みらい）', '鼻＝鼻腔（びくう） ／ 舌＝口腔（こうくう）', '鼻＝外鼻孔 ／ 舌＝表皮', '鼻＝味蕾 ／ 舌＝嗅上皮'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['鼻：外鼻孔→鼻腔→「嗅上皮」→神経→脳。', '口：口腔→舌の「味蕾」（甘・塩・苦・酸・うま味の5味）→神経→脳。']
+      },
+
+      // ==================== 🌿 生物：骨と筋肉（4問：基本2 / 応用2） ====================
+      {
+        id: 'bio_17', field: '生物', unit: '骨と筋肉', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.038',
+        prompt: '関節のつくりで、「筋肉と骨をつなぐ組織」と「関節の骨の表面をおおうやわらかい骨」の組み合わせは？',
+        choices: ['つなぐ＝けん ／ やわらかい骨＝軟骨（なんこつ）', 'つなぐ＝関節包 ／ やわらかい骨＝関節液', 'つなぐ＝軟骨 ／ やわらかい骨＝けん', 'つなぐ＝背骨 ／ やわらかい骨＝ろっ骨'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['関節5部位：①筋肉（伸び縮み）②けん（筋肉と骨をつなぐ）③軟骨（クッション）④関節液（すべりを良くする）⑤関節包（つつむ組織）。']
+      },
+      {
+        id: 'bio_18', field: '生物', unit: '骨と筋肉', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.040',
+        prompt: '自分の意思では動かすことができず、寝ている間も勝手に動き続けている筋肉（不随意筋）はどれ？',
+        choices: ['心臓の筋肉 と 胃や腸の筋肉', 'うでの筋肉 と 顔の筋肉', '足の筋肉 と 心臓の筋肉', '胃の筋肉 と ろっ骨の筋肉'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['動かせる筋肉＝手・足・顔などの筋肉。', '動かせない筋肉＝「心臓の筋肉」と「胃や腸（内臓）の筋肉」は寝ていても自動で動く！']
+      },
+      {
+        id: 'bio_19', field: '生物', unit: '骨と筋肉', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.039',
+        prompt: '人間の腕や足の骨は、付け根側は1本なのに、ひじ（ひざ）から先端側は2本になっている。その理由は？',
+        choices: ['ひじ（ひざ）から先をひねることができるようにするため', '骨の重さを半分にして軽くするため', '筋肉を1本だけつなげば済むようにするため', '関節液を2倍ためるため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['2本の骨がねじれるように動くことで、手のひらを返したりドアノブを回したりする「ひねる動き」が可能になる！']
+      },
+      {
+        id: 'bio_20', field: '生物', unit: '骨と筋肉', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.041',
+        prompt: '肺そのものには筋肉がないのに呼吸ができる理由として、息を【吸う】ときの正しい仕組みはどれ？',
+        choices: ['横隔膜などの筋肉がちぢんで下がり、肺がふくらむことで空気が吸い込まれる', '横隔膜がのびて上がり、肺がちぢむことで空気が吸い込まれる', '肺の細胞が自分でふくらんで空気を取り込む', '心臓のポンプが肺に空気を押し込む'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【吸う】①横隔膜をちぢめる（下がる）→ ②肺がふくらむ → ③空気が入る。', '【はく】①横隔膜をのばす（上がる）→ ②肺がちぢむ → ③空気が出る。']
+      },
+
+      // ==================== 🌿 生物：誕生（4問：基本2 / 応用2） ====================
+      {
+        id: 'bio_21', field: '生物', unit: '誕生', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.044',
+        prompt: 'ヒトの誕生までの5ステップの正しい順番はどれ？',
+        choices: ['精子＋卵子 → 受精卵 → 胚子（はいし） → 胎児 → 新生児', '精子＋卵子 → 胚子 → 受精卵 → 胎児 → 新生児', '精子＋卵子 → 受精卵 → 胎児 → 胚子 → 新生児', '受精卵 → 精子＋卵子 → 胚子 → 胎児 → 新生児'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['受精（精子＋卵子→受精卵）→ 細胞分裂（胚子）→ 着床（胎児）→ 誕生（新生児）。', '製造場所：精子は「精巣」（貯蔵は精嚢）、卵子は「卵巣」。']
+      },
+      {
+        id: 'bio_22', field: '生物', unit: '誕生', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.047',
+        prompt: '子宮の中で胎児を守る「胎児の環境3要素」のうち、母親から養分や酸素を胎児に受け渡す場所の名前は？',
+        choices: ['胎盤（たいばん）', '羊水（ようすい）', '卵管（らんかん）', '精嚢（せいのう）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['①胎盤：母親から養分や酸素を受け渡す場所（母親と胎児の血液は直接混ざらない）。', '②へそのお：胎盤と胎児をつなぐ管（胎児の血管が通る）。③羊水：衝撃から守る水。']
+      },
+      {
+        id: 'bio_23', field: '生物', unit: '誕生', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.046',
+        prompt: 'ヒトの受精卵は「どこで受精」し、どのくらいの時間をかけて「どこに着床」する？また受精から誕生までの期間は約何週？',
+        choices: ['卵管の先で受精 → 約1週間で子宮の壁に着床 → 約38週（約266日）で誕生', '子宮で受精 → 約1日で卵巣に着床 → 約20週で誕生', '卵巣で受精 → 約1ヶ月で子宮の壁に着床 → 約50週で誕生', '卵管の先で受精 → 約3週間で子宮に着床 → 約10週で誕生'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['移動路は「卵管」、目的地は「子宮の壁」（移動時間＝約1週間）。', '新生児の3知識：①約38週（約266日）②初めての肺呼吸＝産声 ③身長約50cm・体重約3,000g。']
+      },
+      {
+        id: 'bio_24', field: '生物', unit: '誕生', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.045',
+        prompt: 'ヒトの卵子の大きさは約0.14mm（精子は0.06mm）と、魚や鳥の卵に比べてとても小さい。その理由は？',
+        choices: ['卵子の中に養分をためる必要がなく、母親から胎盤を通して養分をもらって育つから', '受精から誕生までの期間が1週間と短いから', '卵子が1度に何万個も作られるから', '生まれてすぐ自分でえさを食べるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['鳥や魚は卵の中の養分（卵黄）だけで育つため大きいが、ヒト（哺乳類）は母親から養分をもらうため極小（0.14mm）！']
+      },
+
+      // ==================== 🌿 生物：昆虫の分類（5問：基本3 / 応用2） ====================
+      {
+        id: 'bio_25', field: '生物', unit: '昆虫の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.051',
+        prompt: '節足動物（昆虫・クモ・エビ）の「足の数」の組み合わせとして正しいものはどれ？',
+        choices: ['昆虫＝6本 ／ クモ＝8本 ／ エビ・カニ＝10本', '昆虫＝6本 ／ クモ＝6本 ／ エビ・カニ＝8本', '昆虫＝8本 ／ クモ＝6本 ／ エビ・カニ＝10本', '昆虫＝6本 ／ クモ＝10本 ／ エビ・カニ＝8本'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['昆虫（頭・胸・腹＋足6本）、クモ（足8本）、エビ・カニ（足10本）。クモは昆虫ではない！']
+      },
+      {
+        id: 'bio_26', field: '生物', unit: '昆虫の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.052',
+        prompt: '昆虫の7つの目のうち、「さなぎ」の時期がない【不完全変態】の3グループはどれ？',
+        choices: ['カメムシ目（セミ等）・トンボ目・バッタ目', '甲虫目・ハエ目・チョウ目', 'ハチ目・チョウ目・バッタ目', '甲虫目・トンボ目・ハチ目'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【完全変態（4目）】甲虫目・ハエ目・チョウ目・ハチ目（卵→幼虫→さなぎ→成虫）。', '【不完全変態（3目）】カメムシ目・トンボ目・バッタ目（さなぎなし！）。']
+      },
+      {
+        id: 'bio_27', field: '生物', unit: '昆虫の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.055',
+        prompt: '「左右に2枚だけの羽」をもつ目と、「針のような口（樹液や体液を吸う）」をもつ目の組み合わせは？',
+        choices: ['羽2枚＝ハエ目（ハエ・アブ・カ） ／ 針の口＝カメムシ目（セミ・アメンボ・タガメ）', '羽2枚＝トンボ目 ／ 針の口＝ハチ目', '羽2枚＝チョウ目 ／ 針の口＝甲虫目', '羽2枚＝バッタ目 ／ 針の口＝ハエ目'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['昆虫は基本「羽4枚」だが、ハエ目（ハエ・アブ・カ）だけは「2枚」！', 'セミ・アメンボ・タガメはみんな「カメムシ目」の仲間！']
+      },
+      {
+        id: 'bio_28', field: '生物', unit: '昆虫の分類', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.053',
+        prompt: '昆虫の「冬越しの仕方」について、正しい組み合わせはどれ？（カブトムシ／モンシロチョウ／テントウムシ／バッタ）',
+        choices: ['カブトムシ＝幼虫 ／ モンシロチョウ＝さなぎ ／ テントウムシ＝成虫 ／ バッタ＝卵', 'カブトムシ＝成虫 ／ モンシロチョウ＝幼虫 ／ テントウムシ＝卵 ／ バッタ＝さなぎ', 'カブトムシ＝卵 ／ モンシロチョウ＝成虫 ／ テントウムシ＝幼虫 ／ バッタ＝成虫', 'カブトムシ＝さなぎ ／ モンシロチョウ＝卵 ／ テントウムシ＝成虫 ／ バッタ＝幼虫'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【冬越し定番】卵＝バッタ・コオロギ・カマキリ・カイコガ ／ 幼虫＝カブトムシ・トンボ・セミ ／ さなぎ＝アゲハ・モンシロチョウ ／ 成虫＝テントウムシ・ミツバチ。']
+      },
+      {
+        id: 'bio_29', field: '生物', unit: '昆虫の分類', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.057',
+        prompt: '幼虫と成虫で生活スタイルが激変する昆虫のうち、「成虫になると何も食べない」昆虫の組み合わせは？',
+        choices: ['ホタル と カイコガ', 'カブトムシ と スズメバチ', 'モンシロチョウ と ハエ', 'カ と テントウムシ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['ホタル（幼虫はカワニナ・カタツムリを食べる→成虫は水だけ/何も食べない）、カイコガ（幼虫は桑の葉→成虫は何も食べない）。', 'スズメバチは幼虫が出す栄養液を成虫が食べる！']
+      },
+
+      // ==================== 🌿 生物：植物の分類（6問：基本3 / 応用3） ====================
+      {
+        id: 'bio_30', field: '生物', unit: '植物の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.065',
+        prompt: 'イネ・ユリ・アヤメなどの【単子葉類】に共通する「葉・茎・根」の特徴3点セットは？',
+        choices: ['葉脈が平行 ／ 維管束バラバラ ／ ひげ根', '葉脈が網目状 ／ 維管束が輪状 ／ 主根と側根', '葉脈が平行 ／ 維管束が輪状 ／ ひげ根', '葉脈が網目状 ／ 維管束バラバラ ／ 主根と側根'],
+        answerIndex: 0, diagram: 'plant_class',
+        steps: ['【単子葉類（子葉1枚）】平行脈・維管束バラバラ・ひげ根。', '【双子葉類（子葉2枚）】網状脈・維管束輪状・主根と側根。']
+      },
+      {
+        id: 'bio_31', field: '生物', unit: '植物の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.066',
+        prompt: 'マツ・スギ・ヒノキ・イチョウなどの【裸子植物】と、サクラ・アサガオなどの【被子植物】のちがいは？',
+        choices: ['裸子植物は胚珠がむき出し ／ 被子植物は胚珠が子房に包まれている', '裸子植物は花びらが離れている ／ 被子植物は花びらがつながっている', '裸子植物は子葉が1枚 ／ 被子植物は子葉が2枚', '裸子植物はすべて虫媒花 ／ 被子植物はすべて風媒花'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['「裸（はだか）」＝胚珠がむき出し、「被（かぶる）」＝胚珠が子房に包まれている！', '受粉後、子房→果実、胚珠→種子になる。']
+      },
+      {
+        id: 'bio_32', field: '生物', unit: '植物の分類', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.067',
+        prompt: '双子葉類のうち、花びらがつながっている【合弁花類】の科だけの組み合わせはどれ？',
+        choices: ['ヒルガオ科（アサガオ）・ナス科（トマト）・ウリ科（ヘチマ）・キク科（タンポポ）', 'アブラナ科（ダイコン）・バラ科（サクラ）・マメ科（エンドウ）', 'ユリ科（チューリップ）・イネ科（トウモロコシ）・アヤメ科', 'バラ科・キク科・アブラナ科'],
+        answerIndex: 0, diagram: 'plant_class',
+        steps: ['【合弁花4科】ヒルガオ科・ナス科・ウリ科・キク科（「ヒル・ナス・ウリ・キク」で覚える！）。', '【離弁花】アブラナ科・バラ科・マメ科・ブナ科。']
+      },
+      {
+        id: 'bio_33', field: '生物', unit: '植物の分類', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.060',
+        prompt: 'おしべだけの「雄花（おばな）」とめしべだけの「雌花（めばな）」が別々に咲く【単性花】の植物の組み合わせは？',
+        choices: ['ウリ科（ヘチマ・カボチャ）・トウモロコシ・ブナ科（クリ）・裸子植物（マツ・イチョウ）', 'アブラナ科（ダイコン）・バラ科（サクラ）・アサガオ', 'エンドウ・ジャガイモ・チューリップ', 'タンポポ・ヒマワリ・ユリ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【単性花（雄花と雌花が別）】ウリ科・ブナ科・トウモロコシ・裸子植物（マツ・スギ・イチョウ）が代表！']
+      },
+      {
+        id: 'bio_34', field: '生物', unit: '植物の分類', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.061',
+        prompt: '風で花粉を運ぶ【風媒花】の植物の組み合わせとして正しいものはどれ？',
+        choices: ['イネ科（イネ・ススキ・トウモロコシ）・ブナ科（ナラ・カシ）・裸子植物（マツ・スギ）', 'アブラナ科・バラ科・マメ科', 'ヒルガオ科・ナス科・ウリ科', 'ユリ科・アヤメ科・キク科'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['虫を呼ぶ必要がないため、きれいな花びらやみつを持たない「イネ科・ブナ科・裸子植物」が風媒花！']
+      },
+      {
+        id: 'bio_35', field: '生物', unit: '植物の分類', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.062',
+        prompt: '種子の中に胚乳（はいにゅう）をもつ【有胚乳種子】の代表グループはどれ？',
+        choices: ['単子葉類（イネ・トウモロコシ・ユリ）・カキ・アサガオ・裸子植物（マツ等）', 'マメ科（ダイズ・エンドウ）・アブラナ科（ダイコン）・クリ', 'ウリ科（カボチャ・ヘチマ）・キク科（ヒマワリ）', 'バラ科（リンゴ・モモ）・アブラナ科'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【覚え方のコツ】単子葉類＋裸子植物は有胚乳！双子葉類は基本「無胚乳（子葉に養分）」だが、アサガオ・カキ・トマトなどは有胚乳の例外！']
+      },
+
+      // ==================== 🌿 生物：長日植物/短日植物（4問：基本2 / 応用2） ====================
+      {
+        id: 'bio_36', field: '生物', unit: '長日植物/短日植物', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.070',
+        prompt: '「長日植物」と「短日植物」がそれぞれ花を咲かせる（花芽形成する）季節はいつごろ？',
+        choices: ['長日植物＝春〜夏（昼が長くなる時期） ／ 短日植物＝夏〜秋（昼が短くなる時期）', '長日植物＝夏〜秋 ／ 短日植物＝春〜夏', '長日植物＝冬のみ ／ 短日植物＝夏のみ', '両方とも昼の長さには関係なく気温だけで咲く'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['長日植物＝昼が長くなると咲く（春〜夏）。短日植物＝昼が短くなると咲く（夏〜秋）。', '中性植物＝昼の長さに関係なく気温などの条件で咲く！']
+      },
+      {
+        id: 'bio_37', field: '生物', unit: '長日植物/短日植物', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.072',
+        prompt: '次の植物のうち、【短日植物】（夏〜秋に咲く）だけの組み合わせはどれ？',
+        choices: ['コスモス・キク・アサガオ・ダイズ・イネ', 'アブラナ・ダイコン・ホウレンソウ・アヤメ・ムギ', 'ヒマワリ・キュウリ・トマト・エンドウ・トウモロコシ', 'アブラナ・コスモス・ヒマワリ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【短日5種】コスモス・キク・アサガオ・ダイズ・イネ。', '【長日5種】アブラナ・ダイコン・ホウレンソウ・アヤメ・ムギ。', '【中性5種】ヒマワリ・キュウリ・トマト・エンドウ・トウモロコシ。']
+      },
+      {
+        id: 'bio_38', field: '生物', unit: '長日植物/短日植物', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.076',
+        prompt: '短日植物の対照実験で、①「昼の中に少しだけ暗い時間（プチ夜）」を入れても咲いたが、②「長い夜の途中に少しだけ光（プチ昼）」を当てると咲かなくなった。これからわかることは？',
+        choices: ['花芽形成の本当の条件は「連続した夜の長さ」である', '花芽形成の本当の条件は「連続した昼の長さ」である', '花芽形成には1日の合計の日照時間だけが関係する', '短日植物は光をまったく当てなければ必ず咲く'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【実験B vs 実験C】昼を分断しても影響なし、夜を分断すると咲かない！', 'つまり植物は「連続する暗期（夜の長さ）」を測ってスイッチを入れている！']
+      },
+      {
+        id: 'bio_39', field: '生物', unit: '長日植物/短日植物', diff: '応用', type: '解き方ステップ', pdfPage: 'P.072',
+        prompt: '同じイネ科でも「ムギ」と「イネ」、同じマメ科でも「エンドウ」と「ダイズ」は開花タイプが違う。正しい組み合わせは？',
+        choices: ['ムギ＝長日・イネ＝短日 ／ エンドウ＝中性・ダイズ＝短日', 'ムギ＝短日・イネ＝長日 ／ エンドウ＝短日・ダイズ＝中性', '4つともすべて短日植物', '4つともすべて長日植物'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【入試で狙われるペア比較】', 'ムギ（春に穂が出る→長日）vs イネ（秋に実る→短日）。ダイズ（枝豆・秋→短日）vs エンドウ（中性）！']
+      },
+
+      // ==================== 🌿 生物：光合成（4問：基本2 / 応用2） ====================
+      {
+        id: 'bio_40', field: '生物', unit: '光合成', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.080',
+        prompt: '植物が葉緑体で「光合成」を行うときの原材料3つと、作られる生産物2つは？',
+        choices: ['原材料：二酸化炭素・水・日光 ／ 生産物：デンプン・酸素', '原材料：酸素・デンプン・日光 ／ 生産物：二酸化炭素・水', '原材料：二酸化炭素・酸素・水 ／ 生産物：デンプン・エネルギー', '原材料：水・窒素・日光 ／ 生産物：タンパク質・酸素'],
+        answerIndex: 0, diagram: 'photosynthesis',
+        steps: ['光合成は「デンプンを作る工場（葉緑体）」。', '呼吸は「デンプン＋酸素 → エネルギー＋二酸化炭素」を作る発電所（全身の細胞で1日中）！']
+      },
+      {
+        id: 'bio_41', field: '生物', unit: '光合成', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.083',
+        prompt: '気体の確かめ方で、「酸素」と「二酸化炭素」にそれぞれ反応する正しい組み合わせは？',
+        choices: ['酸素＝火のついた線香が激しく燃える ／ 二酸化炭素＝石灰水が白くにごる', '酸素＝石灰水が白くにごる ／ 二酸化炭素＝火のついた線香が激しく燃える', '酸素＝酸素自身が青白い炎で燃える ／ 二酸化炭素＝ヨウ素液が青紫色になる', '酸素＝火を近づけるとポンと鳴る ／ 二酸化炭素＝石灰水が透明になる'],
+        answerIndex: 0, diagram: 'photosynthesis',
+        steps: ['【注意】酸素自身は燃えない！ものの燃焼を助ける性質（助燃性）がある。', '石灰水（アルカリ性）は二酸化炭素で白くにごる。']
+      },
+      {
+        id: 'bio_42', field: '生物', unit: '光合成', diff: '応用', type: '解き方ステップ', pdfPage: 'P.082',
+        prompt: '十分に光が当たっている昼間の植物（光合成 ＞ 呼吸）で、見かけ上「植物から外へ出ていく気体」はどっち？',
+        choices: ['酸素（光合成で作る酸素が、呼吸で使う酸素より多いため）', '二酸化炭素（昼間は呼吸を止めているため）', '酸素と二酸化炭素がまったく同じ量出ていく', '気体は一切出入りしない'],
+        answerIndex: 0, diagram: 'photosynthesis',
+        steps: ['昼間も植物は「呼吸」をしている！', '光合成 ＞ 呼吸 のときは、差し引きで「二酸化炭素を吸い、酸素を出す」ように見える。']
+      },
+      {
+        id: 'bio_43', field: '生物', unit: '光合成', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.085',
+        prompt: '試験管A（ニラ・暗室）、B（ニラ・光あり）、C（エノキダケ・暗室）、D（エノキダケ・光あり）のうち、二酸化炭素が発生する試験管はどれ？',
+        choices: ['A・C・D の3つ（Bだけは光合成＞呼吸で二酸化炭素を吸収）', 'AとC の2つだけ（暗い試験管だけ発生）', 'BとD の2つだけ（光がある試験管だけ発生）', 'CとD の2つだけ（ニラは呼吸しないため）'],
+        answerIndex: 0, diagram: 'photosynthesis',
+        steps: ['ニラ（緑色植物）：暗室Aでは呼吸のみ→CO₂発生。光ありBでは光合成＞呼吸→CO₂は発生しない。', 'エノキダケ（菌類）：葉緑体がなく光合成できないので、暗室Cも光ありDも呼吸してCO₂発生！']
+      },
+
+      // ==================== 🌿 生物：食物連鎖（3問：基本2 / 応用1） ====================
+      {
+        id: 'bio_44', field: '生物', unit: '食物連鎖', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.087',
+        prompt: '食物連鎖における3種類の役割（生産者・消費者・分解者）の組み合わせとして正しいものは？',
+        choices: ['生産者＝植物（光合成） ／ 消費者＝動物 ／ 分解者＝細菌類・きのこ・カビ', '生産者＝草食動物 ／ 消費者＝肉食動物 ／ 分解者＝植物', '生産者＝細菌類 ／ 消費者＝植物 ／ 分解者＝動物', '生産者＝肉食動物 ／ 消費者＝草食動物 ／ 分解者＝ミジンコ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['生産者＝二酸化炭素からデンプンを作る。消費者＝食べる。分解者＝死骸やフンを二酸化炭素と水に分解する！']
+      },
+      {
+        id: 'bio_45', field: '生物', unit: '食物連鎖', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.093',
+        prompt: '水中の食物連鎖で、「植物プランクトン（生産者）」と「動物プランクトン（消費者）」の正しい組み合わせは？',
+        choices: ['植物＝ミカヅキモ・ケイソウ・アオミドロ ／ 動物＝ミジンコ・ゾウリムシ・ワムシ', '植物＝ミジンコ・ゾウリムシ ／ 動物＝ミカヅキモ・アオミドロ', '植物＝ケイソウ・ワムシ ／ 動物＝アオミドロ・ミジンコ', '植物＝ゾウリムシ・アオミドロ ／ 動物＝ケイソウ・ミジンコ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['緑色（葉緑体あり）で光合成する「ミカヅキモ・ケイソウ・アオミドロ」が植物プランクトン！']
+      },
+      {
+        id: 'bio_46', field: '生物', unit: '食物連鎖', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.094',
+        prompt: '食物連鎖のピラミッドで、殺虫剤（DDTなど）の有害物質が生態系に入ると、もっとも濃度が高くなるのはどの生物？',
+        choices: ['ピラミッドの頂点にいる大型の肉食動物（生物濃縮）', '個体数がもっとも多い生産者（植物）', '地中の分解者（細菌類）', 'すべての生物で濃度はまったく同じになる'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['大型の肉食動物は、多くの小動物を食べ続けるため、排出されにくい有害物質が体内にどんどん蓄積（濃度上昇）する！']
+      },
+
+      // ==================== 🌿 生物：生存曲線（2問：基本1 / 応用1） ====================
+      {
+        id: 'bio_47', field: '生物', unit: '生存曲線', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.097',
+        prompt: '生存曲線の3タイプで、「子どものときの死亡率が低く、寿命近くで急に減る【晩死型】」の代表は？',
+        choices: ['ヒトなどの大型哺乳類（親に守られて育つ）', 'サケなどの魚類（卵を大量に産む）', 'スズメなどの小型の鳥類（一定型）', 'カエルなどの両生類'],
+        answerIndex: 0, diagram: 'survival',
+        steps: ['晩死型＝大型哺乳類、一定型＝小型の鳥類・哺乳類、早死型＝魚類など一度に大量に産む生物。']
+      },
+      {
+        id: 'bio_48', field: '生物', unit: '生存曲線', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.098',
+        prompt: '一度に大量に卵を産む昆虫は「早死型」が多いが、アリやミツバチが例外的に【晩死型】になる理由は？',
+        choices: ['小さいうちは巣の中で集団に守られて育つため、幼いときの死亡率が低いから', '体が非常に大きく天敵がいないから', '寿命が人間と同じくらい長いから', '卵を1回に1個しか産まないから'],
+        answerIndex: 0, diagram: 'survival',
+        steps: ['【入試頻出の例外】巣の中で守られて育つアリ・ミツバチは、若い時期の死亡率が低く「晩死型」カーブを描く！']
+      },
+
+      // ==================== 🌿 生物：絶滅危惧種（2問：基本2） ====================
+      {
+        id: 'bio_49', field: '生物', unit: '絶滅危惧種', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.102',
+        prompt: 'すでに日本では絶滅してしまった【絶滅種】と、現在絶滅の恐れがある【絶滅危惧種】の正しい組み合わせは？',
+        choices: ['絶滅種＝ニホンカワウソ・ニホンオオカミ ／ 絶滅危惧種＝イリオモテヤマネコ・トキ・ヤンバルクイナ', '絶滅種＝トキ・ジュゴン ／ 絶滅危惧種＝ニホンオオカミ・キタタキ', '絶滅種＝イリオモテヤマネコ・コウノトリ ／ 絶滅危惧種＝ニホンカワウソ・マングース', '絶滅種＝アライグマ・ブラックバス ／ 絶滅危惧種＝アメリカザリガニ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【絶滅種】ニホンカワウソ・ニホンオオカミ・キタタキ等。', '【絶滅危惧種】イリオモテヤマネコ・ジュゴン・コウノトリ・ヤンバルクイナ・トキ。']
+      },
+      {
+        id: 'bio_50', field: '生物', unit: '絶滅危惧種', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.105',
+        prompt: '沖縄などに持ち込まれ、絶滅危惧種の「ヤンバルクイナ」などの在来種を捕食して問題になっている外来種と、持ち込まれた理由は？',
+        choices: ['マングース（ハブの駆除のため持ち込まれた）', 'アライグマ（ハブの駆除のため持ち込まれた）', 'ブラックバス（食用カエルのえさとして持ち込まれた）', 'アメリカザリガニ（ペット用として持ち込まれた）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['マングース＝ハブ駆除（昼行性で夜行性のハブと合わず在来種を捕食）。', 'アライグマ・アカミミガメ＝ペット用、ブラックバス＝釣り用、アメリカザリガニ＝食用カエルのえさ！']
+      },
+
+      // ==================== 📰 時事：大震災（5問：基本3 / 応用2） ====================
+      {
+        id: 'news_01', field: '時事', unit: '大震災', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.415',
+        prompt: '日本の3つの大震災（関東大震災・阪神淡路大震災・東日本大震災）が起きた年の正しい組み合わせは？',
+        choices: ['関東＝1923年 ／ 阪神・淡路＝1995年 ／ 東日本＝2011年', '関東＝1945年 ／ 阪神・淡路＝1995年 ／ 東日本＝2011年', '関東＝1923年 ／ 阪神・淡路＝1985年 ／ 東日本＝2011年', '関東＝1923年 ／ 阪神・淡路＝1995年 ／ 東日本＝2016年'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['関東大震災（1923年・大正・火災旋風）、阪神・淡路大震災（1995年・平成・建物倒壊と火災）、東日本大震災（2011年・平成・巨大津波と原発事故）。']
+      },
+      {
+        id: 'news_02', field: '時事', unit: '大震災', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.417',
+        prompt: '地震の「マグニチュード」と「震度」のちがいとして正しいものはどれ？',
+        choices: ['マグニチュード＝地震そのものの規模（エネルギー） ／ 震度＝ある場所での揺れの強さ', 'マグニチュード＝ある場所での揺れの強さ ／ 震度＝地震そのものの規模', 'マグニチュードは場所によって変わるが、震度は全国どこでも1つに決まる', 'マグニチュードが1増えるとエネルギーは2倍になる'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['マグニチュード（M）＝1つの地震に1つ（規模）。震度＝観測地点ごとの揺れの強さ（震源から近いほど基本は大きい）。']
+      },
+      {
+        id: 'news_03', field: '時事', unit: '大震災', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.420',
+        prompt: '30年以上ずっと貿易黒字だった日本が、2011年の東日本大震災をきっかけに一気に「貿易赤字」へ転落した最大の理由は？',
+        choices: ['原子力発電所が停止し、火力発電所をフル稼働させるためLNG（液化天然ガス）などを大量輸入したから', '日本の自動車工場がすべて海外へ移転したから', '水力発電所を大量に輸入したから', '外国人旅行者が急に増えすぎたから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['東日本大震災 → 原発停止 → 火力発電フル稼働（割合急増） → 燃料のLNG（液化天然ガス）を大量輸入 → 貿易赤字！この流れは入試超頻出。']
+      },
+      {
+        id: 'news_04', field: '時事', unit: '大震災', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.421',
+        prompt: '日本の発電量の割合について、東日本大震災前（2010年）と震災後（2014年）の変化として正しいものはどれ？',
+        choices: ['原子力が約25%からほぼ0%に激減し、火力が約66%から約87%へ急増した', '水力が約8%から50%以上へ急増し、火力が半分以下に減った', '原子力も火力も割合はほとんど変わらなかった', '太陽光発電が80%を占めるようになった'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['2010年：火力66%・原子力25%・水力8% → 2014年：火力87%・原子力ほぼ0%！グラフ読み取り問題で必ず出る。']
+      },
+      {
+        id: 'news_05', field: '時事', unit: '大震災', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.419',
+        prompt: '日本の外国人旅行者数が一時的に大きく落ち込んだ「3つの出来事（年）」の正しい組み合わせは？',
+        choices: ['リーマンショック(2008) ・ 東日本大震災(2011) ・ 新型コロナ(2020)', 'バブル崩壊(1991) ・ 阪神淡路(1995) ・ リーマンショック(2008)', '東日本大震災(2011) ・ 熊本地震(2016) ・ 東京五輪(2021)', '石油危機(1973) ・ リーマンショック(2008) ・ 新型コロナ(2020)'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['旅行者数が一気に減る3大要因＝①不景気（2008）②大震災（2011）③感染症（2020）！']
+      },
+
+      // ==================== 📰 時事：ノーベル賞（5問：基本3 / 応用2） ====================
+      {
+        id: 'news_06', field: '時事', unit: 'ノーベル賞', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.425',
+        prompt: '1949年に「中間子の存在の予想」で日本人初のノーベル物理学賞を受賞したのは誰？',
+        choices: ['湯川 秀樹（ゆかわ ひでき）', '山中 伸弥（やまなか しんや）', '吉野 彰（よしの あきら）', '真鍋 淑郎（まなべ しゅくろう）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['「日本人初」は絶対に押さえる！1949年 湯川秀樹（物理学賞）。']
+      },
+      {
+        id: 'news_07', field: '時事', unit: 'ノーベル賞', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.426',
+        prompt: 'ノーベル生理学・医学賞を受賞した「山中伸弥」さん、「大隅良典」さん、「本庶佑」さんの研究内容の正しい組み合わせは？',
+        choices: ['山中＝iPS細胞 ／ 大隅＝オートファジー ／ 本庶＝免疫によるがん治療', '山中＝免疫によるがん治療 ／ 大隅＝iPS細胞 ／ 本庶＝オートファジー', '山中＝リチウムイオン電池 ／ 大隅＝青色LED ／ 本庶＝ニュートリノ', '山中＝iPS細胞 ／ 大隅＝感染症治療薬 ／ 本庶＝気候モデル'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['2012 山中伸弥（iPS細胞）、2015 大村智（感染症治療法）、2016 大隅良典（オートファジー）、2018 本庶佑（免疫がん治療）！']
+      },
+      {
+        id: 'news_08', field: '時事', unit: 'ノーベル賞', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.429',
+        prompt: 'スマホや電気自動車に使われる「リチウムイオン二次電池の発明」で、2019年にノーベル化学賞を受賞したのは誰？',
+        choices: ['吉野 彰（よしの あきら）', '赤崎 勇・天野 浩・中村 修二', '梶田 隆章（かじた たかあき）', '石黒 一雄（カズオ・イシグロ）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['2019年化学賞＝吉野彰（リチウムイオン二次電池）。', '2014年物理学賞＝赤崎・天野・中村（青色LED）、2015年物理学賞＝梶田隆章（ニュートリノの質量）。']
+      },
+      {
+        id: 'news_09', field: '時事', unit: 'ノーベル賞', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.425',
+        prompt: '2021年に「大気・海洋の循環モデル（地球温暖化予測の基礎）」でノーベル物理学賞を受賞した日本出身の研究者は誰？',
+        choices: ['真鍋 淑郎（まなべ しゅくろう）', '梶田 隆章（かじた たかあき）', '大村 智（おおむら さとし）', '吉野 彰（よしの あきら）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['地球温暖化・気候変動のテーマと絡めて出題されやすい！2021年物理学賞＝真鍋淑郎さん。']
+      },
+      {
+        id: 'news_10', field: '時事', unit: 'ノーベル賞', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.428',
+        prompt: 'ノーベル平和賞について、2024年に受賞した日本の団体と、1974年に日本人個人として唯一受賞した人物の組み合わせは？',
+        choices: ['2024年＝日本原水爆被害者団体協議会（日本被団協） ／ 1974年＝佐藤栄作（非核三原則）', '2024年＝ICAN ／ 1974年＝緒方貞子', '2024年＝UNHCR ／ 1974年＝湯川秀樹', '2024年＝日本被団協 ／ 1974年＝マザー・テレサ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超重要時事】2024年平和賞＝日本被団協（核兵器のない世界を目指す活動）。', '1974年＝佐藤栄作（非核三原則）、2017年＝ICAN（核兵器禁止条約・日本は不参加）。']
+      },
+
+      // ==================== 🌍 地学：星座（6問：基本3 / 応用3） ====================
+      {
+        id: 'geo_01', field: '地学', unit: '星座', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.109',
+        prompt: '「夏の大三角」をつくる3つの一等星と星座の正しい組み合わせはどれ？',
+        choices: ['ベガ（こと座）・アルタイル（わし座）・デネブ（はくちょう座）', 'スピカ（おとめ座）・アルクトゥルス（うしかい座）・デネボラ（しし座）', 'ベテルギウス（オリオン座）・シリウス（おおいぬ座）・プロキオン（こいぬ座）', 'アンタレス（さそり座）・ベガ（こと座）・リゲル（オリオン座）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【夏の大三角＋2】こと座（ベガ）・わし座（アルタイル）・はくちょう座（デネブ）＋さそり座（アンタレス・赤）・いて座。', '夏の一等星は全部で4個！']
+      },
+      {
+        id: 'geo_02', field: '地学', unit: '星座', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.110',
+        prompt: '「冬の大三角」をつくる3つの一等星と、オリオン座にあるもう1つの青白い一等星の組み合わせは？',
+        choices: ['ベテルギウス・シリウス・プロキオン ／ オリオン座のもう1つはリゲル', 'アルデバラン・カペラ・ポルックス ／ オリオン座のもう1つはスピカ', 'ベガ・アルタイル・デネブ ／ オリオン座のもう1つはアンタレス', 'ベテルギウス・リゲル・カペラ ／ オリオン座のもう1つはシリウス'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【冬の大三角＋3】オリオン座（ベテルギウス・赤／リゲル・青白）、おおいぬ座（シリウス）、こいぬ座（プロキオン）。', 'さらにふたご座（ポルックス）・ぎょしゃ座（カペラ）・おうし座（アルデバラン）を加えて冬の一等星は7個！']
+      },
+      {
+        id: 'geo_03', field: '地学', unit: '星座', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.111',
+        prompt: '「秋の四辺形」を形づくる星座と、秋の星座に含まれる一等星の数として正しいものはどれ？',
+        choices: ['ペガスス座（＋アンドロメダ座・カシオペア座）／ 一等星はなし', 'しし座（＋おとめ座・うしかい座）／ 一等星は3個', 'さそり座（＋いて座・はくちょう座）／ 一等星は4個', 'オリオン座（＋おうし座・ふたご座）／ 一等星は7個'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【秋の四辺形＋1】ペガスス座・アンドロメダ座・カシオペア座。', '秋の星座の代表グループには一等星がないのが大きな特徴！']
+      },
+      {
+        id: 'geo_04', field: '地学', unit: '星座', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.108',
+        prompt: '「春の大三角」をつくる3つの星（スピカ・アルクトゥルス・デネボラ）のうち、じつは【一等星ではない（二等星）】星はどれ？',
+        choices: ['デネボラ（しし座の一等星はレグルス！）', 'スピカ（おとめ座）', 'アルクトゥルス（うしかい座）', '3つともすべて一等星である'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超頻出ひっかけ】春の大三角の「デネボラ」は二等星！', 'しし座の一等星は「レグルス」なので、春の一等星は「スピカ・アルクトゥルス・レグルス」の3個！']
+      },
+      {
+        id: 'geo_05', field: '地学', unit: '星座', diff: '応用', type: '解き方ステップ', pdfPage: 'P.114',
+        prompt: '星の明るさは1等級ちがうごとに約2.5倍ちがう。では、一等星は六等星（肉眼で見える最も暗い星）の何倍の明るさ？',
+        choices: ['100倍（5等級差で100倍）', '12.5倍（2.5 × 5）', '25倍（2.5 × 10）', '1000倍'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['1等級ちがうと約2.5倍（正確には約2.512倍）。', '1等星と6等星は「5等級差」 → 2.5 × 2.5 × 2.5 × 2.5 × 2.5 ≒ 100倍！']
+      },
+      {
+        id: 'geo_06', field: '地学', unit: '星座', diff: '応用', type: '解き方ステップ', pdfPage: 'P.118',
+        prompt: '冬の真夜中に「南の空」に見えていたオリオン座は、同じ冬の日の【明け方】にはどの方角の空に見える？',
+        hint: '星座も太陽と同じく「東から昇って南を通り、西へ沈む」よ！',
+        choices: ['西の空（地球の自転で1時間に15度ずつ西へ動くため）', '東の空', '北の空', '真上の空'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【STEP 1：季節】冬に太陽と反対側にあるオリオン座は、真夜中に南中（南の空）する。', '【STEP 2：時刻】真夜中→明け方（約6時間後）には90度西へ進むので「西の空」に沈む直前に見える！']
+      },
+
+      // ==================== 🌍 地学：月の満ち欠け（5問：基本3 / 応用2） ====================
+      {
+        id: 'geo_07', field: '地学', unit: '月の満ち欠け', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.119',
+        prompt: '月が満ち欠けして見える正体として、正しい説明はどれ？',
+        choices: ['月の太陽側の半分が光っており、地球から見る角度によって光っている部分の割合が変わるから', '月自身が自分で光ったり消えたりしているから', '地球の影が毎日月に当たって隠しているから', '太陽と月の間に雲が入って隠しているから'],
+        answerIndex: 0, diagram: 'moon_eclipse',
+        steps: ['月はいつでも太陽側半分が光り、反対側半分は暗闇と同化して見えない。', '地球の影で欠けるのは「月食」のときだけ！普段の満ち欠けとは別もの！']
+      },
+      {
+        id: 'geo_08', field: '地学', unit: '月の満ち欠け', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.122',
+        prompt: '地球を北極点の上から見たとき（反時計回りに自転）、太陽の光が当たっている側（昼）から暗い側（夜）へ変わる境目の時間帯はいつ？',
+        choices: ['夕方', '明け方', '真夜中', '真昼間'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['北極の上から見て「反時計回り」に回転する！', '明→暗の境目＝夕方 ／ 暗のどまんなか＝真夜中 ／ 暗→明の境目＝明け方 ／ 明のどまんなか＝真昼間。']
+      },
+      {
+        id: 'geo_09', field: '地学', unit: '月の満ち欠け', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.123',
+        prompt: '地球の図の上で「方角」を読み取るとき、地球上のどの場所にいる人にとっても【北】はどちらの方向？',
+        choices: ['北極点がある方向', '常に図の上方向', '常に太陽がある方向', '常に月がある方向'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【鉄則】誰にとっても「北＝北極の方向」！', '北を正面に向いたとき、後ろが南、右が東、左が西になる。']
+      },
+      {
+        id: 'geo_10', field: '地学', unit: '月の満ち欠け', diff: '応用', type: '解き方ステップ', pdfPage: 'P.128',
+        prompt: '【夕方ごろ】に「西の空」に細く光って見える三日月は、右側と左側のどちらが光って見える？',
+        hint: '太陽は西の地平線に沈んだばかり。月を照らしている太陽はどっち側にある？',
+        choices: ['右側（太陽がある西側＝右側が光る）', '左側（東側が光る）', '上側だけが光る', '全体が丸く光る'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【STEP 1】夕方の西の空では、太陽はすぐ右下（西の地平線付近）にある。', '【STEP 2】月は必ず「太陽がある側」が光る！だから三日月は右側（右下側）が光って見える！']
+      },
+      {
+        id: 'geo_11', field: '地学', unit: '月の満ち欠け', diff: '応用', type: '解き方ステップ', pdfPage: 'P.120',
+        prompt: '「上弦の月（右半分が光る半月）」と「下弦の月（左半分が光る半月）」がそれぞれ【南中（真南の空）】する時間帯はいつ？',
+        choices: ['上弦の月＝夕方（18時ごろ） ／ 下弦の月＝明け方（6時ごろ）', '上弦の月＝明け方（6時ごろ） ／ 下弦の月＝夕方（18時ごろ）', '上弦の月＝真夜中（0時ごろ） ／ 下弦の月＝真昼間（12時ごろ）', '両方とも真夜中（0時ごろ）に南中する'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['新月＝真昼南中 → 上弦の月＝夕方南中 → 満月＝真夜中南中 → 下弦の月＝明け方南中！', '夕方に見上げると右半分が光る「上弦の月」が南の空にあるよ。']
+      },
+
+      // ==================== 🌍 地学：太陽の動き（5問：基本2 / 応用3） ====================
+      {
+        id: 'geo_12', field: '地学', unit: '太陽の動き', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.131',
+        prompt: '太陽が1日のうちで「真南の空にきて、もっとも高くなった瞬間」のことを何という？また、そのときの地平線からの角度を何という？',
+        choices: ['南中（なんちゅう） ／ 南中高度', '日食 ／ 北極高度', '公転 ／ 地軸の傾き', '夏至 ／ 緯度'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['天体は東から昇り、真南を通過（南中）し、西へ沈む。', '南中したときの地平線からの角度が「南中高度」！']
+      },
+      {
+        id: 'geo_13', field: '地学', unit: '太陽の動き', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.134',
+        prompt: '春分・秋分の日、北半球（日本など）での太陽の南中高度を求める基本公式はどれ？',
+        choices: ['90度 − その場所の緯度', '90度 ＋ その場所の緯度', '90度 − 23.4度', '180度 − その場所の緯度'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['春分・秋分は地軸の傾きの影響がゼロ！', '赤道（緯度0°）で真上90°、北へ行くほど低くなるので「北半球＝90度 − 緯度」！']
+      },
+      {
+        id: 'geo_14', field: '地学', unit: '太陽の動き', diff: '応用', type: '解き方ステップ', pdfPage: 'P.138',
+        prompt: '東京（北緯35度）における「春分・秋分」「夏至」「冬至」の太陽の南中高度を、地軸の傾き23.4度を使って計算すると？（小数第1位まで）',
+        hint: 'まず春分・秋分の基準（90−35）を出してから、±23.4度しよう！',
+        choices: ['春/秋＝55.0度 ／ 夏至＝78.4度 ／ 冬至＝31.6度', '春/秋＝35.0度 ／ 夏至＝58.4度 ／ 冬至＝11.6度', '春/秋＝55.0度 ／ 夏至＝65.0度 ／ 冬至＝45.0度', '春/秋＝90.0度 ／ 夏至＝113.4度 ／ 冬至＝66.6度'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['【STEP 1：基準（春分・秋分）】90° − 35° ＝ 55.0°。', '【STEP 2：夏至】55.0° ＋ 23.4° ＝ 78.4°。', '【STEP 3：冬至】55.0° − 23.4° ＝ 31.6°！']
+      },
+      {
+        id: 'geo_15', field: '地学', unit: '太陽の動き', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.136',
+        prompt: '夏至のときに北半球の太陽の南中高度が23.4度高くなり、冬至のときに23.4度低くなる根本的な理由は？',
+        choices: ['地球の地軸が公転面に対して23.4度傾いたまま太陽のまわりを公転しているから', '夏は太陽が地球に近づき、冬は太陽が地球から遠ざかるから', '地球の自転のスピードが夏と冬で変わるから', '太陽そのものが北や南へ移動しているから'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['【超重要】夏は北半球が太陽側に23.4°傾く → 南中高度＋23.4°！', '冬は北半球が太陽と反対側に23.4°傾く → 南中高度−23.4°！']
+      },
+      {
+        id: 'geo_16', field: '地学', unit: '太陽の動き', diff: '応用', type: '解き方ステップ', pdfPage: 'P.133',
+        prompt: '春分・秋分の日に、南半球のシドニー（南緯34度）から太陽を観察すると、太陽はどの方角の空に見え、南中高度は何度？',
+        choices: ['北の空に見え、高度は56度（90° − 34°）', '南の空に見え、高度は56度（90° − 34°）', '北の空に見え、高度は34度', '真上（90度）に見える'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['赤道より南にある南半球では、太陽は「北の空」を通る！', '地平線からの高さ（高度）は北半球と同じく 90° − 緯度34° ＝ 56°。']
+      },
+
+      // ==================== 🌍 地学：四季（4問：基本2 / 応用2） ====================
+      {
+        id: 'geo_17', field: '地学', unit: '四季', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.141',
+        prompt: '日本で太陽が「真東」から昇って「真西」に沈むのはいつ？また、夏至の日の出・日の入りは真東・真西よりどちら寄り？',
+        choices: ['春分・秋分が真東→真西 ／ 夏至は「北寄り」から昇り「北寄り」に沈む', '夏至が真東→真西 ／ 冬至は北寄りから昇る', '春分・秋分が真東→真西 ／ 夏至は「南寄り」から昇り「南寄り」に沈む', '毎日必ず真東から昇り真西に沈む'],
+        answerIndex: 0, diagram: 'sun_altitude',
+        steps: ['春分・秋分＝真東から真西（軌跡の長さは中くらい）。', '夏至＝北寄りから昇り北寄りへ沈む（軌跡が最も長く、昼が長い）。冬至＝南寄り（最も短い）。']
+      },
+      {
+        id: 'geo_18', field: '地学', unit: '四季', diff: '基本', type: '解き方ステップ', pdfPage: 'P.146',
+        prompt: '東京の「日の出〜日の入りまでの時間（昼の長さ）」の目安として、夏至と冬至の正しい組み合わせは？',
+        choices: ['夏至＝約14時間35分（長い） ／ 冬至＝約9時間45分（短い）', '夏至＝約12時間 ／ 冬至＝約12時間', '夏至＝約9時間45分 ／ 冬至＝約14時間35分', '夏至＝約20時間 ／ 冬至＝約4時間'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['夏至は14時間半ほどとやたら長く、冬至は9時間45分ほどとやたら短い！', '春分・秋分は約12時間8〜9分。時刻表から季節を当てる問題で即判別できる！']
+      },
+      {
+        id: 'geo_19', field: '地学', unit: '四季', diff: '応用', type: '解き方ステップ', pdfPage: 'P.142',
+        prompt: '棒を立てて1日の影の先端を結んだとき、「南中時の影が最も短く、影の先端が描くカーブが棒（南）側にそり返る」のはどの季節？',
+        choices: ['夏至（太陽が高く北寄りから昇って沈むため）', '冬至（太陽が低いため）', '春分・秋分（影の先端は一直線になる）', 'すべての季節で影の形は同じ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【影の鉄則】影は太陽の反対側にできる！', '春分・秋分＝影の先端は東西の一直線。夏至＝南中時の影が一番短く、朝夕の影が南側へ伸びる。冬至＝影が一番長く、北側へ伸びる。']
+      },
+      {
+        id: 'geo_20', field: '地学', unit: '四季', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.149',
+        prompt: '春分の日・秋分の日は昼と夜が同じはずなのに、実際の日の出〜日の入り時間は「約12時間10分」と少し昼の方が長い。その理由は？',
+        choices: ['日の出は「太陽の上端が出た瞬間」、日の入りは「太陽の上端が完全に沈んだ瞬間」と定義されているから（＋光の屈折）', '春分・秋分の日は地球の自転が遅くなるから', '東京が北緯35度にあるから', '時計の誤差が10分あるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['太陽の中心ではなく「頭が見えた瞬間＝日の出」「お尻が見えなくなった瞬間＝日の入り」！', '太陽の直径分＋大気の屈折のぶんだけ、昼が約10分長くなる！']
+      },
+
+      // ==================== 🌍 地学：自転と公転（4問：基本2 / 応用2） ====================
+      {
+        id: 'geo_21', field: '地学', unit: '自転と公転', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.152',
+        prompt: '地球の「自転」と「公転」の回転スピード（角度）の正しい組み合わせはどれ？',
+        choices: ['自転＝1時間で15度（1日1回転） ／ 公転＝1ヶ月で30度・1日で約1度（1年1回転）', '自転＝1時間で30度 ／ 公転＝1ヶ月で15度', '自転＝1年で1回転 ／ 公転＝1日で1回転', '自転＝1時間で1度 ／ 公転＝1ヶ月で15度'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【自転＝コマ】360° ÷ 24時間 ＝ 1時間で15度！', '【公転＝トラック】360° ÷ 12ヶ月 ＝ 1ヶ月で30度（360° ÷ 365日 ≒ 1日約1度）！']
+      },
+      {
+        id: 'geo_22', field: '地学', unit: '自転と公転', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.153',
+        prompt: '次の現象のうち、地球の【公転】によって起こる現象だけの組み合わせはどれ？',
+        choices: ['四季の変化・昼と夜の長さの変化・季節によって見える星座が変わること', '太陽が東から昇り西に沈む・星座が1時間で15度動く', '月が東から昇り西に沈む・1日に1回南中する', '海風と陸風の交代・1日の気温変化'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超シンプル見分け法】1日単位の変化＝自転！ 1年単位の変化＝公転！']
+      },
+      {
+        id: 'geo_23', field: '地学', unit: '自転と公転', diff: '応用', type: '解き方ステップ', pdfPage: 'P.152',
+        prompt: '同じ星座を「1ヶ月後の同じ時刻」に観察すると、その星座は1ヶ月前よりどちらの向きに何度動いて見える？',
+        hint: '1ヶ月で公転30度＝毎日同じ時刻に見ると2時間分早く西へ進むよ！',
+        choices: ['西の向きに30度進む（同じ位置に見える時刻は2時間早くなる）', '東の向きに30度もどる', '西の向きに15度進む', '同じ時刻ならまったく動かない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['公転で1ヶ月＝30度、星は西へ進んだ位置に見える。', '自転は1時間15度なので、30°÷15°＝2時間！つまり1ヶ月後には「2時間早く」同じ位置に来る！']
+      },
+      {
+        id: 'geo_24', field: '地学', unit: '自転と公転', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.154',
+        prompt: '夏の星座（さそり座など）が「冬」の夜に見えない理由は？',
+        choices: ['地球が公転して太陽の反対側へ移動するため、冬は夏の星座が太陽の方向（昼の空）にあるから', '冬はさそり座の星が光るのを止めるから', '冬は地球の自転の向きが逆になるから', 'さそり座が地球から遠ざかって消えるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['季節の星座＝その季節に「太陽と反対側（夜の空）」にある星座。', '反対の季節には太陽と同じ方向（昼の空）にあるため、太陽の光がまぶしくて見えない！']
+      },
+
+      // ==================== 🌍 地学：日食と月食（4問：基本2 / 応用2） ====================
+      {
+        id: 'geo_25', field: '地学', unit: '日食と月食', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.157',
+        prompt: '「日食」と「月食」が起きるときの、太陽・地球・月の並び順と月の形の正しい組み合わせは？',
+        choices: ['日食：太陽−月−地球（新月） ／ 月食：太陽−地球−月（満月）', '日食：太陽−地球−月（満月） ／ 月食：太陽−月−地球（新月）', '日食：月−太陽−地球（上弦） ／ 月食：太陽−地球−月（下弦）', '両方とも新月の日に起こる'],
+        answerIndex: 0, diagram: 'moon_eclipse',
+        steps: ['【日食】月そのものが太陽を隠す（新月）。皆既日食のときは普段見えない「コロナ」が見える！', '【月食】地球の影に月が入る（満月）。皆既月食の月は赤黒く見える！']
+      },
+      {
+        id: 'geo_26', field: '地学', unit: '日食と月食', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.162',
+        prompt: '新月や満月は毎月やってくるのに、日食や月食が毎月起きない理由は？',
+        choices: ['月の公転面（通り道）が地球の公転面に対して少し傾いているから', '月が毎月ランダムにスピードを変えるから', '太陽の大きさが毎月変わるから', '地球の自転軸が毎月ひっくり返るから'],
+        answerIndex: 0, diagram: 'moon_eclipse',
+        steps: ['上から見ると一直線でも、横から見ると月が少し上や下にズレている！', '月の公転面と地球の公転面がぴったり重なったときだけ日食・月食が起こる！']
+      },
+      {
+        id: 'geo_27', field: '地学', unit: '日食と月食', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.163',
+        prompt: '太陽が完全に隠れる「皆既日食」と、太陽のフチがリング状に残る「金環日食」のちがいが生まれる理由は？',
+        choices: ['月と地球の距離が変わるため（月が近いと大きく見えて皆既日食、遠いと小さく見えて金環日食）', '月の大きさが季節によって縮んだり膨らんだりするから', '観測する場所の気温がちがうから', '地球の影の大きさが変わるから'],
+        answerIndex: 0, diagram: 'moon_eclipse',
+        steps: ['月の公転軌道は少し楕円！地球に近いとき（約36万km）＝月が大きく見えて「皆既日食」。', '遠いとき（約41万km）＝月が小さく見えて太陽のふちがリング状に残る「金環日食」！']
+      },
+      {
+        id: 'geo_28', field: '地学', unit: '日食と月食', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.164',
+        prompt: '日食を「ピンホール（小さな穴をあけた紙）」を通して地面や紙に映して観察すると、欠け方はどう見える？',
+        choices: ['光がピンホールを通って直進するため、上下左右が反対の像として映る', '本物とまったく同じ向きで映る', '左右だけ反対で、上下は同じ向きに映る', '穴が丸いので欠けていても丸くしか映らない'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['太陽の上からの光は穴を通って下へ、左からの光は右へ直進する → 上下左右が逆の像ができる！']
+      },
+
+      // ==================== 🌍 地学：北極星（4問：基本2 / 応用2） ====================
+      {
+        id: 'geo_29', field: '地学', unit: '北極星', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.166',
+        prompt: '夜空の星はすべて動いて見えるのに、「北極星」だけは1日中ほとんど動かずに北の空の一点にとどまって見える理由は？',
+        choices: ['地球の自転軸（北極）の真上の延長線上に北極星があるから', '北極星だけが宇宙でまったく動いていないから', '北極星が地球からとても近い場所にあるから', '北極星は地球と同じ速さで公転しているから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['コマの回転軸の真上にあるものは動かない！北極星はたまたま北極の真上にある。', '（正確には1度未満のわずかなズレがあるため、拡大するとほんの少し円を描く）']
+      },
+      {
+        id: 'geo_30', field: '地学', unit: '北極星', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.171',
+        prompt: '北極星を見つけるための定番の方法として、「北斗七星」を使う正しい手順は？',
+        choices: ['ひしゃくの先端の2つの星を結んだ長さを、その先へ5倍のばす', 'ひしゃくの持ち手の端を3倍のばす', 'ひしゃくの真ん中から真下に2倍のばす', '北斗七星の一番明るい星がそのまま北極星である'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['春・夏＝「北斗七星（おおぐま座）」のひしゃく先端を5倍のばす！', '秋・冬＝「カシオペア座（W字）」の両端の延長の交点と真ん中の星を結んで5倍のばす！']
+      },
+      {
+        id: 'geo_31', field: '地学', unit: '北極星', diff: '応用', type: '解き方ステップ', pdfPage: 'P.169',
+        prompt: '北緯36度の東京、赤道（緯度0度）、北極点（北緯90度）、南半球のそれぞれで、北極星の高度はどう見える？',
+        choices: ['東京＝36度 ／ 赤道＝0度（地平線上） ／ 北極点＝90度（真上） ／ 南半球＝見えない', '東京＝54度 ／ 赤道＝90度 ／ 北極点＝0度 ／ 南半球＝36度', 'どこで見てもすべて45度に見える', '東京＝36度 ／ 赤道＝見えない ／ 北極点＝90度 ／ 南半球＝36度'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超重要公式】北極星の高度 ＝ その場所の北緯！', '南半球では地球そのものがじゃまになって北極星は見えない！']
+      },
+      {
+        id: 'geo_32', field: '地学', unit: '北極星', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.167',
+        prompt: '地球は太陽のまわりを大きく公転しているのに、夏でも冬でも北極星がまったく同じ方角に見える理由は？',
+        choices: ['北極星が地球から431光年もとんでもなく遠くにあり、公転による位置のズレが誤差レベルだから', '公転の距離が1kmくらいしかないから', '夏と冬で別の北極星に入れ替わっているから', '大気が光を曲げて同じ方角に見せているから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['431光年（光の速さで431年かかる距離）と桁違いに遠いため、夏の地球からも冬の地球からも同じ方向に見える！']
+      },
+
+      // ==================== 🌍 地学：星座早見（3問：基本2 / 応用1） ====================
+      {
+        id: 'geo_33', field: '地学', unit: '星座早見', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.172',
+        prompt: '星座早見盤の3つの部位「回転軸の中心」「窓のフチ」「窓の中の十字」は、それぞれ実際の夜空の何を表している？',
+        choices: ['中心＝北極星 ／ 窓のフチ＝地平線 ／ 十字＝天頂（真上）', '中心＝太陽 ／ 窓のフチ＝赤道 ／ 十字＝北極星', '中心＝天頂 ／ 窓のフチ＝北極星 ／ 十字＝地平線', '中心＝南の空 ／ 窓のフチ＝天頂 ／ 十字＝月'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['①回転軸の中心＝北極星、②窓のフチ＝地平線、③窓の十字＝天頂（真上）！', '使うときは「日付と時刻を合わせる → 見たい方角を自分の方へ向けて頭上にかざす」。']
+      },
+      {
+        id: 'geo_34', field: '地学', unit: '星座早見', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.174',
+        prompt: '星座早見盤を見ると、ふつうの地図と比べて「東と西」が左右逆になっている。その理由は？',
+        choices: ['一般地図は上から見下ろすが、星座早見は頭上にかざして「下から夜空を見上げる」視点だから', '印刷のときの歴史的な間違いがそのまま残っているから', '宇宙では太陽が西から昇るから', '南半球でも使えるようにするため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['一般地図＝宇宙から地球を見下ろす視点。星座早見＝地球から宇宙を見上げる視点だから、頭上にかざすと東西がピッタリ合う！']
+      },
+      {
+        id: 'geo_35', field: '地学', unit: '星座早見', diff: '応用', type: '解き方ステップ', pdfPage: 'P.173',
+        prompt: '星座早見盤を「8月16日 18時」に合わせて【西の空】の星空を観察したいとき、早見盤をどう持って観察すればよい？',
+        choices: ['「西」と書かれた部分を自分の方（手前・下）に向けて、頭上にかざして見上げる', '「北」を自分の方に向けて、地面に置いて見下ろす', '「東」を自分の方に向けて、頭上にかざす', '「南」を自分の方に向けて、西を向く'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【合言葉】「見たい方角を手前（自分側）にして、頭の上にかざす！」', '西の空を見るなら「西」を自分側にして見上げれば、目の前の星空と一致する！']
+      },
+
+      // ==================== 🌍 地学：海風と陸風（3問：基本2 / 応用1） ====================
+      {
+        id: 'geo_36', field: '地学', unit: '海風と陸風', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.175',
+        prompt: '海風と陸風が起きるもとになる「陸（固体）」と「海（液体）」の温まりやすさ・冷めやすさの特徴は？',
+        choices: ['陸（固体）は温まりやすく冷めやすい ／ 海（液体）は温まりにくく冷めにくい', '陸（固体）は温まりにくく冷めにくい ／ 海（液体）は温まりやすく冷めやすい', '陸も海も温まりやすさはまったく同じ', '陸は温まりやすいが冷めにくい'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['固体＝温まりやすく冷めやすい、液体＝温まりにくく冷めにくい！', '＋「暖かい空気は上へ、冷たい空気は下へ」「風は気圧の高い方→低い方へ吹く」の3法則で解ける！']
+      },
+      {
+        id: 'geo_37', field: '地学', unit: '海風と陸風', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.178',
+        prompt: '海岸付近で【昼間】に吹く風と、【夜間】に吹く風の正しい組み合わせはどれ？',
+        choices: ['昼＝海風（海から陸へ吹く） ／ 夜＝陸風（陸から海へ吹く）', '昼＝陸風（陸から海へ吹く） ／ 夜＝海風（海から陸へ吹く）', '昼も夜も常に海から陸へ吹く', '昼も夜も常に陸から海へ吹く'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['風の名前は「吹いてくる方向」で決まる！海から来る＝海風（昼）、陸から来る＝陸風（夜）。']
+      },
+      {
+        id: 'geo_38', field: '地学', unit: '海風と陸風', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.178',
+        prompt: '昼間に海岸で「海風（海→陸）」が吹くメカニズムを順番に説明したものはどれ？',
+        choices: ['陸が早く温まる → 陸の上で上昇気流が起きて気圧が下がる → 気圧の高い海から陸へ空気が流れ込む', '海が早く温まる → 海の上で上昇気流が起きる → 海から陸へ空気が流れ込む', '陸が冷えて下降気流が起きる → 陸の気圧が下がる → 海から風が吹く', '潮の満ち引きで海面が上がって空気を押し出す'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['【昼の流れ】①陸がすぐ温まる → ②陸の空気が軽くなり上昇気流（低気圧） → ③海側（高気圧）から陸側へ空気が吸い込まれる＝海風！', '【夜の流れ】陸がすぐ冷えて下降気流 → 陸から海へ＝陸風！']
+      },
+
+      // ==================== 🌍 地学：乾湿温度計（3問：基本1 / 応用2） ====================
+      {
+        id: 'geo_39', field: '地学', unit: '乾湿温度計', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.182',
+        prompt: '乾湿温度計の「乾球温度計」と「湿球温度計」を比べると、ふつう温度が低いのはどっち？また、その理由は？',
+        choices: ['湿球温度計が低い：ガーゼの水が蒸発するときに熱をうばうから', '乾球温度計が低い：空気に直接ふれて冷えるから', '湿球温度計が高い：水が温度を保つから', '常にまったく同じ温度を示す'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【基本①】水が蒸発すると熱がうばわれる（気化熱） → 湿球の方が温度が低くなる！']
+      },
+      {
+        id: 'geo_40', field: '地学', unit: '乾湿温度計', diff: '応用', type: '解き方ステップ', pdfPage: 'P.186',
+        prompt: '乾球温度計と湿球温度計の【温度差】について、「温度差が大きいとき」と「温度差が0℃のとき」の湿度はどうなっている？',
+        choices: ['温度差が大きい＝湿度が低い（乾燥） ／ 温度差が0℃＝湿度100%', '温度差が大きい＝湿度が高い ／ 温度差が0℃＝湿度0%', '温度差が大きい＝湿度100% ／ 温度差が0℃＝湿度50%', '温度差と湿度は関係ない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['乾燥している（湿度が低い）→ 空気に余裕があり水がガンガン蒸発 → 湿球がグッと冷えて「温度差大」！', '湿度100% → 空気が満タンで水が蒸発しない → 熱が奪われず「温度差0℃」！']
+      },
+      {
+        id: 'geo_41', field: '地学', unit: '乾湿温度計', diff: '応用', type: '解き方ステップ', pdfPage: 'P.187',
+        prompt: '湿度表を読み取るとき、乾球温度計が「18℃」、湿球温度計が「15℃」だった。表の縦軸と横軸のどこを見ればよい？',
+        hint: '横軸は湿球の温度そのままではなく「温度差」だよ！',
+        choices: ['縦軸「乾球18℃」と、横軸「温度差3℃（18−15）」が交わる場所を読む', '縦軸「18℃」と横軸「15℃」が交わる場所を読む', '縦軸「15℃」と横軸「3℃」が交わる場所を読む', '縦軸「3℃」と横軸「18℃」が交わる場所を読む'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超定番の読み取りミス防止】横軸は「乾球 − 湿球 の温度差」！', '18 − 15 ＝ 3℃ → 縦18℃・横3℃を読むと湿度71%とわかる！']
+      },
+
+      // ==================== 🌍 地学：百葉箱（3問：基本2 / 応用1） ====================
+      {
+        id: 'geo_42', field: '地学', unit: '百葉箱', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.189',
+        prompt: '百葉箱の「設置する高さ」「色」「とびらの向き（日本）」の正しい組み合わせはどれ？',
+        choices: ['高さ 1.2〜1.5m ／ 白色（木製） ／ とびらは北向き', '高さ 3.0m ／ 銀色（金属製） ／ とびらは南向き', '高さ 0.5m ／ 黒色（木製） ／ とびらは東向き', '高さ 1.2〜1.5m ／ 白色 ／ とびらは南向き'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【百葉箱の5基本】①高さ1.2〜1.5m ②白色の木製 ③とびらは北向き ④芝生の上で風通しよい場所 ⑤よろい戸の壁！']
+      },
+      {
+        id: 'geo_43', field: '地学', unit: '百葉箱', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.191',
+        prompt: '日本の百葉箱で、とびらが「北向き」についており、壁が「よろい戸（すき間のある板）」になっている理由は？',
+        choices: ['北向き＝開けたときに直射日光が入らないように ／ よろい戸＝日光をさえぎりつつ風通しを良くするため', '北向き＝北極星を見るため ／ よろい戸＝雨水をためるため', '北向き＝北風を中に入れるため ／ よろい戸＝見た目を良くするため', '北向き＝日当たりを良くするため ／ よろい戸＝風を完全に止めるため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['正確な気温を測るための3大敵＝「直射日光」「地面の照り返し」「空気のよどみ」！', '北向き・白色・芝生・よろい戸はすべてこの3大敵を防ぐ工夫！']
+      },
+      {
+        id: 'geo_44', field: '地学', unit: '百葉箱', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.192',
+        prompt: '百葉箱を「アスファルトの上」ではなく「芝生の上」に、かつ地面から1.2〜1.5mの高さに設置する理由は？',
+        choices: ['地面からの照り返し（放射熱）の影響を少なくして、正確な空気の温度を測るため', '子どもがいたずらできない高さにするため', '芝生の水蒸気で湿度を100%にするため', '虫が入ってこないようにするため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['アスファルトや土は太陽熱で高温になり照り返しが強い。芝生＋1.2〜1.5mの高さで地面の熱の影響を避ける！']
+      },
+
+      // ==================== 🌍 地学：天気図（5問：基本3 / 応用2） ====================
+      {
+        id: 'geo_45', field: '地学', unit: '天気図', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.197',
+        prompt: '「高気圧」と「低気圧」の気流の向きと天気の組み合わせとして正しいものはどれ？',
+        choices: ['高気圧＝下降気流（晴れ） ／ 低気圧＝上昇気流（くもり・雨）', '高気圧＝上昇気流（くもり・雨） ／ 低気圧＝下降気流（晴れ）', '高気圧＝上昇気流（晴れ） ／ 低気圧＝下降気流（雨）', '高気圧も低気圧も天気には関係ない'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['高気圧＝ギュウギュウで空気が出ていく→下降気流→雲ができにくく「晴れ」！', '低気圧＝スカスカで空気が入ってくる→上昇気流→上空で冷やされ「くも・雨」！']
+      },
+      {
+        id: 'geo_46', field: '地学', unit: '天気図', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.198',
+        prompt: '暖かい空気と冷たい空気の境目である「前線」のうち、両方の勢力が同じくらいで同じ場所にとどまり続ける前線は？',
+        choices: ['停滞前線（梅雨前線・秋雨前線など）', '寒冷前線', '温暖前線', '閉そく前線'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['暖気＞寒気＝温暖前線、寒気＞暖気＝寒冷前線、暖気≒寒気＝停滞前線！', '前線では軽い暖気が押し上げられて上昇気流が起きるため、雲ができて雨が降る！']
+      },
+      {
+        id: 'geo_47', field: '地学', unit: '天気図', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.201',
+        prompt: '日本の代表的な気圧配置で、「冬」と「夏」の典型的な気圧配置の組み合わせはどれ？',
+        choices: ['冬＝西高東低（日本海にすじ雲） ／ 夏＝南高北低（または台風）', '冬＝南高北低 ／ 夏＝西高東低', '冬＝東西に停滞前線 ／ 夏＝高気圧と低気圧が交互', '冬＝高気圧と低気圧が交互 ／ 夏＝西高東低'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['春・秋＝高気圧と低気圧が交互 ／ 梅雨＝東西に停滞前線 ／ 夏＝南高北低（台風） ／ 冬＝西高東低（すじ雲）！']
+      },
+      {
+        id: 'geo_48', field: '地学', unit: '天気図', diff: '応用', type: '解き方ステップ', pdfPage: 'P.201',
+        prompt: '気象衛星ひまわりの「雲画像」と「天気図」を対応させるとき、雲画像に【日本海側に白く並んだすじ状の雲】が見える季節と天気図の特徴は？',
+        choices: ['冬：西に高気圧・東に低気圧（西高東低）で等圧線が縦じまに混み合っている', '梅雨：日本の南に東西にのびる停滞前線がある', '夏：日本の南東に大きな太平洋高気圧がある（南高北低）', '春：高気圧と低気圧が西から東へ交互に並んでいる'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['【天気図読み取り3ステップ】①特別な3つの雲（東西の帯＝梅雨／渦巻き＝台風／すじ雲＝冬）を探す！', '②次に気圧配置（西高東低・南高北低・交互）で確定させる！']
+      },
+      {
+        id: 'geo_49', field: '地学', unit: '天気図', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.195',
+        prompt: '上昇気流があるところに「雲ができる」仕組みとして、正しい流れはどれ？',
+        choices: ['空気が上へ運ばれて冷やされる → 空気中の水蒸気が水滴（氷の粒）に変わる → 雲になる', '空気が上へ運ばれて太陽に近づき温められる → 雲になる', '地面のほこりが風に舞い上がって雲になる', '下降気流で空気が圧縮されて水滴になる'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['【上昇気流が起きる3大パターン】①温められた陸・海 ②風が山にぶつかる ③低気圧や前線！', '上に行くほど冷える → 持てる水蒸気の限界を超える → 水滴＝雲！']
+      },
+
+      // ==================== 🌍 地学：地層（3問：基本2 / 応用1） ====================
+      {
+        id: 'geo_50', field: '地学', unit: '地層', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.211',
+        prompt: '地層ができた「時代」がわかる【示準化石】について、古生代・中生代・新生代の代表化石の正しい組み合わせは？',
+        choices: ['古生代＝フズリナ・サンヨウチュウ ／ 中生代＝アンモナイト・キョウリュウ ／ 新生代＝ビカリア・マンモス', '古生代＝アンモナイト ／ 中生代＝フズリナ ／ 新生代＝サンヨウチュウ', '古生代＝サンゴ ／ 中生代＝アサリ ／ 新生代＝シジミ', '古生代＝マンモス ／ 中生代＝ビカリア ／ 新生代＝キョウリュウ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【示準化石3時代×2種】古生代（フズリナ・三葉虫）→ 中生代（アンモナイト・恐竜）→ 新生代（ビカリア・マンモス）！', 'よい示準化石の3条件：①広い範囲に生息 ②生息期間が短い ③すぐ識別できる！']
+      },
+      {
+        id: 'geo_51', field: '地学', unit: '地層', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.212',
+        prompt: '地層ができた当時の「環境」がわかる【示相化石】で、「暖かく浅い海」と「河口付近（淡水のまじる所）」を示す化石の組み合わせは？',
+        choices: ['暖かく浅い海＝サンゴ ／ 河口付近＝シジミ', '暖かく浅い海＝ホタテガイ ／ 河口付近＝アサリ', '暖かく浅い海＝アンモナイト ／ 河口付近＝フズリナ', '暖かく浅い海＝アサリ ／ 河口付近＝サンゴ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【示相化石4種】シジミ＝河口付近（淡水まじる）、アサリ＝浅い海、サンゴ＝暖かく浅い海、ホタテガイ＝寒冷な海！']
+      },
+      {
+        id: 'geo_52', field: '地学', unit: '地層', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.214',
+        prompt: '二枚貝の化石が見つかったとき、「2枚のからが合わさった状態」の化石が【示相化石】として特に役に立つ理由は？',
+        choices: ['死んだあと波で遠くへ運ばれておらず、まさにその場所で生息していた証拠になるから', '2枚そろっている方が年代測定しやすいから', 'バラバラの貝より大きいから', '広い範囲に生息していた証拠になるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【示相化石の条件】限られた環境で生息し、「確かにそこで生きていた」ことが重要！', '二枚バラバラ＝死んでから移動した可能性大。二枚合わさった状態＝その場で死んで化石になった！']
+      },
+
+      // ==================== 🌍 地学：エルニーニョ現象（3問：基本2 / 応用1） ====================
+      {
+        id: 'geo_53', field: '地学', unit: 'エルニーニョ現象', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.215',
+        prompt: '【エルニーニョ現象】が起きたとき、ペルー沖の海水温度と日本の夏・冬の天気はどうなりやすい？',
+        choices: ['ペルー沖の海水温度が上昇 → 日本は「冷夏・暖冬」になりやすい', 'ペルー沖の海水温度が下降 → 日本は「猛暑・厳冬」になりやすい', 'ペルー沖の海水温度が上昇 → 日本は「猛暑・厳冬」になりやすい', 'ペルー沖の海水温度が下降 → 日本は「冷夏・暖冬」になりやすい'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['【エルニーニョ】ペルー沖の海水温「上昇」→ 太平洋高気圧の張り出し弱い → 日本は「冷夏・暖冬」！', '【ラニーニャ】ペルー沖の海水温「下降」→ 太平洋高気圧の張り出し強い → 日本は「猛暑・厳冬」！']
+      },
+      {
+        id: 'geo_54', field: '地学', unit: 'エルニーニョ現象', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.217',
+        prompt: '【ラニーニャ現象】が起きたとき、日本の夏と冬の天気の傾向として正しいものはどれ？',
+        choices: ['太平洋高気圧の張り出しが強くなり、日本は「猛暑・厳冬」になりやすい', '太平洋高気圧の張り出しが弱くなり、日本は「冷夏・暖冬」になりやすい', '1年中梅雨のような雨ばかりになる', '日本の天気にはほとんど影響しない'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['ラニーニャ＝ペルー沖が冷たく、日本側の海が暖かい → 太平洋高気圧が強く張り出す → 夏は猛暑、冬は西高東低が強まり厳冬！']
+      },
+      {
+        id: 'geo_55', field: '地学', unit: 'エルニーニョ現象', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.220',
+        prompt: 'エルニーニョ現象の冬に日本が「暖冬」になり、ラニーニャ現象の冬に「厳冬」になりやすい直接の理由は？',
+        choices: ['冬の気圧配置「西高東低」が、エルニーニョでは弱まり（冷たい風が弱い）、ラニーニャでは強まるから', 'エルニーニョの冬は太陽の南中高度が高くなるから', 'ラニーニャの冬はペルーから直接氷山が流れてくるから', 'エルニーニョの冬は南高北低の気圧配置になるから'],
+        answerIndex: 0, diagram: 'weather',
+        steps: ['【西高東低の強弱】西高東低が強い＝大陸から冷たい空気がガンガン流れ込む→厳冬（ラニーニャ）。', '西高東低が弱い＝冷たい空気が弱い→暖冬（エルニーニョ）！']
+      },
+
+      // ==================== 🧪 化学：水溶液（7問：基本4 / 応用3） ====================
+      {
+        id: 'chem_01', field: '化学', unit: '水溶液', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.222',
+        prompt: '中学受験で覚える代表的な水溶液の別名について、「石灰水」「炭酸水」「塩酸」の正式名称の正しい組み合わせは？',
+        choices: ['石灰水＝水酸化カルシウム水溶液 ／ 炭酸水＝二酸化炭素水溶液 ／ 塩酸＝塩化水素水溶液', '石灰水＝水酸化ナトリウム水溶液 ／ 炭酸水＝重曹水 ／ 塩酸＝食塩水', '石灰水＝塩化コバルト水溶液 ／ 炭酸水＝二酸化炭素水溶液 ／ 塩酸＝硫酸水溶液', '石灰水＝水酸化カルシウム水溶液 ／ 炭酸水＝アンモニア水 ／ 塩酸＝酢酸水溶液'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超基本の別名セット】石灰水＝水酸化カルシウム水溶液、苛性ソーダ水＝水酸化ナトリウム水溶液。', '炭酸水＝二酸化炭素水溶液、塩酸＝塩化水素水溶液！']
+      },
+      {
+        id: 'chem_02', field: '化学', unit: '水溶液', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.223',
+        prompt: '中学受験で扱う15種類の水溶液のうち、鼻をつく強い【刺激臭】がある気体が溶けた水溶液の組み合わせは？',
+        choices: ['塩酸（塩化水素水溶液） と アンモニア水', '食塩水 と 砂糖水', '炭酸水 と 石灰水', '水酸化ナトリウム水溶液 と 硫酸銅水溶液'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【におい4種】お酢のにおい＝酢酸水溶液、消毒液のにおい＝アルコール水溶液。', '強い刺激臭＝「塩酸」と「アンモニア水」！']
+      },
+      {
+        id: 'chem_03', field: '化学', unit: '水溶液', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.226',
+        prompt: '15種類の代表的な水溶液の多くは無色透明だが、色がついている2つの水溶液とその色の正しい組み合わせは？',
+        choices: ['塩化コバルト水溶液＝桃色（赤ピンク） ／ 硫酸銅水溶液＝青色', '塩化コバルト水溶液＝青色 ／ 硫酸銅水溶液＝桃色', '石灰水＝白色 ／ 塩酸＝黄色', 'アンモニア水＝緑色 ／ 重曹水＝青色'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['塩化コバルト（水あり＝桃色・乾燥＝青色）、硫酸銅水溶液＝きれいな青色！この2つだけ色つき！']
+      },
+      {
+        id: 'chem_04', field: '化学', unit: '水溶液', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.227',
+        prompt: '次の水溶液の「液性（酸性・中性・アルカリ性）」の正しい組み合わせはどれ？（炭酸水／食塩水／石灰水／重曹水）',
+        choices: ['炭酸水＝酸性 ／ 食塩水＝中性 ／ 石灰水＝アルカリ性 ／ 重曹水＝アルカリ性', '炭酸水＝中性 ／ 食塩水＝酸性 ／ 石灰水＝アルカリ性 ／ 重曹水＝中性', '炭酸水＝酸性 ／ 食塩水＝中性 ／ 石灰水＝酸性 ／ 重曹水＝アルカリ性', '4つともすべて中性である'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【酸性】塩酸・硫酸・酢酸・炭酸水・ホウ酸水。', '【中性】食塩水・砂糖水・でんぷん水・アルコール。', '【アルカリ性】水酸化ナトリウム・石灰水・アンモニア水・重曹水！']
+      },
+      {
+        id: 'chem_05', field: '化学', unit: '水溶液', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.224',
+        prompt: '代表的な15種類の水溶液のうち、【電気を通さない】3つの水溶液（非電解質）の組み合わせは？',
+        choices: ['砂糖水 ・ でんぷん水 ・ アルコール水溶液', '食塩水 ・ 塩酸 ・ 水酸化ナトリウム水溶液', '炭酸水 ・ アンモニア水 ・ 石灰水', '重曹水 ・ ホウ酸水 ・ 酢酸水溶液'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【超頻出3種＋純水】砂糖水・でんぷん水・アルコール水溶液（＋蒸留水）は電気を通さない！', '食塩水や酸・アルカリの水溶液は電気を通すよ！']
+      },
+      {
+        id: 'chem_06', field: '化学', unit: '水溶液', diff: '応用', type: '解き方ステップ', pdfPage: 'P.225',
+        prompt: '水溶液を蒸発皿で熱して水を完全に蒸発させたとき、「何も残らない水溶液」だけの組み合わせはどれ？',
+        hint: '溶けているものが「気体」や「蒸発しやすい液体」なら水と一緒に空気中へ逃げるよ！',
+        choices: ['塩酸 ・ 炭酸水 ・ アンモニア水 ・ アルコール水溶液', '食塩水 ・ 砂糖水 ・ 石灰水', '水酸化ナトリウム水溶液 ・ 重曹水 ・ ホウ酸水', '食塩水 ・ 塩酸 ・ 硫酸銅水溶液'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【固体が溶けた水溶液】熱すると白い固体が残る（砂糖・でんぷんは黒くこげる！）。', '【気体・液体が溶けた水溶液】塩酸・炭酸水・アンモニア水・酢酸・アルコールは蒸発して何も残らない！']
+      },
+      {
+        id: 'chem_07', field: '化学', unit: '水溶液', diff: '応用', type: '解き方ステップ', pdfPage: 'P.225',
+        prompt: '無色透明の3つの水溶液A・B・Cを調べた。Aは電気を通さず熱すると黒くこげた。Bは刺激臭があり熱しても何も残らずリトマス紙を青に変えた。AとBは何？',
+        choices: ['A＝砂糖水 ／ B＝アンモニア水', 'A＝食塩水 ／ B＝塩酸', 'A＝アルコール水溶液 ／ B＝アンモニア水', 'A＝砂糖水 ／ B＝水酸化ナトリウム水溶液'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【Aの特定】電気を通さない＋熱すると黒くこげる → 「砂糖水」（アルコールは蒸発して残らない）。', '【Bの特定】刺激臭＋何も残らない＋アルカリ性（赤→青） → 「アンモニア水」（塩酸は酸性）！']
+      },
+
+      // ==================== 🧪 化学：中和反応（9問：基本4 / 応用5） ====================
+      {
+        id: 'chem_08', field: '化学', unit: '中和反応', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.228',
+        prompt: '「塩酸（塩化水素水溶液）」と「水酸化ナトリウム水溶液」をちょうどよく混ぜて中和したとき、できる水溶液は何？',
+        choices: ['食塩水（塩化ナトリウム水溶液）', '砂糖水', '石灰水', '炭酸水'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【中和反応の基本】酸性（塩酸）＋ アルカリ性（水酸化ナトリウム）→ 中性の「水」と「食塩（塩化ナトリウム）」ができる！']
+      },
+      {
+        id: 'chem_09', field: '化学', unit: '中和反応', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.229',
+        prompt: '酸性とアルカリ性を混ぜたとき、「酸性の素」の方が「アルカリ性の素」より多かった場合、できあがった液は何性になる？',
+        choices: ['酸性（くっつけなかった酸性の素が残るため）', '必ず中性になる', 'アルカリ性', '水だけになる'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['酸性＝アルカリ性 → 完全中和（中性）。', '酸性＞アルカリ性 → 酸性が残る。酸性＜アルカリ性 → アルカリ性が残る！']
+      },
+      {
+        id: 'chem_10', field: '化学', unit: '中和反応', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.230',
+        prompt: '塩酸と水酸化ナトリウム水溶液を混ぜて「アルカリ性が余った状態」の液を蒸発させると、皿に残る白い固体は何と何？',
+        choices: ['中和でできた「食塩」と、余った「水酸化ナトリウム」の2種類', '中和でできた「食塩」だけ', '余った「塩化水素」だけ', '何も残らない'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【超重要】塩化水素（塩酸の素）は気体なので蒸発すると空気中へ消える！', '一方、水酸化ナトリウムは固体なので、余ると食塩と一緒に皿に残る！']
+      },
+      {
+        id: 'chem_11', field: '化学', unit: '中和反応', diff: '基本', type: '解き方ステップ', pdfPage: 'P.235',
+        prompt: '中和反応の計算問題を解くための「王道3ステップ」の正しい順番はどれ？',
+        choices: ['①重要数字セットを読み取る → ②完全中和の比を見極める → ③比例計算をする', '①とりあえず全部足す → ②2で割る → ③グラフを描く', '①指示薬の色を塗る → ②体積を全部かける → ③引き算する', '①重さを体積で割る → ②100をかける → ③四捨五入する'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【中和の王道3ステップ】①重要数字3点セット（酸の量・アルカリの量・残る固体）を表から拾う → ②完全中和の比を見つける → ③比例計算！']
+      },
+      {
+        id: 'chem_12', field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: 'P.232',
+        prompt: '一定量の【水酸化ナトリウム水溶液】に【塩酸】を少しずつ加えて蒸発させたとき、皿に残る固体の重さのグラフはどう変化する？',
+        hint: '塩酸が余っても、塩化水素は気体なので蒸発すると残らないよ！',
+        choices: ['完全中和まで増え続け、完全中和のあとは「平坦（一定）」になる', '完全中和のあともずっと同じ傾きで増え続ける', '完全中和のあと急に0gになる', '最初から最後までずっと増えない'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【アルカリに塩酸をたす】完全中和までは水酸化ナトリウムが重い食塩に変わり増えていく。', '完全中和後は余った塩酸が蒸発して消えるので、グラフは「平坦（横ばい）」になる！']
+      },
+      {
+        id: 'chem_13', field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: 'P.232',
+        prompt: '逆に、一定量の【塩酸】に【水酸化ナトリウム水溶液】を少しずつ加えて蒸発させたとき、皿に残る固体の重さのグラフはどう変化する？',
+        hint: '水酸化ナトリウムは固体だから、完全中和のあとに余った分も皿に残るよ！',
+        choices: ['完全中和まで増え、完全中和のあとも（傾きがゆるくなって）増え続ける', '完全中和のあとは平坦（一定）になる', '完全中和のあと減っていく', '完全中和の点までずっと0gのまま'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【塩酸にアルカリをたす】完全中和までは食塩が増えていく。', '完全中和後も、加えた水酸化ナトリウム（固体）がそのまま余って残るため、折れ曲がりながら増え続ける！']
+      },
+      {
+        id: 'chem_14', field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: 'P.231',
+        prompt: '塩酸30cm³と水酸化ナトリウム20cm³を混ぜて蒸発させると1.6gの固体が残った。塩酸を40cm³に増やしても同じく1.6gだった。この2つをちょうど中和する比（塩酸：水酸化ナトリウム）は？',
+        hint: '塩酸を30→40に増やしても固体が増えない＝すでに水酸化ナトリウム20cm³を使い切っているよ！',
+        choices: ['塩酸30cm³では塩酸が余っている（またはちょうど）ので、完全中和の塩酸は30cm³以下（この情報だけでは比は確定しないが、20cm³で食塩1.6gができるとわかる）', '必ず 40：20 ＝ 2：1 で完全中和する', '必ず 30：20 ＝ 3：2 で、食塩は3.2gできる', '塩酸がまだ足りていないのでアルカリ性である'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【超重要思考】塩酸を増やしても固体が1.6gで変わらない ＝ 水酸化ナトリウム20cm³はすべて食塩1.6gに変わっている（つまり酸性または中性）！', 'よって「水酸化ナトリウム20cm³ → 食塩1.6g」の対応が確定する！']
+      },
+      {
+        id: 'chem_15', field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: 'P.233',
+        prompt: '水酸化ナトリウム45cm³に塩酸を10cm³ずつ足して蒸発させたところ、残った固体は 0cm³→4.0g、10cm³→5.2g、20cm³→6.4g、30cm³→7.6g、40cm³→7.6g だった。完全中和する塩酸の量は何cm³？',
+        hint: '増え方が「＋1.2g」から「＋0.0g（平坦）」に変わる折れ曲がり点を見つけよう！',
+        choices: ['30cm³（塩酸30cm³：アルカリ45cm³ ＝ 2：3 で完全中和）', '40cm³', '20cm³', '45cm³'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【STEP 1：増え方を見る】0→10(+1.2g)、10→20(+1.2g)、20→30(+1.2g)、30→40(+0.0g)！', '【STEP 2：折れ曲がり点】ちょうど塩酸30cm³で平坦になったので、完全中和は「塩酸30cm³：アルカリ45cm³（＝2：3）」、できる食塩は7.6g！']
+      },
+      {
+        id: 'chem_16', field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: 'P.233',
+        prompt: '塩酸45cm³に水酸化ナトリウムを10cm³ずつ足して蒸発させたところ、残った固体は 10→2.0g、20→4.0g、30→6.0g、40→7.0g、50→8.0g だった。完全中和する水酸化ナトリウムは何cm³？',
+        hint: '増え方が「＋2.0g」から「＋1.0g」にカクッと変わる点を探そう！',
+        choices: ['30cm³（30cm³までは食塩で＋2.0gずつ、30cm³以降は余った水酸化ナトリウムで＋1.0gずつ）', '40cm³', '20cm³', '50cm³'],
+        answerIndex: 0, diagram: 'neutralization',
+        steps: ['【STEP 1：増え方】0→10(+2.0g)、10→20(+2.0g)、20→30(+2.0g)、30→40(+1.0g)、40→50(+1.0g)！', '【STEP 2：結論】30cm³で傾きが変わったので、塩酸45cm³と完全中和するのは水酸化ナトリウム30cm³（食塩6.0g）！']
+      },
+
+      // ==================== 🧪 化学：気体（7問：基本4 / 応用3） ====================
+      {
+        id: 'chem_17', field: '化学', unit: '気体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.237',
+        prompt: '中学受験で覚える8種類の気体のうち、【空気より軽い】少数派の2つの気体はどれ？',
+        choices: ['水素 と アンモニア', '酸素 と 二酸化炭素', '窒素 と 酸素', '塩素 と 塩化水素'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['【空気より軽い2気体】「水素」と「アンモニア」だけ！（※空気は主に窒素78%＋酸素21%）', '二酸化炭素・塩化水素・二酸化硫黄・塩素はみんな空気より重い！']
+      },
+      {
+        id: 'chem_18', field: '化学', unit: '気体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.238',
+        prompt: '8種類の気体のうち、【水に溶けにくい】気体の組み合わせとして正しいものはどれ？',
+        choices: ['窒素 ・ 酸素 ・ 水素（※二酸化炭素は少し溶ける）', 'アンモニア ・ 塩化水素 ・ 塩素', 'アンモニア ・ 二酸化硫黄 ・ 酸素', '塩化水素 ・ 二酸化炭素 ・ 水素'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['水に溶けにくい＝空気の主成分（窒素・酸素）＋水素！', 'アンモニアと塩化水素は水に超よく溶ける！']
+      },
+      {
+        id: 'chem_19', field: '化学', unit: '気体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.239',
+        prompt: '気体の集め方3種類（水上置換・上方置換・下方置換）のうち、基本の「キングオブ置換法」はどれ？また、その理由は？',
+        choices: ['水上置換法：空気に触れず他の気体と混ざらないし、集まった量も目で見てわかるから', '上方置換法：どんな気体でも一番早く集められるから', '下方置換法：水を使わなくて準備が楽だから', '3つともまったく同じ精度で集められる'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['【置換法の選び方】①まず水に溶けにくいなら迷わず「水上置換法」！', '②水に溶けてしまう気体だけ、しょうがないので「軽ければ上方・重ければ下方」！']
+      },
+      {
+        id: 'chem_20', field: '化学', unit: '気体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.239',
+        prompt: '「アンモニア」と「塩化水素（または塩素）」をそれぞれ集めるのに適した置換法の組み合わせは？',
+        choices: ['アンモニア＝上方置換法 ／ 塩化水素＝下方置換法', 'アンモニア＝水上置換法 ／ 塩化水素＝上方置換法', 'アンモニア＝下方置換法 ／ 塩化水素＝上方置換法', '両方とも水上置換法で集める'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['アンモニア＝水に超溶ける＆空気より軽い → 上方置換法！', '塩化水素・塩素・二酸化硫黄＝水に溶ける＆空気より重い → 下方置換法！']
+      },
+      {
+        id: 'chem_21', field: '化学', unit: '気体', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.238',
+        prompt: '「塩化水素」や「二酸化硫黄」が水に溶けると、それぞれ何という液体（現象）になる？',
+        choices: ['塩化水素が水に溶ける→塩酸 ／ 二酸化硫黄が雨に溶ける→酸性雨', '塩化水素が水に溶ける→炭酸水 ／ 二酸化硫黄→石灰水', '塩化水素が水に溶ける→食塩水 ／ 二酸化硫黄→アンモニア水', 'どちらも中性の水になる'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['二酸化炭素＋水＝炭酸水、塩化水素＋水＝塩酸、二酸化硫黄＋雨水＝酸性雨！気体と水溶液をセットでつなげよう！']
+      },
+      {
+        id: 'chem_22', field: '化学', unit: '気体', diff: '応用', type: '解き方ステップ', pdfPage: 'P.237',
+        prompt: '「水素」は空気よりとても軽い気体だが、ふつう上方置換法ではなく【水上置換法】で集める。その理由は？',
+        choices: ['水素は水に溶けにくいため、空気が混ざらず純粋に集められる水上置換法がベストだから（空気と混ざると爆発の危険もある）', '水素は水にとてもよく溶けるから', '水素は空気より重いから', '上方置換法では水素が逃げないから'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['【超頻出ひっかけ】「軽い＝上方置換」と丸暗記すると引っかかる！', 'まず「水に溶けにくいか？」をチェック → 水素は水に溶けにくいので「水上置換法」が正解！']
+      },
+      {
+        id: 'chem_23', field: '化学', unit: '気体', diff: '応用', type: '解き方ステップ', pdfPage: 'P.241',
+        prompt: '二酸化炭素は水に少し溶ける性質があるが、純粋な二酸化炭素を集めたいときによく使われる2つの置換法は？',
+        choices: ['水上置換法（少し溶けるが純度が高い）または 下方置換法（空気より重いため）', '上方置換法のみ', '上方置換法 または 下方置換法', 'どの置換法でも集められない'],
+        answerIndex: 0, diagram: 'gas_collect',
+        steps: ['二酸化炭素は「水に少し溶ける」かつ「空気より重い」。そのため試験では水上置換法・下方置換法の両方が登場する！']
+      },
+
+      // ==================== 🧪 化学：指示薬（5問：基本3 / 応用2） ====================
+      {
+        id: 'chem_24', field: '化学', unit: '指示薬', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.242',
+        prompt: '目に見えないものを色で見えるようにする「指示薬」で、「ヨウ素液」「ベネジクト液」「塩化コバルト紙」がそれぞれ調べるものは？',
+        choices: ['ヨウ素液＝デンプン ／ ベネジクト液＝糖 ／ 塩化コバルト紙＝水分', 'ヨウ素液＝酸素 ／ ベネジクト液＝デンプン ／ 塩化コバルト紙＝二酸化炭素', 'ヨウ素液＝タンパク質 ／ ベネジクト液＝脂肪 ／ 塩化コバルト紙＝酸性', '3つとも酸性・アルカリ性を調べる'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【主要指示薬】ヨウ素液＝デンプン（青紫）、石灰水＝CO₂（白にごり）、インジゴカーミン＝酸素、ベネジクト液＝糖（加熱で赤褐色）、塩化コバルト＝水分（青→桃）！']
+      },
+      {
+        id: 'chem_25', field: '化学', unit: '指示薬', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.234',
+        prompt: '「BTB溶液」と「フェノールフタレイン液」の、酸性・中性・アルカリ性での色の変化の正しい組み合わせは？',
+        choices: ['BTB：黄・緑・青 ／ フェノールフタレイン：無色・無色・赤（ピンク）', 'BTB：赤・緑・青 ／ フェノールフタレイン：赤・無色・青', 'BTB：青・緑・黄 ／ フェノールフタレイン：無色・赤・赤', 'BTB：黄・青・緑 ／ フェノールフタレイン：黄・無色・赤'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【BTB】酸性＝黄、中性＝緑、アルカリ性＝青（「きみどり・あお」で覚える！）。', '【フェノールフタレイン】アルカリ性オンリーで赤色！酸性・中性は無色透明！']
+      },
+      {
+        id: 'chem_26', field: '化学', unit: '指示薬', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.243',
+        prompt: '水溶液の酸性・アルカリ性の強さを表す「pH（ペーハー）」について、中性・強い酸性・強いアルカリ性の数値の目安は？',
+        choices: ['中性＝pH7 ／ 強い酸性＝pH0に近い（塩酸・硫酸） ／ 強いアルカリ性＝pH14に近い（水酸化ナトリウム）', '中性＝pH0 ／ 強い酸性＝pH7 ／ 強いアルカリ性＝pH14', '中性＝pH7 ／ 強い酸性＝pH14 ／ 強いアルカリ性＝pH0', '中性＝pH10 ／ 強い酸性＝pH1 ／ 強いアルカリ性＝pH5'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['pHは0〜14のスケール！真ん中の「7」が中性（食塩水・砂糖水など）。0に近いほど強酸、14に近いほど強アルカリ！']
+      },
+      {
+        id: 'chem_27', field: '化学', unit: '指示薬', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.245',
+        prompt: '紫キャベツ液（アントシアニン）とメチルオレンジの色の変化について、正しいものはどれ？',
+        choices: ['紫キャベツ：酸性で赤〜桃・中性で紫・アルカリ性で緑〜黄 ／ メチルオレンジ：酸性で赤・中性やアルカリ性で黄', '紫キャベツ：酸性で青・アルカリ性で赤 ／ メチルオレンジ：アルカリ性で赤', '紫キャベツはアルカリ性だけ反応し、メチルオレンジは中性だけ反応する', '両方ともリトマス紙とまったく同じ赤と青の2色しかない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【紫キャベツ】強酸(赤)→弱酸(桃)→中性(紫)→弱アルカリ(青〜緑)→強アルカリ(黄)とカラフル！', '【メチルオレンジ】酸性で赤、中性・アルカリ性で黄！']
+      },
+      {
+        id: 'chem_28', field: '化学', unit: '指示薬', diff: '応用', type: '解き方ステップ', pdfPage: 'P.242',
+        prompt: 'ある無色の水溶液にフェノールフタレイン液を入れたところ「無色」のままだった。この水溶液について確実に言えることは？',
+        choices: ['アルカリ性ではない（酸性または中性のどちらかである）', '絶対に酸性である', '絶対に中性である', '絶対に水である'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['フェノールフタレインは「アルカリ性だけ赤」になる指示薬。', '無色のまま＝「アルカリ性ではない（酸性か中性かはBTB等でさらに調べる必要がある）」！']
+      },
+
+      // ==================== 🧪 化学：熱の伝わり方（3問：基本1 / 応用2） ====================
+      {
+        id: 'chem_29', field: '化学', unit: '熱の伝わり方', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.247',
+        prompt: '熱の伝わり方3種類（放射・伝導・対流）の具体例の組み合わせとして正しいものはどれ？',
+        choices: ['放射＝太陽や火の近くで暖かい ／ 伝導＝カイロに触れて暖かい ／ 対流＝エアコンや鍋全体が温まる', '放射＝カイロに触れる ／ 伝導＝エアコンで部屋が暖まる ／ 対流＝太陽の光', '放射＝鍋の湯が温まる ／ 伝導＝太陽の光 ／ 対流＝金属の棒を熱する', '3つともすべて空気が動いて熱を伝える現象である'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['①放射：電磁波が当たって分子が動く（真空の宇宙からも届く！）。', '②伝導：隣り合った分子へ振動が伝わる（主に固体）。', '③対流：温まった分子そのものが移動する（液体・気体）！']
+      },
+      {
+        id: 'chem_30', field: '化学', unit: '熱の伝わり方', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.246',
+        prompt: 'そもそも「温度が高い・低い」とは、ものを作っている小さな粒（分子）がどのような状態にあること？',
+        choices: ['温度が高いほど分子の動きが激しく、温度が低いほど分子の動きがおとなしい', '温度が高いほど分子の数が2倍に増える', '温度が高いほど分子が止まり、冷たいほど速く動く', '温度と分子の動きには関係がない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【熱の正体＝分子の動きの激しさ】！動きが完全に止まるのが最も低い温度（絶対零度 約−273℃）。']
+      },
+      {
+        id: 'chem_31', field: '化学', unit: '熱の伝わり方', diff: '応用', type: '解き方ステップ', pdfPage: 'P.249',
+        prompt: '魔法びん（真空のすき間＋内側の鏡面）が飲み物の温度を保てるのは、熱の3つの伝わり方をどう防いでいるから？',
+        choices: ['真空のすき間で「伝導・対流」を防ぎ、内側の鏡面で「放射」を反射して防いでいる', '真空のすき間で「放射」だけを防いでいる', '鏡面で「対流」だけを防いでいる', 'プラスチックのふただけで3つすべてを防いでいる'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['分子がいない「真空」では伝導も対流も起きない！さらに放射（電磁波）は鏡（銀メッキ）で跳ね返す！']
+      },
+
+      // ==================== 🧪 化学：導体/絶縁体（4問：基本2 / 応用2） ====================
+      {
+        id: 'chem_32', field: '化学', unit: '導体/絶縁体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.250',
+        prompt: '電気の通りやすさの4分類で、「導体」「絶縁体」「半導体」「超伝導」の正しい説明の組み合わせは？',
+        choices: ['導体＝よく通す ／ 絶縁体＝通さない ／ 半導体＝条件で通したり通さなかったり ／ 超伝導＝抵抗なくめちゃんこ通す', '導体＝通さない ／ 絶縁体＝よく通す ／ 半導体＝半分だけ光る ／ 超伝導＝熱だけ通す', '導体＝木やゴム ／ 絶縁体＝銅や金 ／ 半導体＝水 ／ 超伝導＝プラスチック', '4つとも金属の種類のことである'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['金属（銀・銅・金・アルミ・鉄）＝導体、非金属（木・紙・ガラス・ゴム・プラスチック）＝絶縁体！']
+      },
+      {
+        id: 'chem_33', field: '化学', unit: '導体/絶縁体', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.256',
+        prompt: '導線に電気が通ると、電気エネルギーが別のエネルギーに変わる3つの代表例は？',
+        choices: ['電球（光に変わる）・電熱線（熱に変わる）・モーター（運動に変わる）', '電池（水に変わる）・磁石（音に変わる）・鏡（光に変わる）', 'スイッチ（熱に変わる）・導線（光に変わる）・乾電池（運動に変わる）', '電気は常に光にしか変わらない'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【電流の3大はたらき】①光（電球）②熱（電熱線）③運動・磁力（モーター・電磁石）！']
+      },
+      {
+        id: 'chem_34', field: '化学', unit: '導体/絶縁体', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.251',
+        prompt: '非金属はふつう絶縁体だが、非金属なのに珍しく電気を通す「鉛筆の芯」の材料と、コンピュータに使われる「半導体」の代表材料は？',
+        choices: ['鉛筆の芯＝黒鉛（炭素） ／ 半導体＝シリコン（ケイ素）', '鉛筆の芯＝アルミニウム ／ 半導体＝銅', '鉛筆の芯＝プラスチック ／ 半導体＝ガラス', '鉛筆の芯＝鉄 ／ 半導体＝ゴム'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【入試の定番例外2つ】特①黒鉛（非金属だけど電気を通す！）、特②シリコン（コンピュータの半導体材料）！']
+      },
+      {
+        id: 'chem_35', field: '化学', unit: '導体/絶縁体', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.254',
+        prompt: '「電気が通る（電流が流れる）」ことの正体と、回路における乾電池の役割をわかりやすく説明したものは？',
+        choices: ['電流の正体＝電子という小さな粒の流れ ／ 乾電池＝電子を動かそうとするポンプの役割', '電流の正体＝空気の泡の流れ ／ 乾電池＝空気をためるタンク', '電流の正体＝光の粒 ／ 乾電池＝光を作るライト', '電流の正体＝熱の移動 ／ 乾電池＝金属を溶かすヒーター'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['鉄など導体の中では電子がグルグル回れるので電球が光る。木など絶縁体では電子が止まるので光らない！']
+      },
+
+      // ==================== 🔬 実験：対照実験（5問：基本2 / 応用3） ====================
+      {
+        id: 'exp_01', field: '実験', unit: '対照実験', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.384',
+        prompt: 'ある現象の原因（犯人）を突き止める【対照実験】を行うときの、もっとも大切な基本ルールは？',
+        choices: ['調べたい条件「1つだけ」を変えて、ほかの条件はすべてまったく同じにそろえて比べる', 'すべての条件を一気に全部変えて、一番良い結果を探す', '実験を1回だけ行って、予想どおりなら終わりにする', '条件を毎回ランダムに変える'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【対照実験＝犯人探し】2つ以上の条件を同時に変えると、どれが原因かわからなくなる！', '「変える条件は1つだけ」＋「表に整理する」が鉄則！']
+      },
+      {
+        id: 'exp_02', field: '実験', unit: '対照実験', diff: '基本', type: '解き方ステップ', pdfPage: 'P.386',
+        prompt: '愛犬の食欲不振を調べるため、A(20℃・リビング・ビーフ→食欲なし)、B(25℃・リビング・ビーフ→回復)、C(20℃・遊び部屋・ビーフ→なし)、D(20℃・リビング・チキン→なし)の4実験を行った。原因は？',
+        choices: ['部屋の温度（AとBを比べると温度だけ異なり、結果が変わったため）', '食事場所（遊び部屋にしたから）', 'フードの味（ビーフ味だったから）', 'この4つの実験からは何もわからない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【STEP 1：結果が違うペアを探す】結果が変わったのは「A(×)とB(○)」。', '【STEP 2：1つだけ違う条件を見る】AとBで違うのは「室温（20℃→25℃）」だけ！よって犯人は室温！']
+      },
+      {
+        id: 'exp_03', field: '実験', unit: '対照実験', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.389',
+        prompt: '植物の実験で、①「試験管をアルミホイルで包む・包まない」、②「葉の裏にワセリンをぬる・ぬらない」は、それぞれ何を調べるための条件変更？',
+        choices: ['①光合成に日光が必要か ／ ②葉の裏の気孔から水分が出ていくか（蒸散）', '①温度を上げるため ／ ②葉の色を変えるため', '①二酸化炭素を増やすため ／ ②虫よけのため', '①水分を防ぐため ／ ②日光をさえぎるため'],
+        answerIndex: 0, diagram: 'photosynthesis',
+        steps: ['【ポイント③：条件を変えるのには必ず狙いがある！】', 'アルミホイル＝光をさえぎる、ワセリン＝気孔をふさぐ、沸騰させた水＝空気（酸素）を抜く！']
+      },
+      {
+        id: 'exp_04', field: '実験', unit: '対照実験', diff: '応用', type: '解き方ステップ', pdfPage: 'P.390',
+        prompt: '種子の発芽に「水・空気・適当な温度」のうち【空気】が必要かを確かめたい。A（水あり・空気あり・20℃）と比べるべき対照実験Bの正しい条件は？',
+        choices: ['B（水あり・空気なし・20℃）※空気の条件だけを変える', 'B（水なし・空気なし・5℃）', 'B（水なし・空気あり・20℃）', 'B（水あり・空気なし・5℃）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['調べたいのは「空気」の有無だけ！だから「水あり」と「20℃」はAとピッタリ同じにそろえて、「空気なし（水に沈める等）」にする！']
+      },
+      {
+        id: 'exp_05', field: '実験', unit: '対照実験', diff: '応用', type: '解き方ステップ', pdfPage: 'P.390',
+        prompt: 'だ液の消化実験で「試験管①：デンプン＋だ液（40℃）」「試験管②：デンプン＋水（40℃）」「試験管③：デンプン＋だ液（0℃）」を用意した。だ液の働きに【温度】が関係あることを確かめるにはどの2本を比べる？',
+        choices: ['試験管① と 試験管③（だ液ありでそろえ、温度だけ変えたペア）', '試験管① と 試験管②（温度をそろえ、だ液の有無を調べたペア）', '試験管② と 試験管③', '3本とも比べる必要はない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['①と②の比較＝「だ液の働きそのもの」を確かめるペア。', '①と③の比較＝「温度の違い（40℃ vs 0℃）」の影響を確かめるペア！']
+      },
+
+      // ==================== 🔬 実験：ガスバーナー（5問：基本3 / 応用2） ====================
+      {
+        id: 'exp_06', field: '実験', unit: 'ガスバーナー', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.393',
+        prompt: 'ガスバーナーに火をつけるとき、ガスの通り道を開ける正しい順番はどれ？',
+        choices: ['①元栓 → ②コック → ③ガス調節ねじ（点火口から遠い方から順に開ける）', '①ガス調節ねじ → ②コック → ③元栓（点火口に近い方から開ける）', '①空気調節ねじ → ②元栓 → ③ガス調節ねじ', '①コック → ②ガス調節ねじ → ③元栓'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【点火は遠い方から】元栓 → コック → マッチ点火 → ガス調節ねじ！', '【消火は逆（近い方から）】空気調節ねじを閉じる → ガス調節ねじを閉じる → コック → 元栓！']
+      },
+      {
+        id: 'exp_07', field: '実験', unit: 'ガスバーナー', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.399',
+        prompt: 'ガスバーナーについている上下2つのねじについて、「上のねじ」と「下のねじ」の名前と役割の正しい組み合わせは？',
+        choices: ['上＝空気調節ねじ（炎の色を調節） ／ 下＝ガス調節ねじ（炎の大きさを調節）', '上＝ガス調節ねじ（炎の大きさ） ／ 下＝空気調節ねじ（炎の色）', '上＝元栓 ／ 下＝コック', '両方とも炎の大きさを調節するねじ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【覚え方】ガスは下から来るので「下＝ガス調節ねじ」、空気は上から入るので「上＝空気調節ねじ」！', 'ガス調節ねじ＝炎の大きさ、空気調節ねじ＝炎の色（青い炎にする）！']
+      },
+      {
+        id: 'exp_08', field: '実験', unit: 'ガスバーナー', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.396',
+        prompt: 'ガスバーナーに点火するとき、必ず「ガス調節ねじをゆるめる前」に【先にマッチに火をつける】理由は？',
+        choices: ['マッチに手間どっている間にガスが部屋に充満して、急な引火（爆発）が起きるのを防ぐため', 'ガスが出てからだとマッチが湿ってつかなくなるから', '先に火をつけた方が炎が黄色くなるから', '空気調節ねじを先に開ける必要があるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【安全第一！】①マッチに火をつける → ②斜め下から炎を近づけながらガス調節ねじをゆるめる！']
+      },
+      {
+        id: 'exp_09', field: '実験', unit: 'ガスバーナー', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.400',
+        prompt: 'ガス調節ねじが「下」、空気調節ねじが「上」の構造になっている実用上の理由はどれ？',
+        choices: ['点火時は片手にマッチを持っているため、片手だけでも回せる（土台が固定されている）下にガス調節ねじがあるから', '上のねじの方が熱いから', '下のねじの方が大きく見えるから', '空気は下からしか入れられないから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['上の空気調節ねじを回すときは、下のガス調節ねじが一緒に回らないよう「両手（片手でガスを押さえながら）」で操作する！', 'だから片手にマッチを持って操作するガス調節ねじが下にある！']
+      },
+      {
+        id: 'exp_10', field: '実験', unit: 'ガスバーナー', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.395',
+        prompt: 'ガスバーナーのガスの通り道を「ガス調節ねじ → コック → 元栓」の誤った順で開けてはいけない理由は？',
+        choices: ['元栓を開けた瞬間にガスが一気に噴き出したり、ガス管の穴に気づかず急な引火が起きて危険だから', 'ガスが逆流して元栓が壊れるから', '炎が青くなりすぎるから', 'コックが固くて回らなくなるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['まず「ふたつの調節ねじが閉じていること」を確認 → 遠い元栓から開けることで、ガス漏れや急な噴き出しを防ぐ！']
+      },
+
+      // ==================== 🔬 実験：上皿てんびん（5問：基本2 / 応用3） ====================
+      {
+        id: 'exp_11', field: '実験', unit: '上皿てんびん', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.402',
+        prompt: '上皿てんびんで薬品をはかるとき、皿の上に【薬包紙】を敷く理由（かつ両方の皿に敷く理由）は？',
+        choices: ['皿が汚れていると薬品と化学反応してしまうのを防ぐため（両皿に敷いて重さを相殺する）', '薬品が風で飛ばないように貼り付けるため', '皿の傷を隠すため', '分銅の数を減らすため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【上皿てんびん5つのなぜ①】皿の汚れによる化学反応・重さ変化を防ぐため、使い捨ての薬包紙を両方の皿に敷く！']
+      },
+      {
+        id: 'exp_12', field: '実験', unit: '上皿てんびん', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.405',
+        prompt: '上皿てんびんの分銅を、素手でさわらず必ず【ピンセット】で扱う理由は？',
+        choices: ['手の脂（あぶら）や汚れがついて分銅が酸化（さび）し、重さが変わってしまうのを防ぐため', '分銅が熱いから', '指紋がつくと見た目が悪いから', '分銅がとても鋭利で手が切れるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【5つのなぜ④】素手で触ると脂で酸化して正確な重さが狂ってしまう！必ずピンセットでつまむ！']
+      },
+      {
+        id: 'exp_13', field: '実験', unit: '上皿てんびん', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.403',
+        prompt: '上皿てんびんで物体の重さをはかるとき（右利きの場合）、基本は「左の皿にはかる物、右の皿に分銅」をのせる理由は？',
+        choices: ['何度も出し入れして試行錯誤する「分銅」を、利き手（右手）で扱いやすくするため', '左の皿の方が丈夫に作られているから', '針が右に傾いたときしか読めないから', '決まった重さをはかり取るときも必ず左に物をのせる決まりだから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【5つのなぜ②】固定物を左、試行錯誤するものを右！', '※応用：逆に「食塩5gをはかり取る」ときは、分銅5gが固定物なので左、薬さじで調整する食塩を右にのせる！']
+      },
+      {
+        id: 'exp_14', field: '実験', unit: '上皿てんびん', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.404',
+        prompt: '上皿てんびんで分銅をのせていくとき、軽い分銅からではなく【重い分銅から】試す理由は？',
+        choices: ['大雑把にあたりをつけて絞り込めるため、分銅の出し入れ（試行錯誤）の回数が少なく済むから', '軽い分銅を先にのせると皿が傾かないから', '重い分銅ほど下に敷かないと崩れるから', '軽い分銅はピンセットでつかめないから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【5つのなぜ③】400gの物を10gずつ試すと大変だが、重い方から試せば最小回数でピタリと合う！']
+      },
+      {
+        id: 'exp_15', field: '実験', unit: '上皿てんびん', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.406',
+        prompt: '上皿てんびんを使い終わって片付けるとき、2つの皿を【片方によせて重ねておく】理由は？',
+        choices: ['使わないときにうでがユラユラ揺れて支点が摩耗（すり減って故障）するのを防ぎ、長持ちさせるため', 'ホコリが片方の皿にだけたまるようにするため', '棚のスペースを半分にするため', '次に使うときのゼロ調整を省くため'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【5つのなぜ⑤】片方に寄せてピタッと止めておくことで、振動による支点の摩耗を防ぐ！']
+      },
+
+      // ==================== 🔬 実験：顕微鏡（5問：基本3 / 応用2） ====================
+      {
+        id: 'exp_16', field: '実験', unit: '顕微鏡', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.409',
+        prompt: '顕微鏡を「直射日光が当たらない」明るい場所に置く理由と、レンズを取り付けるとき【接眼レンズを先】につける理由は？',
+        choices: ['直射日光＝レンズで集光され目が危険だから ／ 接眼レンズが先＝鏡筒の内部にホコリが入るのを防ぐため', '直射日光＝プレパラートが溶けるから ／ 接眼レンズが先＝重くて落ちやすいから', '直射日光＝反射鏡が割れるから ／ 接眼レンズが先＝倍率が高くなるから', '対物レンズを先につけてもまったく問題ない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【顕微鏡5つのなぜ①②】直射日光＝目を痛める（失明の危険）！接眼レンズを先＝上からホコリが落ちるのをフタしてブロック！']
+      },
+      {
+        id: 'exp_17', field: '実験', unit: '顕微鏡', diff: '基本', type: 'なぜ？理由', pdfPage: 'P.411',
+        prompt: '顕微鏡のピントを合わせるとき、「横から見ながら対物レンズとプレパラートをギリギリまで近づけ、のぞきながら【遠ざけて】合わせる」理由は？',
+        choices: ['のぞきながら近づけると、対物レンズがプレパラートにぶつかって割れるのを防ぐため', '遠ざける方向にしかねじが回らない仕組みだから', '近づけるときは視野が暗くなるから', '遠ざけた方が倍率が上がるから'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【顕微鏡5つのなぜ③】プレパラート割れ＆レンズ傷防止のため、必ず「横から近づけ → のぞいて遠ざける」！']
+      },
+      {
+        id: 'exp_18', field: '実験', unit: '顕微鏡', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.407',
+        prompt: '顕微鏡の「接眼レンズ10倍」と「対物レンズ40倍」を組み合わせて観察したときの全体の倍率は何倍？',
+        choices: ['400倍（10 × 40）', '50倍（10 ＋ 40）', '4倍（40 ÷ 10）', '40倍'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【倍率の公式】顕微鏡の倍率 ＝ 接眼レンズの倍率 × 対物レンズの倍率！']
+      },
+      {
+        id: 'exp_19', field: '実験', unit: '顕微鏡', diff: '応用', type: '解き方ステップ', pdfPage: 'P.412',
+        prompt: '顕微鏡をのぞくと、観察したいミジンコが視野の【右上】に見えた。ミジンコを真ん中に持ってくるには、プレパラートをどちらへ動かせばよい？',
+        hint: '顕微鏡の像は「上下左右が逆」に見えるよ！',
+        choices: ['右上（見えているのと同じ「右上」方向へ動かす！）', '左下（反対の方向へ動かす）', '左上', '右下'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['【超頻出の鉄則】像は上下左右が逆！だから「真ん中（左下方向）」へ動かしたいなら、プレパラートは逆の「右上」へ動かす！', '【一瞬で解くコツ】「見えている場所（右上）と同じ方向（右上）へプレパラートを動かす」と真ん中に来る！']
+      },
+      {
+        id: 'exp_20', field: '実験', unit: '顕微鏡', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.413',
+        prompt: '顕微鏡で観察を始めるとき、高倍率ではなく【低い倍率（低倍率）】から試す理由は？また、低倍率から高倍率に変えると「視野の広さ・明るさ」はどう変わる？',
+        choices: ['低倍率の方が視野が広く明るく対象を探しやすいから ／ 高倍率にすると視野は「狭く・暗く」なる', '低倍率の方がピントが合いにくいから ／ 高倍率にすると視野は「広く・明るく」なる', '高倍率から始めるとレンズが外れるから ／ 高倍率にすると視野は「狭く・明るく」なる', '低倍率と高倍率で視野の広さも明るさも変わらない'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【低倍率】視野が広い・明るい・対物レンズが短い（見つけやすい！）。', '【高倍率】視野が狭い・暗い・対物レンズが長い（細部を観察！）。']
+      },
+
+      // ==================== 📐 物理：力学の基本（5問：基本3 / 応用2） ====================
+      {
+        id: 'phy_01', field: '物理', unit: '力学の基本', diff: '基本', type: '解き方ステップ', pdfPage: 'P.257',
+        prompt: '中学受験の力学問題（ばね・浮力・動滑車）を解くときの【王道アプローチ】として最も正しい手順は？',
+        choices: ['物体にはたらく5つの力をすべて矢印で描き、「上向きの力 ＝ 下向きの力」でつりあいの式を立てる', 'おもりの重さをすべて足し算してから体積で割る', 'まず摩擦力と垂直抗力を求めてから力の分解を行う', 'グラフの傾きから加速度を計算する'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【STEP 1】小学生が使う「5つの力（重力・浮力・張力・弾性力・反作用）」をすべて矢印で描く。', '【STEP 2】止まっている物体は「上向きの力の合計 ＝ 下向きの力の合計」でイコールで結ぶ！']
+      },
+      {
+        id: 'phy_02', field: '物理', unit: '力学の基本', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.257',
+        prompt: '中学受験の力学で使う「5つの力」と、それぞれがはたらく対象の正しい組み合わせはどれ？',
+        choices: ['重力(全ての物)・浮力(液体の中)・張力(ひも)・弾性力(ばね/はかり)・反作用(壁や天井・床)', '重力(金属だけ)・浮力(空気中)・張力(ばね)・弾性力(ひも)・反作用(水)', '重力・摩擦力・磁力・静電気力・遠心力', '浮力(下向き)・重力(上向き)・張力(横向き)'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['①重力＝必ず下向き・重さそのまま、②浮力＝必ず上向き・おしのけた液体の重さ、③張力＝ひも、④弾性力＝ばね、⑤反作用＝壁・天井・床！']
+      },
+      {
+        id: 'phy_03', field: '物理', unit: '力学の基本', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.260',
+        prompt: 'ひもにつながった物体にはたらく「張力」について、1本のつながったひもの場所による力の大きさの特徴は？',
+        choices: ['同じ1本のひもなら、どの場所でも引っ張る力（張力）の大きさはすべて同じ', 'おもりに近い場所ほど張力が大きく、遠いほど小さい', '滑車を通るたびに張力が半分になる', '天井に近い場所だけ張力が2倍になる'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['【超重要ルール】同じ1本のひもならどこも同じ力！1か所の張力がわかれば、そのひもの全部の力が一気にわかる！']
+      },
+      {
+        id: 'phy_04', field: '物理', unit: '力学の基本', diff: '応用', type: '解き方ステップ', pdfPage: 'P.262',
+        prompt: '天井からつるしたばねを「100gの力」で下向きに引っ張って静止させているとき、天井がばねを引っぱり返す【反作用】の向きと大きさは？',
+        choices: ['上向きに 100gの力', '下向きに 100gの力', '上向きに 200gの力', '天井は動かないので反作用は 0g'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【反作用のルール】押す力・引っ張る力と同じ大きさで、反対向き（引っ張り返す／押し戻す方向）にはたらく！', '100gで下向きに引く → 天井が上向きに100gで引っ張り返す！']
+      },
+      {
+        id: 'phy_05', field: '物理', unit: '力学の基本', diff: '応用', type: '解き方ステップ', pdfPage: 'P.264',
+        prompt: '台ばかりの上に置いたリンゴ（150g）が静止しているとき、リンゴにはたらく「上向きの力」と「下向きの力」のつりあいの式は？',
+        choices: ['上向き：台ばかりの弾性力(150g) ＝ 下向き：リンゴの重力(150g)', '上向き：浮力(150g) ＝ 下向き：張力(150g)', '上向き：リンゴの重力(150g) ＝ 下向き：弾性力(150g)', '上向きの力は0gで、下向きに150gだけはたらいている'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['台ばかりも中身はばね！リンゴを押し返す「上向きの弾性力（＝はかりの値）」と「下向きの重力」がつりあっている！']
+      },
+
+      // ==================== 📐 物理：力学(ばね編)（7問：基本2 / 応用5） ====================
+      {
+        id: 'phy_06', field: '物理', unit: 'ばね', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.270',
+        prompt: 'ばねの「弾性力」の大きさと比例するものは、「ばねの全長」と「ばねの伸び」のどちら？',
+        choices: ['ばねの「伸び」（自然長からどれだけ伸びたか）に比例する', 'ばねの「全長」（元の長さも含めた全体の長さ）に比例する', 'ばねの太さだけに比例する', 'おもりの体積に比例する'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【ばねの最大の落とし穴】比例するのは「全長」ではなく「伸び（全長 − 自然長）」！', '表に「全長」しか書いてないときは、まず自然長を引いて「伸び」の行を作ろう！']
+      },
+      {
+        id: 'phy_07', field: '物理', unit: 'ばね', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.273',
+        prompt: 'ばねの両端に100gのおもりを吊るして天井から下げたとき（ばねの重さは無視）、ばねの上端（天井側）と下端（おもり側）にはたらく弾性力はそれぞれ何g？',
+        choices: ['上端も下端も、両端に同じ「100gの力」がはたらく', '下端は100gだが、上端は0g', '上端と下端に50gずつ分かれてはたらく', '上端は200g、下端は100g'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【ばね基本⑤】ばねの弾性力は両端に同じ大きさではたらく！下端でおもりを100gで支え、上端で天井を100gで引く！']
+      },
+      {
+        id: 'phy_08', field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: 'P.276',
+        prompt: '自然長が5cmで、20gのおもりをつるすと3cm伸びるばねBがある。あるおもりをつるすと全長が11cmになった。このおもりの重さは何g？',
+        hint: 'まず「伸び ＝ 全長11cm − 自然長5cm」を出して、比例計算しよう！',
+        choices: ['40g', '60g', '73g', '20g'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【STEP 1：伸び】全長11cm − 自然長5cm ＝ 伸び 6cm。', '【STEP 2：比例計算】3cmで20g → 6cm（2倍）なので、弾性力も2倍 ＝ 40g！']
+      },
+      {
+        id: 'phy_09', field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: 'P.278',
+        prompt: '自然長11cm・20gで2cm伸びるばねAに鉄球をつるし、そのまま台ばかりの上に乗せた。ばねの全長が13cm、台ばかりが75gを示したとき、鉄球の重さは何g？',
+        hint: '鉄球を上向きに支えている力が2つあるよ！',
+        choices: ['95g', '55g', '75g', '115g'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【STEP 1：ばねの弾性力】伸び＝13−11＝2cm → 上向きに 20g。', '【STEP 2：台ばかりの弾性力】はかりの値そのまま → 上向きに 75g。', '【STEP 3：つりあい】上向き(20g ＋ 75g) ＝ 下向き(重力) → 鉄球は 95g！']
+      },
+      {
+        id: 'phy_10', field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: 'P.280',
+        prompt: '自然長5cm・20gで3cm伸びるばねBに、体積30cm³のおもりをつるして水の中に完全に沈めたところ、ばねの全長が12.5cmになった。このおもりの重さは何g？',
+        hint: 'おもりには「ばねの弾性力」と「浮力」の2つが上向きにはたらくよ！',
+        choices: ['80g', '50g', '20g', '110g'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【STEP 1：ばねの弾性力】伸び＝12.5−5＝7.5cm。3cmの2.5倍なので 20g×2.5 ＝ 50g。', '【STEP 2：浮力】水30cm³の重さ ＝ 30g。', '【STEP 3：つりあい】上向き(50g ＋ 30g) ＝ 下向き(重力) → おもりは 80g！']
+      },
+      {
+        id: 'phy_11', field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: 'P.282',
+        prompt: '20gで3cm伸びるばねCを2本【直列】につなぎ、上のばね①の下に40g、下のばね②の下に60gのおもりをつるした。上のばね①と下のばね②の「伸び」はそれぞれ何cm？',
+        hint: '直列のばねは「自分より下にある重さの合計」を支えるよ！',
+        choices: ['ばね①：15cm ／ ばね②：9cm', 'ばね①：6cm ／ ばね②：9cm', 'ばね①：15cm ／ ばね②：15cm', 'ばね①：9cm ／ ばね②：6cm'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【STEP 1：下のばね②】60gを支える → 20gの3倍なので伸びは 3cm×3 ＝ 9cm。', '【STEP 2：上のばね①】40g＋60g＝100gを支える → 20gの5倍なので伸びは 3cm×5 ＝ 15cm！']
+      },
+      {
+        id: 'phy_12', field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: 'P.286',
+        prompt: '100gで10cm伸びる同じばねDを2本【並列】につなぎ、120gのおもりを水平に支えた。それぞれのばねの伸びは何cm？',
+        hint: '並列はまず本数で割って、1本あたりの力を出そう！',
+        choices: ['6cm', '12cm', '10cm', '3cm'],
+        answerIndex: 0, diagram: 'forces',
+        steps: ['【STEP 1：力の分散】120gを2本で半分ずつ支える → 1本あたり 60g。', '【STEP 2：比例計算】100gで10cm伸びるばねなので、60g(0.6倍)なら 10cm×0.6 ＝ 6cm！']
+      },
+
+      // ==================== 📐 物理：力学(浮力編)（6問：基本2 / 応用4） ====================
+      {
+        id: 'phy_13', field: '物理', unit: '浮力', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.289',
+        prompt: '液体の中にある物体にはたらく上向きの力「浮力」の大きさは、何と同じ？',
+        choices: ['物体が液体の中に沈んで「おしのけた液体の重さ」と同じ', '物体そのものの重さと同じ', '水面からの深さ（水深）に比例してどこまでも大きくなる', 'ビーカーに入っている水の全部の重さと同じ'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【浮力の絶対公式】浮力 ＝ おしのけた液体の重さ！', '水は1cm³＝1gなので、完全に沈んでいれば深さを変えても浮力は変わらない！']
+      },
+      {
+        id: 'phy_14', field: '物理', unit: '浮力', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.291',
+        prompt: '同じ体積100cm³の鉄球を「食塩水」「水」「油」の中にそれぞれ完全に沈めたとき、浮力が大きい順に並べると？',
+        choices: ['食塩水 ＞ 水 ＞ 油（液体の密度が高いほど浮力は大きい）', '油 ＞ 水 ＞ 食塩水', '3つとも体積が100cm³なので浮力はすべて同じ', '水 ＞ 食塩水 ＞ 油'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['密度の例：食塩水(約1.05〜1.3g/cm³) ＞ 水(1.0g/cm³) ＞ 油(約0.8g/cm³)。', '同じ100cm³おしのけても、重い液体（密度が高い液体）ほど浮力は大きくなる！']
+      },
+      {
+        id: 'phy_15', field: '物理', unit: '浮力', diff: '応用', type: '解き方ステップ', pdfPage: 'P.290',
+        prompt: 'たて4cm×よこ3cm×高さ8cmの木箱を水に沈めたところ、高さ「6cm」のところまで水に浸かっている。このとき木箱にはたらく浮力は何g？',
+        hint: '浮力はおしのけた（沈んでいる）部分だけの体積で計算するよ！',
+        choices: ['72gの力（4×3×6 ＝ 72cm³）', '96gの力（4×3×8 ＝ 96cm³）', '24gの力（4×3×2 ＝ 24cm³）', '48gの力'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【浮力基本②：おしのけた部分だけ！】', '沈んでいる体積 ＝ 4cm × 3cm × 6cm ＝ 72cm³ → 水1cm³=1gなので、浮力＝72gの力！']
+      },
+      {
+        id: 'phy_16', field: '物理', unit: '浮力', diff: '応用', type: '解き方ステップ', pdfPage: 'P.295',
+        prompt: '重さ60gの木箱が、1cm³あたりの重さが1.2gの【食塩水】に浮いて静止している。木箱にはたらく浮力と、食塩水に沈んでいる体積は？',
+        hint: '浮いているので「浮力＝重力」が先！そのあと食塩水の密度1.2で割ろう！',
+        choices: ['浮力 60g ／ 沈んでいる体積 50cm³', '浮力 60g ／ 沈んでいる体積 60cm³', '浮力 72g ／ 沈んでいる体積 60cm³', '浮力 50g ／ 沈んでいる体積 50cm³'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【STEP 1：つりあい】浮いて静止しているので、浮力 ＝ 重力 ＝ 60g。', '【STEP 2：体積】おしのけた食塩水が60g → 60g ÷ 1.2g/cm³ ＝ 50cm³！（60cm³ではないので注意！）']
+      },
+      {
+        id: 'phy_17', field: '物理', unit: '浮力', diff: '応用', type: '解き方ステップ', pdfPage: 'P.298',
+        prompt: '体積100cm³のおもりをばねばかりで吊るし、水の中に完全に沈めて測ったところ、ばねばかりは「300g」を示した。このおもりの本当の重さは何g？',
+        choices: ['400g', '200g', '300g', '100g'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【STEP 1：浮力】水100cm³の重さ ＝ 100gの力（上向き）。', '【STEP 2：ばねの弾性力】ばねばかりの値 ＝ 300gの力（上向き）。', '【STEP 3：つりあい】上向き(100g＋300g) ＝ 下向き(重力) → おもりは 400g！']
+      },
+      {
+        id: 'phy_18', field: '物理', unit: '浮力', diff: '応用', type: '解き方ステップ', pdfPage: 'P.300',
+        prompt: '台ばかりに乗った水の入ったビーカー（合計300g）の中に、ばねばかりで吊るしたアルミ玉（体積100cm³・1cm³あたり2.7g）を完全に沈めた。ばねばかりと台ばかりの値は？',
+        hint: '台ばかりは「水＋ビーカー＋アルミ玉」のカタマリ全体でつりあいを立てると一発だよ！',
+        choices: ['ばねばかり 170g ／ 台ばかり 400g', 'ばねばかり 270g ／ 台ばかり 300g', 'ばねばかり 170g ／ 台ばかり 570g', 'ばねばかり 100g ／ 台ばかり 470g'],
+        answerIndex: 0, diagram: 'buoyancy',
+        steps: ['【STEP 1：アルミ玉の重力】2.7g × 100cm³ ＝ 270g。浮力100gなので、ばねばかり ＝ 270−100 ＝ 170g。', '【STEP 2：カタマリ全体のつりあい】下向き＝300g＋270g＝570g。上向き＝ばね170g＋台ばかり → 台ばかり＝400g！（水300g＋浮力の反作用100gでも400g！）']
+      },
+
+      // ==================== 📐 物理：力学(動滑車編)（5問：基本2 / 応用3） ====================
+      {
+        id: 'phy_19', field: '物理', unit: '動滑車', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.304',
+        prompt: '天井に固定された「定滑車」と、おもりといっしょに上下に動く「動滑車」について、力を小さく（半分に）できるのはどっち？',
+        choices: ['動滑車（左右2本のひもでおもりを支えるため。定滑車はひもの向きを変えるだけ）', '定滑車（天井に固定されているため）', '両方とも力を半分にできる', '両方とも力の大きさは変わらない'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['定滑車＝ひもの向きを変えるだけ。動滑車＝上向きのひも2本で支えるので力が半分になる（その代わり引く距離は2倍！）。']
+      },
+      {
+        id: 'phy_20', field: '物理', unit: '動滑車', diff: '基本', type: '解き方ステップ', pdfPage: 'P.307',
+        prompt: '重さ80gのおもりを動滑車1個で吊るし、ひもの端を定滑車経由で下向きに引いて静止させた。滑車の重さを無視するとき、手が引く力は何g？',
+        choices: ['40g', '80g', '20g', '160g'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['【STEP 1】動滑車にかかる下向きの力＝おもりの重力 80g。', '【STEP 2】上向きのひも2本（同じ張力□）で支える → □×2 ＝ 80g → □ ＝ 40g！']
+      },
+      {
+        id: 'phy_21', field: '物理', unit: '動滑車', diff: '応用', type: '解き方ステップ', pdfPage: 'P.306',
+        prompt: '重さ80gのおもりを、重さ【120g】の動滑車1個を使って吊るして静止させた。このとき、ひもを引く力は何g？',
+        hint: '動滑車自身にかかる重力（120g）も下向きの力に足すのを忘れずに！',
+        choices: ['100g', '40g', '160g', '200g'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['【STEP 1：下向きの力】おもり80g ＋ 動滑車120g ＝ 200g。', '【STEP 2：つりあいの式】上向き(□×2) ＝ 下向き(200g) → □ ＝ 100g！']
+      },
+      {
+        id: 'phy_22', field: '物理', unit: '動滑車', diff: '応用', type: '解き方ステップ', pdfPage: 'P.310',
+        prompt: '定滑車2個にかけた1本のひもの一端にばねばかり（値50g）、もう一端におもり□gを吊るして静止している（滑車の重さは無視）。おもり□gは何g？',
+        choices: ['50g（同じ1本のひもなので張力はどこも50g）', '100g', '25g', '150g'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['【STEP 1】ばねばかりの弾性力50g → ひもの張力も50g。', '【STEP 2】同じ1本のひもなので反対側の張力も50g → おもりの重力もつりあって 50g！']
+      },
+      {
+        id: 'phy_23', field: '物理', unit: '動滑車', diff: '応用', type: '解き方ステップ', pdfPage: 'P.313',
+        prompt: '台ばかりの上に乗せた80gのおもりを、動滑車1個を通してひもで引っ張って静止させたところ、台ばかりは「50g」を示した。手がひもを引く力は何g？（滑車の重さは無視）',
+        hint: 'まずおもり単体で「下のひもの張力」を出してから、動滑車で半分にしよう！',
+        choices: ['15g', '30g', '40g', '25g'],
+        answerIndex: 0, diagram: 'pulley',
+        steps: ['【STEP 1：おもりのつりあい】上向き(台ばかり50g ＋ 下のひも張力) ＝ 下向き(80g) → 下のひも張力 ＝ 30g。', '【STEP 2：動滑車のつりあい】上向き(上のひも□×2) ＝ 下向き(30g) → □ ＝ 15g！']
+      },
+
+      // ==================== 📐 物理：力学(てこ編)（6問：基本2 / 応用4） ====================
+      {
+        id: 'phy_24', field: '物理', unit: 'てこ・輪軸', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.317',
+        prompt: 'てこや輪軸がつりあうときの「回転しようとする力」の計算公式と、つりあいの式はどれ？',
+        choices: ['回転力＝「力 × 支点からの距離」 ／ つりあい：「反時計回りの合計 ＝ 時計回りの合計」', '回転力＝「力 ÷ 支点からの距離」 ／ つりあい：「左の重さ ＝ 右の重さ」', '回転力＝「力 ＋ 支点からの距離」 ／ つりあい：「上向き ＝ 下向き」', '回転力＝「おもりの重さ × 棒の全長」'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['【てこの王道】①力を矢印で描く → ②「力×支点からの距離」で回転力へ変換 → ③反時計回り＝時計回りで結ぶ！']
+      },
+      {
+        id: 'phy_25', field: '物理', unit: 'てこ・輪軸', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.319',
+        prompt: 'てこの3種類（シーソー型・せんぬき型・ホッチキス型）のうち、物体の重さより【小さい力】で持ち上げられる2つのタイプは？',
+        choices: ['シーソー型（支点が間・力点が遠い） と せんぬき型（作用点が間・力点が遠い）', 'ホッチキス型 と シーソー型', 'ホッチキス型 と せんぬき型', 'ホッチキス型のみ'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['支点から力点までの距離 ＞ 支点から作用点までの距離 なら「小さい力」で済む！', 'ホッチキス型（ピンセット・はし）は力点が支点に近いので、物体の重さより「大きい力」が必要！']
+      },
+      {
+        id: 'phy_26', field: '物理', unit: 'てこ・輪軸', diff: '応用', type: '解き方ステップ', pdfPage: 'P.322',
+        prompt: '支点の左10cmに300g、右12cmに100g、右20cmに□gのおもりを吊るしたら水平につりあった。□にあてはまる重さは何g？（棒の重さは無視）',
+        hint: '反時計回り（左）＝ 時計回り（右の2つの合計）で式を立てよう！',
+        choices: ['90g', '150g', '120g', '60g'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['【STEP 1：反時計回り】300g × 10cm ＝ 3000。', '【STEP 2：時計回り】100g × 12cm ＋ □ × 20cm ＝ 1200 ＋ □×20。', '【STEP 3：計算】3000 ＝ 1200 ＋ □×20 → □×20 ＝ 1800 → □ ＝ 90g！']
+      },
+      {
+        id: 'phy_27', field: '物理', unit: 'てこ・輪軸', diff: '応用', type: '解き方ステップ', pdfPage: 'P.325',
+        prompt: '半径20cmの大きい輪Aと、半径8cmの小さい輪Bが一体になった「輪軸」がある。小さい輪Bに300gのおもりを吊るしたとき、大きい輪Aに何gのおもりを吊るせばつりあう？',
+        hint: '輪軸は「中心＝支点、半径＝支点からの距離」のてことまったく同じ！',
+        choices: ['120g', '750g', '150g', '240g'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['【STEP 1：時計回り（輪B）】300g × 8cm ＝ 2400。', '【STEP 2：反時計回り（輪A）】□ × 20cm。', '【STEP 3：つりあい】2400 ＝ □ × 20 → □ ＝ 120g！']
+      },
+      {
+        id: 'phy_28', field: '物理', unit: 'てこ・輪軸', diff: '応用', type: '解き方ステップ', pdfPage: 'P.328',
+        prompt: '左端に支点がある棒の、支点から右10cmの位置に500gのおもりを吊るし、支点から右□cmの位置をばねばかりで上向きに引いて水平につりあわせた。ばねばかりが「100g」を示したとき、□は何cm？',
+        hint: 'おもり500gは時計回り、ばねばかり100gは反時計回りに棒を回そうとするよ！',
+        choices: ['50cm', '20cm', '25cm', '100cm'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['【STEP 1：時計回り（おもり）】500g × 10cm ＝ 5000。', '【STEP 2：反時計回り（ばねばかり）】100g × □cm。', '【STEP 3：つりあい】5000 ＝ 100 × □ → □ ＝ 50cm！']
+      },
+      {
+        id: 'phy_29', field: '物理', unit: 'てこ・輪軸', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.321',
+        prompt: 'ピンセットやはし（ホッチキス型のてこ）は、つまむ物の重さより「大きい力」が必要になるのに、私たちの生活でよく使われているメリットは？',
+        choices: ['手元（力点）を少し動かすだけで、先端（作用点）を大きく素早く動かせたり、力加減を細かく調整できるから', '支点がなくても使えるから', 'どんなに重いものでも必ず1/10の力で持ち上げられるから', '金属だけで作れるから'],
+        answerIndex: 0, diagram: 'lever',
+        steps: ['【てこのトレードオフ】力を得するタイプは距離を損し、力を損する（ホッチキス型）は「動きの大きさ・繊細なコントロール」を得する！']
+      },
+
+      // ==================== 📐 物理：振り子（4問：基本2 / 応用2） ====================
+      {
+        id: 'phy_30', field: '物理', unit: '振り子', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.332',
+        prompt: '「振り子の等時性の法則」について、振り子が1往復する時間（周期）を決める要素はどれ？',
+        choices: ['ひもの長さだけ（おもりの重さも振れの高さも関係ない）', 'ひもの長さ と おもりの重さ', 'ひもの長さ と 振れの高さ', 'おもりの重さ と 振れの高さ'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【振り子の2大パターン】①周期（時間）を聞かれたら「ひもの長さだけ」を見る！', '②物をふっとばす力（エネルギー）を聞かれたら「重さと高さ」を見る！']
+      },
+      {
+        id: 'phy_31', field: '物理', unit: '振り子', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.335',
+        prompt: '振り子が揺れているとき、「もっとも高い位置（両端）」と「もっとも低い位置（真下）」での速さはそれぞれどうなっている？',
+        choices: ['両端＝速さゼロ（位置エネルギー最大） ／ 真下＝速さ最大（運動エネルギー最大）', '両端＝速さ最大 ／ 真下＝速さゼロ', 'どこを通っても速さは常に一定', '真下だけエネルギーがゼロになる'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【エネルギー保存の法則】高さのエネルギーと速さのエネルギーの合計は、どの位置でも常に一定！']
+      },
+      {
+        id: 'phy_32', field: '物理', unit: '振り子', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.336',
+        prompt: '振り子のおもりを真下で木片にぶつけてふっとばす実験で、木片が飛ぶ距離（振り子の持つエネルギー）を大きくする2つの要素は？',
+        choices: ['おもりの重さを重くする ・ 離す位置（振れの高さ）を高くする', 'ひもの長さを長くする ・ 周期を長くする', 'おもりの重さを軽くする ・ 振れ幅を小さくする', 'ひもの色を変える ・ 振れの高さだけを下げる'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【エネルギー＝物をふっとばす力】「重いほど」「高い位置から離すほど」エネルギーが大きい！']
+      },
+      {
+        id: 'phy_33', field: '物理', unit: '振り子', diff: '応用', type: '解き方ステップ', pdfPage: 'P.333',
+        prompt: 'ひもの長さが25cmの振り子の1往復の時間が「1秒」だった。この振り子のひもの長さを4倍の【100cm】にすると、1往復の時間は何秒になる？',
+        hint: '長さが「2×2＝4倍」になると、周期は「2倍」になるよ！',
+        choices: ['2秒（長さ4倍 → 周期2倍）', '4秒（長さ4倍 → 周期4倍）', '0.5秒', '1秒（変わらない）'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【中学受験の超定番数値】25cm＝1秒 → 100cm(4倍)＝2秒 → 225cm(9倍)＝3秒！', '周期が2倍・3倍になるには、長さは4倍（2×2）・9倍（3×3）必要！']
+      },
+
+      // ==================== 📐 物理：豆電球（6問：基本2 / 応用4） ====================
+      {
+        id: 'phy_34', field: '物理', unit: '豆電球', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.339',
+        prompt: '乾電池を「階段の高さ（電流を流す力）」にたとえたとき、電池2個【直列】と電池2個【並列】の「電池の力」はそれぞれ基本（1個＝1）の何倍？',
+        choices: ['直列2個＝2 ／ 並列2個＝1（並列にしても高さは変わらない）', '直列2個＝1 ／ 並列2個＝2', '直列2個＝2 ／ 並列2個＝2', '直列2個＝1/2 ／ 並列2個＝2'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【ルール① 電池＝階段】直列に積むと高さ2倍・3倍！並列に並べても高さは1のまま変わらない！']
+      },
+      {
+        id: 'phy_35', field: '物理', unit: '豆電球', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.342',
+        prompt: '豆電球を「電流の流れを妨げる壁」にたとえたとき、電球2個【直列】と電球2個【並列】の「電球の壁（抵抗）」はそれぞれ基本（1個＝1）の何倍？',
+        choices: ['直列2個＝2（壁が2倍） ／ 並列2個＝1/2（道が増えて通りやすい）', '直列2個＝1/2 ／ 並列2個＝2', '直列2個＝2 ／ 並列2個＝2', '直列2個＝1 ／ 並列2個＝1'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【ルール② 電球＝壁】直列2個は壁を2回越えるので「2」、並列2個は通り道が2つに増えるので壁は「1/2」！']
+      },
+      {
+        id: 'phy_36', field: '物理', unit: '豆電球', diff: '応用', type: '解き方ステップ', pdfPage: 'P.348',
+        prompt: '乾電池1個に、豆電球2個を【直列】につないだ回路で、それぞれの豆電球に流れる電流の大きさは基本回路（1個・1個＝1）の何倍？',
+        hint: '電流の大きさ ＝ 電池の力 ÷ 電球の壁 で計算しよう！',
+        choices: ['1/2倍（1 ÷ 2 ＝ 1/2。暗くなる）', '2倍（1 ÷ 1/2 ＝ 2）', '1倍（変わらない）', '1/4倍'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【STEP 1】電池の力＝1、電球の壁（直列2個）＝2。', '【STEP 2】電流 ＝ 1 ÷ 2 ＝ 1/2！1本道なので2つの電球どちらにも1/2が流れる！']
+      },
+      {
+        id: 'phy_37', field: '物理', unit: '豆電球', diff: '応用', type: '解き方ステップ', pdfPage: 'P.349',
+        prompt: '乾電池1個に、豆電球2個を【並列】につないだ回路で、「電池に流れる全体電流」と「豆電球1個に流れる電流」はそれぞれ基本の何倍？',
+        hint: '全体電流を出したあと、並列の2つの道に分かれるよ！',
+        choices: ['全体電流＝2倍 ／ 電球1個＝1倍（基本と同じ明るさ）', '全体電流＝1倍 ／ 電球1個＝1/2倍', '全体電流＝2倍 ／ 電球1個＝2倍', '全体電流＝1/2倍 ／ 電球1個＝1/2倍'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【STEP 1：全体電流】電池の力1 ÷ 電球の壁(1/2) ＝ 2倍！', '【STEP 2：各電球】全体電流2が2つの道に半分ずつ分かれる → 電球1個あたり「1」（基本と同じ明るさ）！']
+      },
+      {
+        id: 'phy_38', field: '物理', unit: '豆電球', diff: '応用', type: '解き方ステップ', pdfPage: 'P.349',
+        prompt: '乾電池を2個【直列】、豆電球を2個【並列】につないだ回路で、「電池に流れる全体電流」と「豆電球1個に流れる電流」はそれぞれ何倍？',
+        choices: ['全体電流＝4倍（2 ÷ 1/2） ／ 電球1個＝2倍', '全体電流＝2倍 ／ 電球1個＝1倍', '全体電流＝1倍 ／ 電球1個＝1/2倍', '全体電流＝4倍 ／ 電球1個＝4倍'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['【STEP 1】電池の力(直列2個)＝2、電球の壁(並列2個)＝1/2。', '【STEP 2】全体電流 ＝ 2 ÷ (1/2) ＝ 4倍！各電球には半分ずつ「2」が流れる（とても明るく、電池の減りは4倍速い！）']
+      },
+      {
+        id: 'phy_39', field: '物理', unit: '豆電球', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.347',
+        prompt: '乾電池を2個【並列】にして豆電球1個をつないだとき、電池1個のときと比べて「電球の明るさ」と「電池の持ち時間」はどうなる？',
+        choices: ['明るさは同じ（1倍）だが、電池1個あたりの負担が半分（1/2）になるため持ち時間は2倍に長持ちする', '明るさは2倍になり、持ち時間も2倍になる', '明るさは1/2になり、持ち時間は変わらない', '明るさは同じで、持ち時間も変わらない'],
+        answerIndex: 0, diagram: 'circuit',
+        steps: ['電池並列2個＝電池の力1（明るさ1倍のまま）。', '全体電流1を2個の電池で半分ずつ（1/2ずつ）出し合うので、電池は2倍長持ちする！']
+      },
+
+      // ==================== 📐 物理：光の進み方（4問：基本2 / 応用2） ====================
+      {
+        id: 'phy_40', field: '物理', unit: '光の進み方', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.358',
+        prompt: '凸レンズの作図で、像の位置を見つけるために引く「たった2本の線」の正しいルールは？',
+        choices: ['①レンズに平行に入った光は「焦点」へ向かう ／ ②レンズの「中心」を通る光はそのまま真っ直ぐ進む', '①平行に入った光はそのまま真っ直ぐ ／ ②中心を通る光は焦点へ曲がる', '①すべての光が90度に曲がる ／ ②中心を通る光は跳ね返る', '①焦点を通る光は消える ／ ②平行な光は上に曲がる'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['【作図の2本線】①平行→焦点へ屈折、②中心→直進！この2本が交わったところに像ができる！']
+      },
+      {
+        id: 'phy_41', field: '物理', unit: '光の進み方', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.357',
+        prompt: '凸レンズでできる「実像」と「虚像」のちがいとして正しいものはどれ？',
+        choices: ['実像＝スクリーンに映る（上下左右逆・プロジェクタ） ／ 虚像＝レンズ越しに見える（向きそのまま・虫めがね）', '実像＝虫めがね越しに見える ／ 虚像＝スクリーンに映る', '実像も虚像もスクリーンに映る', '実像は常に本物より小さく、虚像は常に本物より小さい'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['実像＝実際に光が集まってスクリーンに映る（上下左右逆）。虚像＝光が集まらず、レンズ越しに大きく見える（正立）。']
+      },
+      {
+        id: 'phy_42', field: '物理', unit: '光の進み方', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.359',
+        prompt: '凸レンズの前の3つの領域（①焦点2倍の外側 ②焦点2倍の内側 ③焦点の内側）に物体を置いたとき、できる像の正しい組み合わせは？',
+        choices: ['①小さい実像 ／ ②大きい実像 ／ ③大きい虚像', '①大きい実像 ／ ②小さい実像 ／ ③小さい虚像', '①大きい虚像 ／ ②小さい実像 ／ ③大きい実像', '①像ができない ／ ②小さい実像 ／ ③大きい虚像'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['遠く（2倍の外）からレンズへ近づけるにつれて…「小さい実像 → (2倍で同サイズ) → 大きい実像 → (焦点で像なし) → 大きい虚像」！']
+      },
+      {
+        id: 'phy_43', field: '物理', unit: '光の進み方', diff: '応用', type: 'なぜ？理由', pdfPage: 'P.363',
+        prompt: '凸レンズの「焦点距離の2倍ちょうど」と「焦点ちょうど」に物体を置いたとき、それぞれどうなる？',
+        choices: ['2倍ちょうど＝本物と同じ大きさの実像 ／ 焦点ちょうど＝2本の光が平行になり交わらないため像はできない', '2倍ちょうど＝像はできない ／ 焦点ちょうど＝本物と同じ大きさの実像', '2倍ちょうど＝虚像ができる ／ 焦点ちょうど＝一番小さい実像ができる', '両方とも本物と同じ大きさの実像ができる'],
+        answerIndex: 0, diagram: 'lens',
+        steps: ['【境界の超頻出2点】2倍ちょうど＝物体と像の距離も大きさも同じ！焦点ちょうど＝2本の線が平行になり実像も虚像もできない！']
+      },
+
+      // ==================== 📐 物理：音の速さ（3問：基本1 / 応用2） ====================
+      {
+        id: 'phy_44', field: '物理', unit: '音の速さ', diff: '基本', type: '解き方ステップ', pdfPage: 'P.367',
+        prompt: '0℃の音の速さを331m/秒とし、気温が1℃上がるごとに0.6m/秒速くなるとき、気温「15℃」と「20℃」での音の速さは？',
+        choices: ['15℃＝340m/秒 ／ 20℃＝343m/秒', '15℃＝337m/秒 ／ 20℃＝340m/秒', '15℃＝346m/秒 ／ 20℃＝351m/秒', '気温が変わっても常に331m/秒'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【公式】音の速さ ＝ 331 ＋ 0.6 × 気温(℃)。', '15℃：331 ＋ 0.6×15 ＝ 331＋9 ＝ 340m/秒！ 20℃：331 ＋ 0.6×20 ＝ 343m/秒！']
+      },
+      {
+        id: 'phy_45', field: '物理', unit: '音の速さ', diff: '応用', type: '解き方ステップ', pdfPage: 'P.368',
+        prompt: '速さ340m/秒の音が飛んでくる方向に向かって、人が速さ10m/秒で近づくとき（出会い）と、音と同じ向きに逃げるように進むとき（追い越し）の「相対速度」は？',
+        choices: ['近づく(出会い)＝350m/秒（足し算） ／ 同じ向き(追い越し)＝330m/秒（引き算）', '近づく＝330m/秒 ／ 同じ向き＝350m/秒', '両方とも340m/秒のまま', '近づく＝3400m/秒 ／ 同じ向き＝34m/秒'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【算数の旅人算とまったく同じ！】反対向き（出会い）＝ A＋B、同じ向き（追い越し）＝ A−B！', '※音源（パトカー等）が動いても、空気中を進む「音そのものの速さ」は変わらない！']
+      },
+      {
+        id: 'phy_46', field: '物理', unit: '音の速さ', diff: '応用', type: '解き方ステップ', pdfPage: 'P.371',
+        prompt: '音の速さが340m/秒の日に、崖（がけ）に向かって大きな声を出したところ、「4秒後」にやまびこが聞こえた。崖までの距離は何m？',
+        hint: '4秒間は「行って帰ってくる往復」の時間だよ！',
+        choices: ['680m（340 × 4 ÷ 2）', '1360m（340 × 4）', '340m', '170m'],
+        answerIndex: 0, diagram: 'generic',
+        steps: ['【STEP 1：往復距離】340m/秒 × 4秒 ＝ 1360m。', '【STEP 2：片道（崖まで）】1360m ÷ 2 ＝ 680m！（÷2忘れに要注意！）']
+      },
+
+      // ==================== 📐 物理：地震の伝わり方（4問：基本2 / 応用2） ====================
+      {
+        id: 'phy_47', field: '物理', unit: '地震の伝わり方', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.373',
+        prompt: '地震の2種類の波「P波」と「S波」の特徴の組み合わせとして正しいものはどれ？',
+        choices: ['P波＝初期微動・小さくて速い(約5〜7km/秒) ／ S波＝主要動・大きくて遅い(約3〜5km/秒)', 'P波＝主要動・大きくて遅い ／ S波＝初期微動・小さくて速い', 'P波もS波も速さは同じだが、揺れの向きが違う', 'S波が先に届き、そのあとP波が届く'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['P波（Primary＝最初）は小さくて速い！S波（Secondary＝2番目）は大きくて遅い！']
+      },
+      {
+        id: 'phy_48', field: '物理', unit: '地震の伝わり方', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.374',
+        prompt: '震源から遠い地点へ行くほど、「震度（揺れの強さ）」と「初期微動継続時間（P波からS波までの時間）」はふつうどう変化する？',
+        choices: ['震度はだんだん小さくなり、初期微動継続時間は震源からの距離に比例して長くなる', '震度は大きくなり、初期微動継続時間は短くなる', '震度も初期微動継続時間も震源からの距離に関係なく一定', '震度は小さくなり、初期微動継続時間も短くなる'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['速いP波と遅いS波の差は、遠くへ行くほどどんどん広がる → 初期微動継続時間は震源からの距離に比例！']
+      },
+      {
+        id: 'phy_49', field: '物理', unit: '地震の伝わり方', diff: '応用', type: '解き方ステップ', pdfPage: 'P.377',
+        prompt: 'ある地震で、震源から「25.2km」の観測地AではP波が8時10分12秒、S波が8時10分16秒に届いた。観測地BではP波が8時10分15秒、S波が8時10分23秒に届いた。観測地Bの震源からの距離は何km？',
+        hint: 'AとBの「初期微動継続時間（S波−P波）」を比べて比例計算しよう！',
+        choices: ['50.4km', '37.8km', '75.6km', '12.6km'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['【STEP 1：初期微動継続時間】A＝16−12＝4秒、B＝23−15＝8秒（Aのちょうど2倍！）。', '【STEP 2：比例計算】継続時間が2倍なので距離も2倍 → 25.2km × 2 ＝ 50.4km！']
+      },
+      {
+        id: 'phy_50', field: '物理', unit: '地震の伝わり方', diff: '応用', type: '解き方ステップ', pdfPage: 'P.381',
+        prompt: '前の地震データ（A：25.2kmでP波8時10分12秒、B：50.4kmでP波8時10分15秒）から計算すると、この地震の【P波の速さ】と【地震の発生時刻】は？',
+        hint: 'AとBの距離の差（25.2km）を、P波の時刻の差（3秒）で割ろう！',
+        choices: ['P波の速さ 8.4km/秒 ／ 発生時刻 8時10分09秒', 'P波の速さ 6.3km/秒 ／ 発生時刻 8時10分08秒', 'P波の速さ 8.4km/秒 ／ 発生時刻 8時10分06秒', 'P波の速さ 3.6km/秒 ／ 発生時刻 8時10分05秒'],
+        answerIndex: 0, diagram: 'earthquake',
+        steps: ['【STEP 1：P波の速さ】距離の差(50.4−25.2＝25.2km) ÷ 時間の差(15−12＝3秒) ＝ 8.4km/秒！', '【STEP 2：発生時刻】Aまで25.2kmを進むのに 25.2÷8.4 ＝ 3秒かかる → 8時10分12秒 − 3秒 ＝ 8時10分09秒！']
+      }
+    ];
+
+    // =========================================================================
+    // 4. 家族5人アカウント状態管理 ＆ ローカルストレージ永続化
+    // =========================================================================
+    function createEmptyUserProfile() {
+      return { statusMap: {}, maxStreak: 0, overcomeCount: 0, totalSolved: 0 };
+    }
+
+    let familyStore = { activeUser: 'Tomo', users: {} };
+
+    let state = {
+      field: 'All',
+      unit: 'All',
+      diff: 'All',
+      type: 'All',
+      course: 'quick',
+      weakFilter: 'all',
+      answerMode: 'quiz',
+      isFilterOpen: true,
+      deck: [],
+      currentIndex: 0,
+      hasAnsweredCurrent: false,
+      streak: 0,
+      sessionStats: { total: 0, mastered: 0, review: 0 }
+    };
+
+    function getCurrentUser() {
+      if (!familyStore.users[familyStore.activeUser]) {
+        familyStore.users[familyStore.activeUser] = createEmptyUserProfile();
+      }
+      return familyStore.users[familyStore.activeUser];
+    }
+
+    function getStatusMap() {
+      return getCurrentUser().statusMap;
+    }
+
+    function calculateUserScore(profile) {
+      const map = (profile && profile.statusMap) || {};
+      let mastered = 0, checking = 0, review = 0;
+      Object.values(map).forEach(rec => {
+        if (!rec) return;
+        if (rec.status === 'mastered') mastered += 1;
+        else if (rec.status === 'checking') checking += 1;
+        else if (rec.status === 'review') review += 1;
+      });
+      const overcome = (profile && profile.overcomeCount) || 0;
+      const maxStreak = (profile && profile.maxStreak) || 0;
+      const score = mastered * 100 + overcome * 50 + checking * 30 + maxStreak * 10;
+      return { score, mastered, checking, review, overcome, maxStreak };
+    }
+
+    function loadFamilyStore() {
+      const initialUsers = {};
+      FAMILY_MEMBERS.forEach(name => { initialUsers[name] = createEmptyUserProfile(); });
+      try {
+        const raw = localStorage.getItem(FAMILY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.users) {
+            FAMILY_MEMBERS.forEach(name => {
+              if (parsed.users[name]) {
+                initialUsers[name] = {
+                  statusMap: parsed.users[name].statusMap || {},
+                  maxStreak: Number(parsed.users[name].maxStreak) || 0,
+                  overcomeCount: Number(parsed.users[name].overcomeCount) || 0,
+                  totalSolved: Number(parsed.users[name].totalSolved) || 0
+                };
+              }
+            });
+          }
+          familyStore = {
+            activeUser: FAMILY_MEMBERS.includes(parsed.activeUser) ? parsed.activeUser : 'Tomo',
+            users: initialUsers
+          };
+          return;
+        }
+      } catch (e) {}
+      familyStore = { activeUser: 'Tomo', users: initialUsers };
+    }
+
+    function saveFamilyStore() {
+      try {
+        localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(familyStore));
+      } catch (e) {}
+      updateGlobalStatsUI();
+    }
+
+    // =========================================================================
+    // 5. ユーティリティ関数
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copied = arr.slice();
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2600);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 6. フィルター連動・折りたたみ制御・デッキ構築
+    // =========================================================================
+    function setFilterOpen(open) {
+      state.isFilterOpen = open;
+      const body = document.getElementById('filter-panel-body');
+      const bar = document.getElementById('filter-toggle-bar');
+      const label = document.getElementById('filter-toggle-label');
+      if (open) {
+        body.classList.remove('hidden');
+        bar.setAttribute('aria-expanded', 'true');
+        label.textContent = '▲ たたむ';
+      } else {
+        body.classList.add('hidden');
+        bar.setAttribute('aria-expanded', 'false');
+        label.textContent = '▼ 条件変更';
+      }
+    }
+
+    function updateFilterSummaryBar() {
+      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点攻略' };
+      const modeName = state.answerMode === 'quiz' ? '選択クイズ' : 'フラッシュ';
+      const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
+      const diffLabel = state.diff === 'All' ? '全レベル' : (state.diff === '基本' ? '★基本' : '★★応用');
+      const typeLabel = state.type === 'All' ? '' : ` / ${state.type}`;
+      document.getElementById('filter-summary-pills').textContent =
+        `${state.field} / ${unitLabel} / ${diffLabel}${typeLabel} / ${courseNames[state.course] || state.course}（${modeName}）`;
+
+      const weakBar = document.getElementById('weak-reason-filter-bar');
+      if (state.course === 'review') weakBar.classList.remove('hidden');
+      else weakBar.classList.add('hidden');
+    }
+
+    function syncUnitDropdown() {
+      const sel = document.getElementById('unit-select');
+      const unitSet = new Set();
+      QUESTIONS.forEach(q => {
+        if (state.field === 'All' || q.field === state.field) {
+          unitSet.add(q.unit);
+        }
+      });
+      const units = ['All', ...Array.from(unitSet)];
+      if (!units.includes(state.unit)) state.unit = 'All';
+
+      sel.innerHTML = units.map(u => {
+        const label = u === 'All'
+          ? (state.field === 'All' ? 'All（収録中の全単元）' : `All（${state.field}の全単元）`)
+          : u;
+        return `<option value="${u}" ${u === state.unit ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    function buildDeck(shouldShuffle = true) {
+      const statusMap = getStatusMap();
+      let pool = QUESTIONS.filter(q => {
+        if (state.field !== 'All' && q.field !== state.field) return false;
+        if (state.unit !== 'All' && q.unit !== state.unit) return false;
+        if (state.diff !== 'All' && q.diff !== state.diff) return false;
+        if (state.type !== 'All' && q.type !== state.type) return false;
+
+        const rec = statusMap[q.id];
+        if (state.course === 'review') {
+          if (!rec) return false;
+          if (state.weakFilter === 'memory') return rec.status === 'review' && rec.reason === 'memory';
+          if (state.weakFilter === 'logic') return rec.status === 'review' && rec.reason === 'logic';
+          if (state.weakFilter === 'checking') return rec.status === 'checking';
+          return rec.status === 'review' || rec.status === 'checking';
+        }
+        return true;
+      });
+
+      if (shouldShuffle) pool = shuffleArray(pool);
+
+      if (state.course === 'quick') pool = pool.slice(0, 5);
+      else if (state.course === 'standard') pool = pool.slice(0, 10);
+
+      state.deck = pool;
+      state.currentIndex = 0;
+      state.hasAnsweredCurrent = false;
+      state.sessionStats = { total: 0, mastered: 0, review: 0 };
+
+      document.getElementById('deck-summary-label').textContent =
+        state.deck.length > 0 ? `${state.deck.length}問出題` : '該当0問';
+
+      updateFilterSummaryBar();
+      renderCurrentQuestion();
+    }
+
+    // =========================================================================
+    // 7. 問題画面・解説画面のレンダリング
+    // =========================================================================
+    function renderCurrentQuestion() {
+      const bodyEl = document.getElementById('question-body');
+      const resultEl = document.getElementById('result-screen');
+      const footerEl = document.getElementById('stage-footer');
+      const statusMap = getStatusMap();
+
+      if (state.deck.length === 0) {
+        bodyEl.classList.remove('hidden');
+        resultEl.classList.add('hidden');
+        footerEl.classList.add('hidden');
+        document.getElementById('q-progress-badge').textContent = '0 / 0';
+        if (state.course === 'review') {
+          document.getElementById('q-prompt').textContent =
+            `${familyStore.activeUser} の該当する弱点問題はありません！素晴らしい✨「5問」や「全問」コースで新しい問題に挑戦しよう！`;
+        } else {
+          document.getElementById('q-prompt').textContent =
+            'この条件に一致する問題がありません。「All」を選んでお試しください。';
+        }
+        document.getElementById('q-hint-box').classList.add('hidden');
+        document.getElementById('quiz-choices-container').innerHTML = '';
+        document.getElementById('flash-reveal-container').classList.add('hidden');
+        document.getElementById('explanation-panel').classList.add('hidden');
+        return;
+      }
+
+      if (state.currentIndex >= state.deck.length) {
+        showResultScreen();
+        return;
+      }
+
+      bodyEl.classList.remove('hidden');
+      resultEl.classList.add('hidden');
+      footerEl.classList.remove('hidden');
+
+      const q = state.deck[state.currentIndex];
+      state.hasAnsweredCurrent = false;
+
+      document.getElementById('q-progress-badge').textContent = `${state.currentIndex + 1} / ${state.deck.length}`;
+
+      const diffBadge = document.getElementById('q-diff-badge');
+      if (q.diff === '応用') {
+        diffBadge.textContent = '★★応用';
+        diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-phy-light text-phy border border-phy/25';
+      } else {
+        diffBadge.textContent = '★基本';
+        diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-bio-light text-bio border border-bio/25';
+      }
+
+      const fStyle = FIELD_STYLES[q.field] || { badge: 'bg-brand-light text-brand' };
+      const fieldBadge = document.getElementById('q-field-badge');
+      fieldBadge.textContent = q.field;
+      fieldBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${fStyle.badge}`;
+
+      document.getElementById('q-unit-badge').textContent = q.unit;
+      document.getElementById('q-type-badge').textContent = q.type;
+      document.getElementById('q-pdf-ref').textContent = `PDF ${q.pdfPage}`;
+
+      const rec = statusMap[q.id];
+      const pill = document.getElementById('q-status-pill');
+      const masteredLabel = document.getElementById('btn-mark-mastered-label');
+      if (rec && rec.status === 'mastered') {
+        pill.textContent = '👑 殿堂入り';
+        pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-bio-light text-bio';
+        masteredLabel.textContent = '完璧！（殿堂維持👑）';
+      } else if (rec && rec.status === 'checking') {
+        pill.textContent = '🌱 確認中(あと1回)';
+        pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-light text-brand';
+        masteredLabel.textContent = '完璧！（殿堂入り👑へ）';
+      } else if (rec && rec.status === 'review') {
+        const rText = rec.reason === 'logic' ? '📐解き方' : '🧠記憶';
+        pill.textContent = `🔥 要復習(${rText})`;
+        pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-phy-light text-phy';
+        masteredLabel.textContent = '完璧！（1回目クリア🌱）';
+      } else {
+        pill.textContent = '未回答';
+        pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-linen text-muted border border-sand';
+        masteredLabel.textContent = '完璧！（1回目クリア🌱）';
+      }
+
+      const pct = Math.round(((state.currentIndex + 1) / state.deck.length) * 100);
+      document.getElementById('study-progress-bar').style.width = `${pct}%`;
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const hintBox = document.getElementById('q-hint-box');
+      if (q.hint) {
+        hintBox.textContent = `💡 ヒント：${q.hint}`;
+        hintBox.classList.remove('hidden');
+      } else {
+        hintBox.textContent = '';
+        hintBox.classList.add('hidden');
+      }
+
+      document.getElementById('explanation-panel').classList.add('hidden');
+
+      const choicesBox = document.getElementById('quiz-choices-container');
+      const flashBox = document.getElementById('flash-reveal-container');
+
+      if (state.answerMode === 'quiz') {
+        flashBox.classList.add('hidden');
+        choicesBox.classList.remove('hidden');
+        const indexedChoices = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answerIndex }));
+        const shuffledChoices = shuffleArray(indexedChoices);
+
+        choicesBox.innerHTML = shuffledChoices.map((c, idx) => `
+          <button
+            type="button"
+            data-correct="${c.isCorrect ? '1' : '0'}"
+            class="choice-btn text-left p-4 rounded-xl border-2 border-sand bg-linen/50 hover:border-brand hover:bg-brand-light/40 transition flex items-start gap-2.5 text-xs sm:text-sm font-bold text-ink leading-snug"
+          >
+            <span class="w-6 h-6 rounded-full bg-card border border-sand text-brand flex items-center justify-center shrink-0 text-xs">${idx + 1}</span>
+            <span>${c.text}</span>
+          </button>
+        `).join('');
+
+        choicesBox.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleChoiceClick(btn, q));
+        });
+      } else {
+        choicesBox.classList.add('hidden');
+        choicesBox.innerHTML = '';
+        flashBox.classList.remove('hidden');
+      }
+    }
+
+    function handleChoiceClick(clickedBtn, q) {
+      if (state.hasAnsweredCurrent) return;
+      state.hasAnsweredCurrent = true;
+      if (state.isFilterOpen) setFilterOpen(false);
+
+      const user = getCurrentUser();
+      const isCorrect = clickedBtn.dataset.correct === '1';
+      if (isCorrect) {
+        state.streak += 1;
+        if (state.streak > user.maxStreak) {
+          user.maxStreak = state.streak;
+          saveFamilyStore();
+        }
+      } else {
+        state.streak = 0;
+        const defaultReason = q.type === '解き方ステップ' ? 'logic' : 'memory';
+        user.statusMap[q.id] = { status: 'review', reason: defaultReason, streak: 0, wasWeak: true };
+        saveFamilyStore();
+      }
+      document.getElementById('streak-indicator').textContent = `連続正解: ${state.streak}`;
+
+      document.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.disabled = true;
+        const correct = btn.dataset.correct === '1';
+        if (correct) {
+          btn.className = 'choice-btn text-left p-4 rounded-xl border-2 border-bio bg-bio-light text-bio transition flex items-start gap-2.5 text-xs sm:text-sm font-bold leading-snug';
+        } else if (btn === clickedBtn && !correct) {
+          btn.className = 'choice-btn text-left p-4 rounded-xl border-2 border-red-400 bg-red-50 text-red-700 transition flex items-start gap-2.5 text-xs sm:text-sm font-bold leading-snug';
+        } else {
+          btn.className = 'choice-btn text-left p-4 rounded-xl border border-sand bg-linen/30 text-muted opacity-60 transition flex items-start gap-2.5 text-xs sm:text-sm font-medium leading-snug';
+        }
+      });
+
+      revealExplanation(q, isCorrect);
+    }
+
+    function revealExplanation(q, isCorrect = null) {
+      const panel = document.getElementById('explanation-panel');
+      const banner = document.getElementById('answer-banner');
+      const iconEl = document.getElementById('answer-icon');
+      const verdictEl = document.getElementById('answer-verdict');
+      const ansTextEl = document.getElementById('answer-text');
+
+      ansTextEl.textContent = q.choices[q.answerIndex];
+
+      if (isCorrect === true) {
+        banner.className = 'rounded-xl p-4 border border-bio/30 bg-bio-light flex items-start gap-3';
+        iconEl.textContent = '⭕';
+        verdictEl.textContent = '正解！ナイス記憶想起！';
+        verdictEl.className = 'text-xs font-bold text-bio';
+      } else if (isCorrect === false) {
+        banner.className = 'rounded-xl p-4 border border-red-200 bg-red-50 flex items-start gap-3';
+        iconEl.textContent = '💡';
+        verdictEl.textContent = 'おしい！ここで思い出せてラッキー（正解はこちら）';
+        verdictEl.className = 'text-xs font-bold text-red-700';
+      } else {
+        banner.className = 'rounded-xl p-4 border border-brand/20 bg-brand-light flex items-start gap-3';
+        iconEl.textContent = '📘';
+        verdictEl.textContent = '答え・ポイント確認';
+        verdictEl.className = 'text-xs font-bold text-brand';
+      }
+
+      document.getElementById('svg-diagram-box').innerHTML = DIAGRAMS[q.diagram] || DIAGRAMS.generic;
+      document.getElementById('explanation-steps').innerHTML = q.steps.map(s => `
+        <div class="flex items-start gap-2">
+          <span class="text-brand font-bold shrink-0">▸</span>
+          <span>${s}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('flash-reveal-container').classList.add('hidden');
+      panel.classList.remove('hidden');
+    }
+
+    function markAndAdvance(actionType) {
+      const q = state.deck[state.currentIndex];
+      if (!q) return;
+
+      const user = getCurrentUser();
+      const statusMap = user.statusMap;
+      const prev = statusMap[q.id];
+      const hadBeenWeak = Boolean((prev && prev.wasWeak) || (prev && prev.status === 'review'));
+      user.totalSolved = (user.totalSolved || 0) + 1;
+
+      if (actionType === 'mastered') {
+        const nextStreak = prev ? prev.streak + 1 : 1;
+        if (nextStreak >= 2) {
+          const alreadyMastered = prev && prev.status === 'mastered';
+          statusMap[q.id] = { status: 'mastered', reason: null, streak: nextStreak, wasWeak: false };
+          if (!alreadyMastered && hadBeenWeak) {
+            user.overcomeCount = (user.overcomeCount || 0) + 1;
+            showToast('👑 弱点克服ボーナス +50pt！殿堂入り！');
+          } else if (!alreadyMastered) {
+            showToast('👑 2回連続クリア！殿堂入りしました！');
+          }
+        } else {
+          statusMap[q.id] = { status: 'checking', reason: null, streak: 1, wasWeak: hadBeenWeak };
+        }
+        state.sessionStats.mastered += 1;
+      } else {
+        statusMap[q.id] = { status: 'review', reason: actionType, streak: 0, wasWeak: true };
+        state.sessionStats.review += 1;
+      }
+
+      saveFamilyStore();
+      state.sessionStats.total += 1;
+      state.currentIndex += 1;
+      renderCurrentQuestion();
+    }
+
+    function showResultScreen() {
+      document.getElementById('question-body').classList.add('hidden');
+      document.getElementById('stage-footer').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      document.getElementById('study-progress-bar').style.width = '100%';
+
+      document.getElementById('res-total').textContent = state.sessionStats.total;
+      document.getElementById('res-mastered').textContent = state.sessionStats.mastered;
+      document.getElementById('res-review').textContent = state.sessionStats.review;
+
+      const statusMap = getStatusMap();
+      const retryReviewBtn = document.getElementById('btn-retry-review');
+      const totalWeak = Object.values(statusMap).filter(v => v && (v.status === 'review' || v.status === 'checking')).length;
+      if (totalWeak > 0) retryReviewBtn.classList.remove('hidden');
+      else retryReviewBtn.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. 個人戦績カード・分野別進捗マップ・v2作成用レポート生成
+    // =========================================================================
+    function updateGlobalStatsUI() {
+      const activeName = familyStore.activeUser;
+      const activeUser = getCurrentUser();
+      const stats = calculateUserScore(activeUser);
+      const totalQ = QUESTIONS.length;
+      const masteryPct = totalQ > 0 ? Math.round((stats.mastered / totalQ) * 100) : 0;
+
+      document.getElementById('user-select').value = activeName;
+      document.getElementById('header-subtitle').textContent =
+        `収録：${totalQ}問｜${activeName}: ${stats.score.toLocaleString()}pt`;
+      document.getElementById('header-mastered-count').textContent = stats.mastered;
+      document.getElementById('header-checking-count').textContent = stats.checking;
+      document.getElementById('header-review-count').textContent = stats.review;
+
+      document.getElementById('stat-current-user-name').textContent = activeName;
+      document.getElementById('stat-user-score').textContent = stats.score.toLocaleString();
+      document.getElementById('stat-mastery-ratio').textContent = `${stats.mastered} / ${totalQ}問（${masteryPct}%）`;
+      document.getElementById('stat-mastery-bar').style.width = `${masteryPct}%`;
+      document.getElementById('stat-overcome').textContent = `${stats.overcome}回`;
+      document.getElementById('stat-max-streak').textContent = `${stats.maxStreak}問`;
+
+      document.getElementById('stat-mastered').textContent = stats.mastered;
+      document.getElementById('stat-checking').textContent = stats.checking;
+      document.getElementById('stat-review').textContent = stats.review;
+      document.getElementById('reset-target-user-label').textContent = activeName;
+      document.getElementById('reset-modal-user-name').textContent = activeName;
+
+      // 6分野ミニ進捗マップ
+      const fieldGrid = document.getElementById('field-progress-grid');
+      fieldGrid.innerHTML = ALL_FIELDS.map(f => {
+        const fQs = QUESTIONS.filter(q => q.field === f);
+        const fMastered = fQs.filter(q => activeUser.statusMap[q.id] && activeUser.statusMap[q.id].status === 'mastered').length;
+        const fPct = fQs.length > 0 ? Math.round((fMastered / fQs.length) * 100) : 0;
+        const st = FIELD_STYLES[f];
+        const statusText = fQs.length > 0 ? `${fMastered}/${fQs.length}` : '準備中';
+        return `
+          <div class="bg-linen rounded-xl p-2.5 border border-sand space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-ink">${f}</span>
+              <span class="text-[11px] font-bold text-muted tabular-nums">${statusText}</span>
+            </div>
+            <div class="w-full h-1.5 bg-sand/70 rounded-full overflow-hidden">
+              <div class="h-full ${st.bar} rounded-full transition-all duration-300" style="width: ${fPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 要復習リスト描画
+      const weakItems = QUESTIONS
+        .filter(q => activeUser.statusMap[q.id] && activeUser.statusMap[q.id].status === 'review')
+        .map(q => ({ q, reason: activeUser.statusMap[q.id].reason || 'memory' }));
+
+      const weakBox = document.getElementById('weak-list-box');
+      if (weakItems.length === 0) {
+        weakBox.innerHTML = `<p class="text-muted">${activeName} の要復習（あやふや）の問題はありません！</p>`;
+      } else {
+        weakBox.innerHTML = weakItems.map(({ q, reason }) => {
+          const reasonTag = reason === 'logic'
+            ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">📐解き方ミス</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-phy-light text-phy text-[10px] font-bold">🧠記憶抜け</span>';
+          return `
+            <div class="bg-card rounded-lg border border-sand p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${reasonTag}
+                  <span class="font-bold text-ink">[${q.field}・${q.unit}/${q.diff}]</span>
+                </div>
+                <span class="text-muted truncate block">${q.prompt}</span>
+              </div>
+              <span class="text-[10px] font-mono text-muted shrink-0">${q.pdfPage}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // v1の学習結果をv2設計・追加問題作成のインプットとして出力する
+    function generateV2PlanningReport() {
+      const name = familyStore.activeUser;
+      const user = getCurrentUser();
+      const stats = calculateUserScore(user);
+      const map = user.statusMap || {};
+
+      const unitWeakCounts = {};
+      let memoryCount = 0;
+      let logicCount = 0;
+      const weakDetails = [];
+
+      QUESTIONS.forEach(q => {
+        const rec = map[q.id];
+        if (rec && rec.status === 'review') {
+          const key = `${q.field}・${q.unit}`;
+          unitWeakCounts[key] = (unitWeakCounts[key] || 0) + 1;
+          if (rec.reason === 'logic') logicCount += 1;
+          else memoryCount += 1;
+          weakDetails.push(`- [${q.id}] ${q.field}/${q.unit}（${q.diff}・${rec.reason === 'logic' ? '解き方ミス' : '記憶抜け'}・${q.pdfPage}）：${q.prompt}`);
+        }
+      });
+
+      const sortedUnits = Object.entries(unitWeakCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([u, c]) => `  - ${u}：${c}問`)
+        .join('\n') || '  - （なし）';
+
+      const lines = [
+        `【理科マスター道場 v1 学習結果レポート（v2設計・補強用）】`,
+        `対象プレイヤー：${name} ／ アプリ版：${APP_VERSION}`,
+        `戦績サマリー：総合 ${stats.score}pt ／ 殿堂入り ${stats.mastered}/${QUESTIONS.length}問 ／ 確認中 ${stats.checking}問 ／ 要復習 ${stats.review}問（記憶抜け:${memoryCount}, 解き方ミス:${logicCount}）`,
+        ``,
+        `■ 弱点が集中している単元ランキング`,
+        sortedUnits,
+        ``,
+        `■ 要復習問題リスト（v2で類題・深掘り解説を厚くしたい候補）`,
+        weakDetails.length > 0 ? weakDetails.join('\n') : '（要復習問題はまだありません）',
+        ``,
+        `※このレポートをもとに、理科マスター道場 v2 の強化ポイントや追加問題セットを一緒に設計してください。`
+      ];
+      return lines.join('\n');
+    }
+
+    function activateReviewCourse() {
+      state.course = 'review';
+      state.weakFilter = 'all';
+      document.querySelectorAll('.course-btn').forEach(b => {
+        const active = b.dataset.course === 'review';
+        b.className = `course-btn py-2 px-1 rounded-xl text-xs border transition ${
+          active ? 'font-bold bg-phy text-white border-phy' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
+        }`;
+      });
+      document.querySelectorAll('.weak-filter-btn').forEach(b => {
+        const active = b.dataset.weakFilter === 'all';
+        b.className = `weak-filter-btn px-2.5 py-1 rounded-lg transition ${
+          active ? 'font-bold bg-phy text-white' : 'font-medium bg-card text-ink border border-sand hover:border-phy'
+        }`;
+      });
+      buildDeck(true);
+    }
+
+    // =========================================================================
+    // 9. イベント登録・初期化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFamilyStore();
+      syncUnitDropdown();
+      updateGlobalStatsUI();
+      buildDeck(true);
+
+      document.getElementById('user-select').addEventListener('change', (e) => {
+        familyStore.activeUser = e.target.value;
+        state.streak = 0;
+        document.getElementById('streak-indicator').textContent = '連続正解: 0';
+        saveFamilyStore();
+        buildDeck(true);
+        showToast(`👤 ${familyStore.activeUser} に切り替えました`);
+      });
+
+      document.getElementById('filter-toggle-bar').addEventListener('click', () => setFilterOpen(!state.isFilterOpen));
+      document.getElementById('btn-start-collapse').addEventListener('click', () => {
+        setFilterOpen(false);
+        showToast('出題条件をたたみました！集中して解こう');
+      });
+
+      document.querySelectorAll('.field-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.field = btn.dataset.field;
+          document.querySelectorAll('.field-btn').forEach(b => {
+            const active = b.dataset.field === state.field;
+            const activeCls = state.field === 'All'
+              ? 'font-bold bg-brand text-white border-brand'
+              : (FIELD_STYLES[state.field] ? FIELD_STYLES[state.field].active : 'font-bold bg-brand text-white border-brand');
+            b.className = `field-btn py-2 px-1.5 rounded-xl text-xs border transition ${
+              active ? activeCls : 'font-medium bg-linen text-ink border-sand hover:border-brand'
+            }`;
+          });
+          syncUnitDropdown();
+          buildDeck(true);
+        });
+      });
+
+      document.getElementById('unit-select').addEventListener('change', (e) => {
+        state.unit = e.target.value;
+        buildDeck(true);
+      });
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.diff = btn.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach(b => {
+            const active = b.dataset.diff === state.diff;
+            const activeCls = state.diff === '応用'
+              ? 'font-bold bg-phy text-white border-phy'
+              : state.diff === '基本'
+                ? 'font-bold bg-bio text-white border-bio'
+                : 'font-bold bg-brand text-white border-brand';
+            b.className = `diff-btn py-2 px-1 rounded-xl text-xs border transition ${
+              active ? activeCls : 'font-medium bg-linen text-ink border-sand hover:border-brand'
+            }`;
+          });
+          buildDeck(true);
+        });
+      });
+
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.type = btn.dataset.type;
+          document.querySelectorAll('.type-btn').forEach(b => {
+            const active = b.dataset.type === state.type;
+            b.className = `type-btn py-2 px-1 rounded-xl text-xs border transition truncate ${
+              active ? 'font-bold bg-brand text-white border-brand' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
+            }`;
+          });
+          buildDeck(true);
+        });
+      });
+
+      document.querySelectorAll('.course-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.course = btn.dataset.course;
+          document.querySelectorAll('.course-btn').forEach(b => {
+            const active = b.dataset.course === state.course;
+            const activeCls = b.dataset.course === 'review'
+              ? 'font-bold bg-phy text-white border-phy'
+              : 'font-bold bg-brand text-white border-brand';
+            const inactiveCls = b.dataset.course === 'review'
+              ? 'font-medium bg-linen text-phy border-sand hover:border-phy'
+              : 'font-medium bg-linen text-ink border-sand hover:border-brand';
+            b.className = `course-btn py-2 px-1 rounded-xl text-xs border transition ${active ? activeCls : inactiveCls}`;
+          });
+          buildDeck(true);
+        });
+      });
+
+      document.querySelectorAll('.weak-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.weakFilter = btn.dataset.weakFilter;
+          document.querySelectorAll('.weak-filter-btn').forEach(b => {
+            const active = b.dataset.weakFilter === state.weakFilter;
+            b.className = `weak-filter-btn px-2.5 py-1 rounded-lg transition ${
+              active ? 'font-bold bg-phy text-white' : 'font-medium bg-card text-ink border border-sand hover:border-phy'
+            }`;
+          });
+          buildDeck(true);
+        });
+      });
+
+      const quizModeBtn = document.getElementById('mode-quiz-btn');
+      const flashModeBtn = document.getElementById('mode-flash-btn');
+      quizModeBtn.addEventListener('click', () => {
+        state.answerMode = 'quiz';
+        quizModeBtn.className = 'px-3 py-1 rounded-md font-bold bg-card text-brand shadow-sm transition';
+        flashModeBtn.className = 'px-3 py-1 rounded-md font-medium text-muted hover:text-ink transition';
+        updateFilterSummaryBar();
+        renderCurrentQuestion();
+      });
+      flashModeBtn.addEventListener('click', () => {
+        state.answerMode = 'flash';
+        flashModeBtn.className = 'px-3 py-1 rounded-md font-bold bg-card text-brand shadow-sm transition';
+        quizModeBtn.className = 'px-3 py-1 rounded-md font-medium text-muted hover:text-ink transition';
+        updateFilterSummaryBar();
+        renderCurrentQuestion();
+      });
+
+      document.getElementById('shuffle-restart-btn').addEventListener('click', () => {
+        buildDeck(true);
+        showToast('問題をシャッフルしました！');
+      });
+
+      document.getElementById('btn-reveal-answer').addEventListener('click', () => {
+        const q = state.deck[state.currentIndex];
+        if (!q) return;
+        if (state.isFilterOpen) setFilterOpen(false);
+        revealExplanation(q, null);
+      });
+
+      document.getElementById('btn-mark-memory').addEventListener('click', () => markAndAdvance('memory'));
+      document.getElementById('btn-mark-logic').addEventListener('click', () => markAndAdvance('logic'));
+      document.getElementById('btn-mark-mastered').addEventListener('click', () => markAndAdvance('mastered'));
+
+      document.getElementById('btn-prev-q').addEventListener('click', () => {
+        if (state.currentIndex > 0) { state.currentIndex -= 1; renderCurrentQuestion(); }
+      });
+      document.getElementById('btn-next-q').addEventListener('click', () => {
+        if (state.currentIndex + 1 <= state.deck.length) { state.currentIndex += 1; renderCurrentQuestion(); }
+      });
+
+      document.getElementById('btn-retry-review').addEventListener('click', () => {
+        activateReviewCourse();
+        setFilterOpen(false);
+      });
+      document.getElementById('btn-retry-same').addEventListener('click', () => buildDeck(true));
+
+      const statsModal = document.getElementById('stats-modal');
+      document.getElementById('open-stats-btn').addEventListener('click', () => {
+        updateGlobalStatsUI();
+        statsModal.classList.remove('hidden');
+      });
+      document.getElementById('close-stats-modal').addEventListener('click', () => statsModal.classList.add('hidden'));
+      statsModal.addEventListener('click', (e) => { if (e.target === statsModal) statsModal.classList.add('hidden'); });
+
+      document.getElementById('btn-jump-weak-from-modal').addEventListener('click', () => {
+        statsModal.classList.add('hidden');
+        activateReviewCourse();
+        setFilterOpen(false);
+      });
+
+      // v2作成用レポートのワンタップコピー
+      document.getElementById('btn-export-v2-report').addEventListener('click', () => {
+        const report = generateV2PlanningReport();
+        copyToClipboard(report, 'v2作成用レポートをコピーしました！');
+      });
+
+      const resetModal = document.getElementById('reset-confirm-modal');
+      document.getElementById('btn-open-reset-confirm').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('btn-reset-ok').addEventListener('click', () => {
+        familyStore.users[familyStore.activeUser] = createEmptyUserProfile();
+        state.streak = 0;
+        document.getElementById('streak-indicator').textContent = '連続正解: 0';
+        saveFamilyStore();
+        resetModal.classList.add('hidden');
+        buildDeck(true);
+        showToast(`${familyStore.activeUser} の学習履歴をリセットしました`);
+      });
+    });
+  </script>
+</body>
+</html>
