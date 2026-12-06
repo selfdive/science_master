@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v1｜中学受験・理科コンプリート</title>
+  <title>science_master v3｜中学受験・理科（一般・三田学園・神戸大附属対応）</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 (小文字 icon.png) -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -36,7 +36,10 @@
             chem: { DEFAULT: '#7C3AED', light: '#F3E8FF' },
             phy: { DEFAULT: '#C96A1B', light: '#FDF1E6' },
             exp: { DEFAULT: '#0D9488', light: '#CCFBF1' },
-            news: { DEFAULT: '#BE123C', light: '#FFE4E6' }
+            news: { DEFAULT: '#BE123C', light: '#FFE4E6' },
+            kobe: { DEFAULT: '#0369A1', light: '#E0F2FE' },
+            logic: { DEFAULT: '#B45309', light: '#FEF3C7' },
+            calc: { DEFAULT: '#4338CA', light: '#EEF2FF' }
           }
         }
       }
@@ -75,9 +78,9 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
-            science_master <span class="text-xs font-sans font-bold text-brand bg-brand-light px-1.5 py-0.5 rounded ml-1">v1</span>
+            science_master <span class="text-xs font-sans font-bold text-brand bg-brand-light px-1.5 py-0.5 rounded ml-1">v3</span>
           </h1>
-          <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全6分野・全220問コンプリート版</p>
+          <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田学園・神戸大附属対応）</p>
         </div>
       </div>
 
@@ -149,18 +152,29 @@
       </button>
 
       <div id="filter-panel-body" class="p-4 sm:p-5 border-t border-sand space-y-4">
-        <!-- 1. 分野を選ぶ -->
+        <!-- 0. 最上位フィルター：一般 vs 三田学園 vs 神戸大附属 -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-muted tracking-wider">1. 分野を選ぶ（全6分野＋All）</label>
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" role="group" aria-label="分野選択">
-            <button type="button" data-field="All" class="field-btn py-2 px-1.5 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">All</button>
-            <button type="button" data-field="生物" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-bio">🌿生物</button>
-            <button type="button" data-field="地学" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-geo">🌍地学</button>
-            <button type="button" data-field="化学" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-chem">🧪化学</button>
-            <button type="button" data-field="物理" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-phy">📐物理</button>
-            <button type="button" data-field="実験" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-exp">🔬実験</button>
-            <button type="button" data-field="時事" class="field-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-news">📰時事</button>
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-muted tracking-wider">0. 学習モード（最上位フィルター）</label>
+            <span id="target-count-badge" class="text-[11px] font-bold text-brand tabular-nums">対象：全330問</span>
           </div>
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="対象モード選択">
+            <button type="button" data-target="all" class="target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-brand text-white border-brand shadow-sm truncate">
+              📚 一般
+            </button>
+            <button type="button" data-target="sanda" class="target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-news truncate">
+              🎯 三田学園
+            </button>
+            <button type="button" data-target="kobe" class="target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-kobe truncate">
+              ⚓ 神戸大附属
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. 分野を選ぶ（神戸大附属モード時は適性検査専用カテゴリへ自動切替） -->
+        <div class="space-y-1.5">
+          <label id="field-section-label" class="block text-xs font-bold text-muted tracking-wider">1. 分野を選ぶ（全6分野＋All）</label>
+          <div id="field-buttons-container" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" role="group" aria-label="分野選択"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
@@ -242,6 +256,8 @@
       <div class="px-4 sm:px-6 py-3 border-b border-sand bg-linen/50 flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <span id="q-progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand text-white tabular-nums">1 / 5</span>
+          <span id="q-sanda-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-news-light text-news border border-news/25">🎯三田</span>
+          <span id="q-kobe-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-kobe-light text-kobe border border-kobe/25">⚓神大附</span>
           <span id="q-diff-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-bio-light text-bio">★基本</span>
           <span id="q-field-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-bio-light text-bio">生物</span>
           <span id="q-unit-badge" class="text-xs font-bold text-ink">循環器官</span>
@@ -417,7 +433,7 @@
         <div class="bg-brand text-white rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="text-[11px] text-white/75 font-bold tracking-wider">PLAYER RECORD (v1)</div>
+              <div class="text-[11px] text-white/75 font-bold tracking-wider">PLAYER RECORD (v3)</div>
               <div class="text-xl sm:text-2xl font-bold flex items-center gap-2 mt-0.5">
                 <span>👤</span>
                 <span id="stat-current-user-name">Tomo</span>
@@ -435,10 +451,30 @@
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="text-white/85 font-bold">👑 全問殿堂入りチャレンジ</span>
-              <span id="stat-mastery-ratio" class="font-bold tabular-nums">0 / 220問（0%）</span>
+              <span id="stat-mastery-ratio" class="font-bold tabular-nums">0 / 330問（0%）</span>
             </div>
             <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
               <div id="stat-mastery-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-rose-200 font-bold">🎯 三田学園 殿堂入り達成率</span>
+              <span id="stat-sanda-ratio" class="font-bold tabular-nums text-rose-100">0 / 175問（0%）</span>
+            </div>
+            <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+              <div id="stat-sanda-bar" class="h-full bg-rose-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-sky-200 font-bold">⚓ 神戸大附属 殿堂入り達成率</span>
+              <span id="stat-kobe-ratio" class="font-bold tabular-nums text-sky-100">0 / 110問（0%）</span>
+            </div>
+            <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+              <div id="stat-kobe-bar" class="h-full bg-sky-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
             </div>
           </div>
 
@@ -477,9 +513,9 @@
           </div>
         </div>
 
-        <!-- 3. 分野別の殿堂入り進捗（6分野ミニバー） -->
+        <!-- 3. 分野別の殿堂入り進捗 -->
         <div class="space-y-2">
-          <h3 class="text-xs font-bold text-muted tracking-wider">📚 分野別 殿堂入りマップ</h3>
+          <h3 id="field-progress-title" class="text-xs font-bold text-muted tracking-wider">📚 分野別 殿堂入りマップ</h3>
           <div id="field-progress-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
         </div>
 
@@ -547,10 +583,25 @@
     // =========================================================================
     // 1. アプリ基本設定・分野スタイル・定数定義
     // =========================================================================
-    const APP_VERSION = 'v1.2-flash';
+    const APP_VERSION = 'v3.0-kobe';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const FAMILY_MEMBERS = ['Tomo', 'Aki', 'Mika', 'guest1', 'guest2'];
     const ALL_FIELDS = ['生物', '地学', '化学', '物理', '実験', '時事'];
+    const KOBE_FIELDS = ['対照・論理', 'データ計算', 'ノーベル・生活', '神戸ローカル', '理科基礎'];
+
+    const FIELD_LABELS = {
+      '生物': '🌿生物',
+      '地学': '🌍地学',
+      '化学': '🧪化学',
+      '物理': '📐物理',
+      '実験': '🔬実験',
+      '時事': '📰時事',
+      '対照・論理': '🕵️対照・論理',
+      'データ計算': '🧮データ計算',
+      'ノーベル・生活': '🏆ノーベル・生活',
+      '神戸ローカル': '⚓神戸ローカル',
+      '理科基礎': '📚理科基礎'
+    };
 
     const FIELD_STYLES = {
       '生物': { badge: 'bg-bio-light text-bio', active: 'font-bold bg-bio text-white border-bio', bar: 'bg-bio' },
@@ -558,7 +609,12 @@
       '化学': { badge: 'bg-chem-light text-chem', active: 'font-bold bg-chem text-white border-chem', bar: 'bg-chem' },
       '物理': { badge: 'bg-phy-light text-phy', active: 'font-bold bg-phy text-white border-phy', bar: 'bg-phy' },
       '実験': { badge: 'bg-exp-light text-exp', active: 'font-bold bg-exp text-white border-exp', bar: 'bg-exp' },
-      '時事': { badge: 'bg-news-light text-news', active: 'font-bold bg-news text-white border-news', bar: 'bg-news' }
+      '時事': { badge: 'bg-news-light text-news', active: 'font-bold bg-news text-white border-news', bar: 'bg-news' },
+      '対照・論理': { badge: 'bg-logic-light text-logic', active: 'font-bold bg-logic text-white border-logic', bar: 'bg-logic' },
+      'データ計算': { badge: 'bg-calc-light text-calc', active: 'font-bold bg-calc text-white border-calc', bar: 'bg-calc' },
+      'ノーベル・生活': { badge: 'bg-news-light text-news', active: 'font-bold bg-news text-white border-news', bar: 'bg-news' },
+      '神戸ローカル': { badge: 'bg-kobe-light text-kobe', active: 'font-bold bg-kobe text-white border-kobe', bar: 'bg-kobe' },
+      '理科基礎': { badge: 'bg-brand-light text-brand', active: 'font-bold bg-brand text-white border-brand', bar: 'bg-brand' }
     };
 
     // =========================================================================
@@ -975,8 +1031,204 @@
       { id: 'news_07', field: '時事', unit: 'ノーベル賞と科学ニュース', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.425', prompt: '山中伸弥教授が2012年にノーベル生理学・医学賞を受賞した研究内容（万能細胞）は何？', choices: ['iPS細胞（人工多能性幹細胞）の作製'], answerIndex: 0, diagram: 'generic', steps: ['皮膚などの細胞から、体のいろいろな組織になれる細胞を作る技術！'] },
       { id: 'news_08', field: '時事', unit: 'ノーベル賞と科学ニュース', diff: '基本', type: '知識フラッシュ', pdfPage: 'P.426', prompt: '吉野彰氏が2019年にノーベル化学賞を受賞した、スマホや電気自動車に欠かせない電池は何？', choices: ['リチウムイオン電池'], answerIndex: 0, diagram: 'generic', steps: ['軽くて繰り返し充電できる二次電池！日本のノーベル賞の定番。'] },
       { id: 'news_09', field: '時事', unit: 'ノーベル賞と科学ニュース', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.428', prompt: '真鍋淑郎氏が2021年にノーベル物理学賞を受賞した研究テーマ（地球環境に関わる予測）は何？', choices: ['二酸化炭素の増加による地球温暖化の予測（気候モデル）'], answerIndex: 0, diagram: 'generic', steps: ['大気中のCO₂が増えると地表の温度が上がることをコンピュータモデルで世界で初めて示した！'] },
-      { id: 'news_10', field: '時事', unit: 'ノーベル賞と科学ニュース', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.430', prompt: '2024年1月に日本初の月面ピンポイント着陸（誤差100m以内）に成功したJAXAの小型月着陸実証機の名前は？', choices: ['SLIM（スリム）'], answerIndex: 0, diagram: 'astro', steps: ['日本は世界で5か国目の月面着陸成功国！小惑星リュウグウから帰還した「はやぶさ2」と合わせて覚えておこう。'] }
+      { id: 'news_10', field: '時事', unit: 'ノーベル賞と科学ニュース', diff: '応用', type: '知識フラッシュ', pdfPage: 'P.430', prompt: '2024年1月に日本初の月面ピンポイント着陸（誤差100m以内）に成功したJAXAの小型月着陸実証機の名前は？', choices: ['SLIM（スリム）'], answerIndex: 0, diagram: 'astro', steps: ['日本は世界で5か国目の月面着陸成功国！小惑星リュウグウから帰還した「はやぶさ2」と合わせて覚えておこう。'] },
+
+      // ==================== 🎯 三田学園・過去問5年分特化パック（新規60問） ====================
+      // --- 生物（15問：sanda_01〜sanda_15） ---
+      { id: 'sanda_01', sanda: true, sandaNew: true, field: '生物', unit: '光合成・呼吸グラフ', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '植物の光の強さとCO₂吸収量のグラフで、①CO₂を放出している点A、②出入りが0の点B、③それ以上光を強くしても吸収量が増えない点Cは、それぞれどういう状態？', choices: ['A：呼吸＞光合成 ／ B：光合成＝呼吸（光補償点） ／ C：光合成最大（CO₂不足で一定・光飽和点）'], answerIndex: 0, diagram: 'photosynthesis', steps: ['点AやBでも「呼吸と光合成を両方同時に行っている」のが超頻出ポイント！', '点Cより光を強くしても増えない原因は、空気中の二酸化炭素が不足しているため。'] },
+      { id: 'sanda_02', sanda: true, sandaNew: true, field: '生物', unit: '光合成・呼吸グラフ', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2025', prompt: '葉の表面にある気体の出入り口をひらがなで何という？また、そこから水蒸気が出ていく現象を漢字で何という？', choices: ['きこう（気孔） ／ 蒸散（じょうさん）'], answerIndex: 0, diagram: 'photosynthesis', steps: ['植物が最もよく成長するのは、光合成量−呼吸量（CO₂吸収量）が最大の光の強さのとき！'] },
+      { id: 'sanda_03', sanda: true, sandaNew: true, field: '生物', unit: 'だ液の実験', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2026', prompt: 'だ液を「一度加熱してから常温に戻したもの」と「冷蔵庫で冷やしてから常温に戻したもの」では、デンプンを分解する働きはどう違う？', choices: ['加熱：働きを完全に失う（戻らない） ／ 冷却：常温に戻せば再び分解できる'], answerIndex: 0, diagram: 'digestion', steps: ['だ液の酵素（アミラーゼ）はタンパク質でできているため、高温で変性するとゆで卵が生卵に戻らないのと同じく二度と働かない！', '低温は動きが一時的に止まるだけで壊れていないため、温め直すと復活する。'] },
+      { id: 'sanda_04', sanda: true, sandaNew: true, field: '生物', unit: 'だ液の実験', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2026', prompt: 'カレーうどんを食べ進めるととろみが消えてサラサラになる理由は？また、とろみを保つための正しい工夫は？（息を吹きかけるのはNG？）', choices: ['片栗粉（デンプン）が口をつけた箸などのだ液で分解されるから ／ 口をつけた箸をスープにつけない（息を吹きかけて冷ますのは無関係）'], answerIndex: 0, diagram: 'digestion', steps: ['三田学園2026年の名作ひっかけ！息にはだ液の酵素が含まれないため、息を吹きかけて冷ましてもとろみは消えない。'] },
+      { id: 'sanda_05', sanda: true, sandaNew: true, field: '生物', unit: 'だ液の実験', diff: '応用', type: '解き方ステップ', pdfPage: '三田2026', prompt: 'デンプン溶液＋だ液を36℃で温める実験で、さらに「塩酸」または「水酸化ナトリウム水溶液」を加えた試験管ではデンプンが分解されなかった。その理由は？', choices: ['だ液の酵素は強い酸性や強いアルカリ性の中では働けない（中性付近でのみ働く）から'], answerIndex: 0, diagram: 'digestion', steps: ['だ液が働く条件は「中性付近・体温付近(約36〜40℃)」！胃液（酸性）とは最適条件が違う。'] },
+      { id: 'sanda_06', sanda: true, sandaNew: true, field: '生物', unit: '消化器官', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2022', prompt: '口を1番目とした消化管の順番で4番目にくる器官は何？また、ステーキ（タンパク質）とキャベツの食物繊維はそれぞれどこで消化される？', choices: ['4番目：小腸（口→食道→胃→小腸→大腸） ／ ステーキ：胃・すい臓・小腸 ／ 食物繊維：ヒトの体では消化されない'], answerIndex: 0, diagram: 'digestion', steps: ['肝臓や胆のう・すい臓は食べ物が直接通る「消化管」ではないので順番に入れない！'] },
+      { id: 'sanda_07', sanda: true, sandaNew: true, field: '生物', unit: '植物の進化と分類', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2026', prompt: '最近の図鑑で「草食恐竜」ではなく「植物食恐竜」と書かれるようになった理由を、イネ（草）の出現年代から説明しよう。', choices: ['イネ科などの草が出現したのは約7000万年前と新しく、恐竜時代には草はほとんどなく主にシダや裸子植物（イチョウ等）を食べていたから'], answerIndex: 0, diagram: 'generic', steps: ['植物の進化の順：コケ（約4億7000万年前）→ シダ（約4億年前）→ 裸子植物イチョウ（約2億7000万年前）→ 被子植物イネ（約7000万年前）！'] },
+      { id: 'sanda_08', sanda: true, sandaNew: true, field: '生物', unit: '植物のつくり', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: 'サクラの花のつくりが遺伝子A・B・Cの組み合わせ（A＝がく、A+B＝花びら、B+C＝おしべ、C＝めしべ）で決まるとき、おしべとめしべがなく花びらが多い「ヤエザクラ」はどの遺伝子が壊れている？', hint: 'おしべ（B+C）とめしべ（C）の両方に共通する遺伝子はどれ？', choices: ['遺伝子C（CがないとAとA+Bだけになり、がくと花びらばかりになる）'], answerIndex: 0, diagram: 'generic', steps: ['表の論理パズル！もしBが壊れるとA（がく）とC（めしべ）だけになり花びらとおしべが消える。'] },
+      { id: 'sanda_09', sanda: true, sandaNew: true, field: '生物', unit: '植物のつくり', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2022', prompt: 'ジャガイモのイモは植物のどの部分？また、種イモを植えて芽が出たあとの重さの変化と、芽と根が出る場所の関係は？', choices: ['くき ／ 養分が使われて軽くなる ／ 芽と根は同じ場所（くぼみ＝目）から出る'], answerIndex: 0, diagram: 'generic', steps: ['ジャガイモのくぼみは茎の節にあたるため、そこから芽と根の両方が一緒に出てくる！'] },
+      { id: 'sanda_10', sanda: true, sandaNew: true, field: '生物', unit: '植物のつくり', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2022', prompt: 'ダイズ・ゴマ・ヒマワリ・アズキ・オリーブ・アブラナのうち、種子に主に「デンプン」をたくわえるものと、「タンパク質」をたくわえるものはそれぞれどれ？', choices: ['デンプン：アズキ ／ タンパク質：ダイズ（残りのゴマ・ヒマワリ・オリーブ・アブラナは脂肪）'], answerIndex: 0, diagram: 'generic', steps: ['油がしぼれる植物（ゴマ・ヒマワリ・オリーブ・アブラナ・ラッカセイ）は脂肪！ダイズは畑の肉（タンパク質）！'] },
+      { id: 'sanda_11', sanda: true, sandaNew: true, field: '生物', unit: '動物の環境適応', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '辺の長さが1cmと2cmの立方体で体積比と表面積比を比べ、北海道のエゾシカと鹿児島県のヤクシカではどちらの体が小さいか理由とともに答えよう。', hint: '熱をつくる量∝体積、熱を逃がす量∝表面積だよ！', choices: ['体積比 1：8、表面積比 1：4 ／ 暑い鹿児島のヤクシカの方が小型（体積に対する表面積の割合が大きく熱を逃がしやすいため）'], answerIndex: 0, diagram: 'generic', steps: ['暑い場所では熱を逃がすため、体は小型になり、耳やしっぽなどのでっぱりは表面積を増やすため大きくなる！', 'お湯をかき混ぜる実験は「血液の流れ」を再現している。'] },
+      { id: 'sanda_12', sanda: true, sandaNew: true, field: '生物', unit: '動物の分類と進化', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2023', prompt: 'ティラノサウルスに最も近い現生の生き物（キリン・ワニ・ニワトリ・トカゲのうち）はどれ？また、ニワトリの卵に殻があってメダカの卵にない理由は？', choices: ['ニワトリ（鳥類：一部羽毛・2足歩行・体の下から足が生える） ／ 陸上で卵が乾燥するのを防ぐため'], answerIndex: 0, diagram: 'generic', steps: ['ワニやトカゲは体の横から足が生える4足歩行。ティラノサウルスは鳥類と骨格・特徴が最も近い！'] },
+      { id: 'sanda_13', sanda: true, sandaNew: true, field: '生物', unit: '昆虫の分類', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2023', prompt: '「すべての昆虫」に共通する3つの特徴は？（「はねが4枚」はなぜダメ？）また、アブラゼミ・アメンボ・クロヤマアリ・アブラムシ・マダニのうち昆虫でないものは？', choices: ['共通3つ：頭むねはら・むねに6本足・頭に2本触角（ハエは2枚・アリ働きバチは0枚で例外） ／ 昆虫でない：マダニ（足8本）'], answerIndex: 0, diagram: 'generic', steps: ['「アキアカネ・ハエ・ゴキブリ・ショウリョウバッタ」の中で完全変態（さなぎあり）はハエだけ！'] },
+      { id: 'sanda_14', sanda: true, sandaNew: true, field: '生物', unit: '食物連鎖・生態系', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: '草原の生物A〜Iで「EはA、FはBとC、GはCとD、HはEとF、IはFとGを食べる」とき、植物（生産者）はどれ？またHをすべて取り除くとEとAはどうなる？', hint: '何も食べずに食べられるだけの生物が植物だよ！', choices: ['植物：A・B・C・D ／ Hを除くと天敵がいなくなったEが増え、Eに食べられるAが減る'], answerIndex: 0, diagram: 'generic', steps: ['【食われる側→食う側】の矢印を紙に素早く描けば、三田の食物連鎖パズルは確実に満点が取れる！'] },
+      { id: 'sanda_15', sanda: true, sandaNew: true, field: '生物', unit: '顕微鏡と微生物', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2024', prompt: '池の小さな生き物を顕微鏡で観察するとき、「池の水を見やすくするため、ろ過してから観察する」のはなぜ間違い？また肉眼でも動きが見える大きさの微生物は？', choices: ['ろ過すると観察したい微生物がろ紙に引っかかって取り除かれてしまうから ／ ミジンコ（緑色で動くのはミドリムシ）'], answerIndex: 0, diagram: 'generic', steps: ['顕微鏡は直射日光の当たらない明るい場所に置く。対物レンズを変えるときに回すのは「レボルバー」！'] },
+
+      // --- 化学（15問：sanda_16〜sanda_30） ---
+      { id: 'sanda_16', sanda: true, sandaNew: true, field: '化学', unit: '水溶液の識別', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '無色透明な7種（食塩・砂糖・アンモニア・塩酸・炭酸・石灰水・水酸化ナトリウム）を「①BTB ②におい ③蒸発＆結晶の形 ④息を吹き込む」で見分けるとき、それぞれどれが特定できる？', choices: ['①黄＝塩酸・炭酸／緑＝食塩・砂糖／青＝残り3種 ②におい＝塩酸・アンモニア ③蒸発で立方体結晶＝食塩 ④息で白濁＝石灰水'], answerIndex: 0, diagram: 'chem', steps: ['蒸発皿で何も残らない気体溶存組（塩酸・炭酸水・アンモニア水）のうち、上方置換法で集められる気体が溶けているのはアンモニア水だけ！'] },
+      { id: 'sanda_17', sanda: true, sandaNew: true, field: '化学', unit: '金属と水溶液の計算', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: 'アルミニウム0.2gに塩酸を加えると、塩酸10gで気体50mL、20gで100mL、40gで200mL、60gで250mL、80gで250mL発生した。アルミ0.2gをちょうど溶かす塩酸は何g？また塩酸80gにアルミ0.64gなら気体は何mL？', hint: '塩酸10gあたり気体50mLずつ増えているよ！上限はどっちで決まる？', choices: ['ちょうど溶かす塩酸：50g ／ 塩酸80g＋アルミ0.64g：400mL（アルミ0.32gで上限400mLに達する）'], answerIndex: 0, diagram: 'chem', steps: ['塩酸10g→50mLなので、250mL発生させる塩酸は 10×(250÷50)＝50g！', '塩酸80gで出せる気体の最大は 80×5＝400mL（アルミは0.32gまで溶ける）。よって0.64g入れても400mL！'] },
+      { id: 'sanda_18', sanda: true, sandaNew: true, field: '化学', unit: '金属と水溶液の計算', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: 'アルミ0.64gに塩酸を加えて気体発生グラフを描いたら「塩酸200mLで気体800mL」で折れ曲がった。①塩酸の濃さを2倍、②アルミの重さを2倍にすると、折れ曲がり点（塩酸mL, 気体mL）はどう動く？', choices: ['①塩酸濃さ2倍：(100mL, 800mL) ／ ②アルミ重さ2倍：(400mL, 1600mL)'], answerIndex: 0, diagram: 'chem', steps: ['塩酸の濃さを2倍にすると半分の体積で同じだけ反応する（気体の上限はアルミの量で決まるので800mLのまま）。', '逆に塩酸の濃さを1/2倍にすると (400mL, 800mL) になる！'] },
+      { id: 'sanda_19', sanda: true, sandaNew: true, field: '化学', unit: '金属と水溶液の計算', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: 'アルミと塩酸の気体発生グラフで、折れ曲がり点より「左側（上昇中）」「ちょうど折れ曲がり点」「右側（横ばい）」では、アルミと塩酸のどちらが未反応で残っている？', choices: ['左側：アルミが残る（塩酸は全反応） ／ 折れ曲がり点：両方ぴったり0 ／ 右側：塩酸が残る（アルミは全部溶けた）'], answerIndex: 0, diagram: 'chem', steps: ['横ばいになってからは塩酸をいくら足しても気体が増えない＝もう溶けるアルミが残っていない証拠！'] },
+      { id: 'sanda_20', sanda: true, sandaNew: true, field: '化学', unit: '中和と粒子モデル', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: '水酸化ナトリウム水溶液15cm³（粒子□と■）に、同じ濃さの塩酸（粒子○と●、15cm³でちょうど中和）を少しずつ加える。○と■が結びついて水になるとき、ビーカー内の他の粒子と結びついていない「□」と「■」の数のグラフは？', hint: '水になる相手がいない□（Na⁺）と、どんどん水になって消費される■（OH⁻）を区別しよう！', choices: ['□：最初からずっと横ばい（一定） ／ ■：0から15cm³まで直線で減り、15cm³以降は0のまま'], answerIndex: 0, diagram: 'chem', steps: ['○（H⁺）は15cm³まで水になって消えるので0のまま、15cm³から増え始める！●（Cl⁻）は0からずっと比例して増える！'] },
+      { id: 'sanda_21', sanda: true, sandaNew: true, field: '化学', unit: '中和反応', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: '表1では塩酸15cm³と水酸化ナトリウム15cm³で中性になった。塩酸の濃さを変えた表2では塩酸10cm³と水酸化ナトリウム15cm³で中性になった。表2の塩酸の濃さは表1の何倍？また、表2の塩酸20cm³＋水ナ15cm³を中性にするには表1のどちらを何cm³加える？', hint: '少ない量（10cm³）で同じ水ナ15cm³を中和できた＝濃くなった！', choices: ['濃さは 3/2倍（1.5倍） ／ 表1の水酸化ナトリウム水溶液を 15cm³ 加える'], answerIndex: 0, diagram: 'chem', steps: ['10cm³が表1の15cm³相当 → 濃さは 15÷10＝3/2倍！', '表2の塩酸20cm³は表1の塩酸30cm³分。水ナ15cm³では15cm³分足りないので、表1の水ナを15cm³追加！'] },
+      { id: 'sanda_22', sanda: true, sandaNew: true, field: '化学', unit: '気体の性質', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2022', prompt: '集気びんの中に「酸素」と「二酸化炭素」を 1：1（50%ずつ）で混ぜた気体を作り、火のついたろうそくを入れた。空気中と比べてどう燃える？', choices: ['空気中よりよく（激しく）燃える'], answerIndex: 0, diagram: 'generic', steps: ['三田学園の超良問ひっかけ！「CO₂が半分あるから消える」は大間違い！', '空気中の酸素は約20%だけ。50%の酸素は空気の2.5倍もあるので、激しく燃える！'] },
+      { id: 'sanda_23', sanda: true, sandaNew: true, field: '化学', unit: '気体の溶解度', diff: '応用', type: '解き方ステップ', pdfPage: '三田2026', prompt: '水100mLに溶ける酸素は「0℃で1.46mg、20℃で0.91mg、40℃で0.65mg」。①水温0℃の水500mLには何mg溶ける？ ②20℃・2.5Lの水槽（すでに酸素12.0mg溶存）に酸素12.0mgを送り込むと、実際に溶ける量と泡として逃げる量は？', hint: '2.5L＝2500mL＝100mLの25倍！最大溶存量から今の12.0mgを引こう！', choices: ['① 7.3mg（1.46×5） ／ ② 溶ける量：10.75mg、泡で逃げる量：1.25mg'], answerIndex: 0, diagram: 'chem', steps: ['20℃・2.5Lの最大酸素量＝0.91×25＝22.75mg。', 'あと溶ける余裕＝22.75−12.0＝10.75mg。12.0mg送るので、12.0−10.75＝1.25mgが泡として出る！'] },
+      { id: 'sanda_24', sanda: true, sandaNew: true, field: '化学', unit: '気体の溶解度', diff: '基本', type: '解き方ステップ', pdfPage: '三田2026', prompt: '空気中の窒素と酸素の割合を 80%：20% とする。毎分6.0mgの空気を送るエアポンプで10分間空気を送ったとき、送り込まれる酸素の合計は何mg？', choices: ['12.0mg（1分あたり1.2mg × 10分）'], answerIndex: 0, diagram: 'generic', steps: ['6.0mg × 0.2 ＝ 1.2mg/分 → 10分間で 12.0mg！'] },
+      { id: 'sanda_25', sanda: true, sandaNew: true, field: '化学', unit: 'ものの溶け方', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: '水20gに糖80gが溶けたハチミツ200g（水40g、ブドウ糖110g、果糖70g）を20℃に冷やした。20℃の水100gにブドウ糖91g・果糖370g溶けるとき、溶けきれずに出てくる糖は合わせて何g？（互いに影響しないとする）', hint: '水40g（100gの0.4倍）にそれぞれの糖が最大何g溶けるか別々に計算しよう！', choices: ['73.6g（ブドウ糖のみ析出、果糖は全量溶けたまま）'], answerIndex: 0, diagram: 'chem', steps: ['水40gに溶ける上限：ブドウ糖＝91×0.4＝36.4g、果糖＝370×0.4＝148g。', '果糖70g＜148g（析出0g）、ブドウ糖110−36.4＝73.6g析出！'] },
+      { id: 'sanda_26', sanda: true, sandaNew: true, field: '化学', unit: 'ものの溶け方', diff: '基本', type: 'なぜ？理由', pdfPage: '三田2024', prompt: '白く固まった（結晶化した）ハチミツを、味を薄めずに元の液体の状態に戻すにはどうすればよい？', choices: ['ハチミツ中の水の「温度を上げる」（湯せんして温める）'], answerIndex: 0, diagram: 'chem', steps: ['水を増やすと味が薄まってしまう！温度を上げるとブドウ糖の溶解度が増えて再び溶ける。'] },
+      { id: 'sanda_27', sanda: true, sandaNew: true, field: '化学', unit: 'ものの燃え方', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2024', prompt: 'ろうそくに火をつけてしばらくすると上部に「くぼみ」ができる理由と、ろうそくに「しん」がある理由はそれぞれ何？', choices: ['くぼみ：外側が外気に触れて冷やされ溶けにくいから ／ しん：しんがないとロウが気化しにくく火がつきにくいから'], answerIndex: 0, diagram: 'generic', steps: ['ロウは固体・液体のままでは燃えず、しんに吸い上げられて高温で「気体のロウ」になって初めて燃える！'] },
+      { id: 'sanda_28', sanda: true, sandaNew: true, field: '化学', unit: 'ものの燃え方', diff: '応用', type: '知識フラッシュ', pdfPage: '三田2024', prompt: 'ろうそくの「炎心」が暗い理由、「外炎」がほとんど見えない理由、そして炎の中央に横から紙をかざしたときの焦げ方は？', choices: ['炎心：燃えきっていない気体のロウがある ／ 外炎：完全燃焼して高温だから ／ 紙：ドーナツ状（輪状）に焦げる'], answerIndex: 0, diagram: 'generic', steps: ['真ん中（炎心）は温度が低く燃えていないため白く残り、周りの高温の外炎・内炎が当たる部分だけ輪っかに焦げる！'] },
+      { id: 'sanda_29', sanda: true, sandaNew: true, field: '化学', unit: 'ものの燃え方', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: 'ろうそくの炎心にガラス管を差し込み、管の先に火を近づけるとどうなる？また、火を消した直後の白い煙に火を近づけると再び火がつく理由は？', choices: ['ガラス管の先に火がついて燃え続ける ／ ロウの炎は「気体のロウ（ロウの蒸気）」が燃えているから'], answerIndex: 0, diagram: 'generic', steps: ['消した直後に立ちのぼる白い煙の正体は、気体のロウが冷えて小さな粒になったもの！'] },
+      { id: 'sanda_30', sanda: true, sandaNew: true, field: '化学', unit: '気体の性質', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2022', prompt: '①大理石＋塩酸 ②オキシドール＋二酸化マンガン ③スチールウール燃焼 ④エタノール燃焼のうち、二酸化炭素が発生するものはどれとどれ？', choices: ['① 大理石＋塩酸 と ④ エタノール燃焼（②は酸素、③は酸化鉄のみ）'], answerIndex: 0, diagram: 'generic', steps: ['エタノール（アルコール）は炭素と水素を含む有機物なので、燃やすとCO₂と水ができる！'] },
+
+      // --- 物理（15問：sanda_31〜sanda_45） ---
+      { id: 'sanda_31', sanda: true, sandaNew: true, field: '物理', unit: 'ばね', diff: '応用', type: '解き方ステップ', pdfPage: '三田2026', prompt: '自然長10cm・10gで3cm伸びるばねAと、自然長10cm・10gで2cm伸びるばねBがある。①ばねBを全長24cmにするおもりをばねAに吊るすとAの全長は？ ②ばねAを2本並列にして50gを吊るすとAの全長は？', hint: 'まずばねBが24cm（伸び14cm）になるおもりの重さを出そう！', choices: ['① 31cm（おもり70g→伸び21cm＋10cm） ／ ② 17.5cm（1本25g→伸び7.5cm＋10cm）'], answerIndex: 0, diagram: 'forces', steps: ['Bの伸び14cm → 10gで2cmなのでおもりは70g。Aに70g吊るすと伸びは 3×7＝21cm → 全長31cm！', '並列2本は半分ずつ（25g）→ 伸び 3×2.5＝7.5cm → 全長17.5cm！'] },
+      { id: 'sanda_32', sanda: true, sandaNew: true, field: '物理', unit: 'ばねとてこ', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: '長さ100cm・重さ400gの均一な金属棒を、左端から20cmと右端から30cmの位置でばねX（16gで1cm伸び）2本で吊るした。右側のばねXは何cm伸びる？', hint: '棒の重心（ど真ん中＝左端から50cm）から左右のばねまでの距離の比を出そう！', choices: ['15cm（右のばねにかかる力は240g）'], answerIndex: 0, diagram: 'lever', steps: ['重心(50cm)から左ばね(20cm)まで30cm、右ばね(70cm)まで20cm。距離の比 3：2 → 力の比は逆比で 左2：右3！', '右のばねの力＝400×(3/5)＝240g → 伸び＝240÷16＝15cm！'] },
+      { id: 'sanda_33', sanda: true, sandaNew: true, field: '物理', unit: 'てこ・輪軸', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2024', prompt: 'くぎぬき・ピンセット・せんぬき・ペンチ・はさみの5つを「支点が中」「作用点が中」「力点が中」の3グループに分類しよう。', choices: ['支点が中：くぎぬき・ペンチ・はさみ ／ 作用点が中：せんぬき ／ 力点が中：ピンセット'], answerIndex: 0, diagram: 'lever', steps: ['力点で加えた力より作用点の力を大きくするには、「支点〜作用点を短く、支点〜力点を長く」すればよい！'] },
+      { id: 'sanda_34', sanda: true, sandaNew: true, field: '物理', unit: '振り子', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '糸の長さ20cm・ふれる角度30°・小球10gのふりこAと、①重さだけ20gに変えたB、②角度だけ10°に変えたCがある。小球の最下点での速さは、AとB、AとCでそれぞれどうなる？', hint: '最下点の速さは「放す高さ（角度）」だけで決まり、重さには関係ないよ！', choices: ['AとB：同じ ／ AとC：Aの方が速い（角度が大きく高い位置から放すため）'], answerIndex: 0, diagram: 'generic', steps: ['三田学園の頻出ひっかけ！「重いと速くなる」は間違い（ガリレオの落体の法則と同じで速さは同じ）！'] },
+      { id: 'sanda_35', sanda: true, sandaNew: true, field: '物理', unit: '振り子と衝突', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '台の上でふりこを物体に衝突させ水平に飛ばす実験で、台の高さが10cmのとき12cm、40cmのとき24cm、160cmのとき48cm飛んだ。では台の高さが90cmのとき何cm飛ぶ？また60cm飛ぶ台の高さは何cm？', hint: '高さが4倍(10→40)で距離2倍、16倍(10→160)で距離4倍という法則に気づこう！', choices: ['高さ90cm：36cm（高さ9倍→距離3倍） ／ 距離60cm：250cm（距離5倍→高さ25倍）'], answerIndex: 0, diagram: 'generic', steps: ['落下時間は高さの平方根に比例する！1²:2²:3²:4²:5² ＝ 1:4:9:16:25 の規則性を見抜く三田の定番思考力問題！'] },
+      { id: 'sanda_36', sanda: true, sandaNew: true, field: '物理', unit: '振り子', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: '糸の長さ24cmのふりこの真下18cmの位置にくぎを打って振らせた。①おもりは元の位置と比べてどの高さで折り返す？ ②くぎを打った後の1往復の時間は、打つ前の何倍？', hint: 'くぎの下の糸の長さは 24−18＝6cm（元の1/4倍）になるよ！', choices: ['① 元の放した位置と「同じ高さ」 ／ ② 3/4倍（0.75倍）'], answerIndex: 0, diagram: 'generic', steps: ['長さが1/4倍なので、右側だけの周期は元の1/2倍。', '左半分(1/2) ＋ 右半分(1/2 × 1/2 ＝ 1/4) ＝ 3/4倍（0.75倍）！'] },
+      { id: 'sanda_37', sanda: true, sandaNew: true, field: '物理', unit: '振り子', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: 'ふりこの実験で、①横軸に往復時間・縦軸におもりの重さをとったグラフ、②横軸に往復時間・縦軸に糸の長さをとったグラフは、それぞれどんな形になる？', choices: ['① 縦にまっすぐな直線（重さを変えても時間は一定） ／ ② 右上がりに急になる下に凸の曲線（時間2倍で長さ4倍）'], answerIndex: 0, diagram: 'generic', steps: ['横軸と縦軸のどちらに何をとっているかを必ず確認するのがグラフ問題の鉄則！'] },
+      { id: 'sanda_38', sanda: true, sandaNew: true, field: '物理', unit: '電磁石', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: 'コイル巻き数100回・電流1Aのときの電磁石の強さを1とする。①巻き数200回で強さを7にする電流は何A？ ②電流2.5Aで強さを12にするには何回転のコイルが必要？', hint: '電磁石の強さ ＝ (巻き数 ÷ 100) × 電流(A) だよ！', choices: ['① 3.5A ／ ② 480回巻き'], answerIndex: 0, diagram: 'generic', steps: ['① (200÷100)×I ＝ 7 → I＝3.5A。', '② (N÷100)×2.5 ＝ 12 → N＝12÷2.5×100＝480回！'] },
+      { id: 'sanda_39', sanda: true, sandaNew: true, field: '物理', unit: '電磁石', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2023', prompt: '同じ強さの電磁石を作りたい場合、コイルの巻き数が多いほど、流す電流の大きさは大きくなる・小さくなる？', choices: ['小さくなる（巻き数と電流の積が一定＝反比例の関係）'], answerIndex: 0, diagram: 'generic', steps: ['強さ＝巻き数×電流なので、巻き数を2倍にすれば電流は半分で済む！'] },
+      { id: 'sanda_40', sanda: true, sandaNew: true, field: '物理', unit: '発電・グラフ読み取り', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: '磁石の上のレールで金属棒をおもりで引いて発電する実験。おもり10g・レール間隔10cmで電流2A。電流はおもりの重さに比例し、レール間隔に反比例するとき、①おもり35g・間隔10cmの電流は？ ②おもり24gで電流4Aのときの間隔は何cm？', hint: '式にすると 電流(A) ＝ 2 × (重さ/10) × (10/間隔) ＝ 2×重さ ÷ 間隔 だよ！', choices: ['① 7A ／ ② 12cm'], answerIndex: 0, diagram: 'generic', steps: ['① 2×35÷10 ＝ 7A。', '② 2×24÷間隔 ＝ 4 → 間隔 ＝ 48÷4 ＝ 12cm！（初見実験でも比例・反比例グラフから即立式できる！）'] },
+      { id: 'sanda_41', sanda: true, sandaNew: true, field: '物理', unit: '電熱線と発熱', diff: '基本', type: '解き方ステップ', pdfPage: '三田2022', prompt: '同じ電熱線Aを同じ電池に「(あ)1本」「(い)2本直列」「(う)2本並列」でつないだとき、(う)と(い)の全体の発熱量は(あ)のそれぞれ何倍？', choices: ['(う)2本並列：2倍 ／ (い)2本直列：1/2倍（0.5倍）'], answerIndex: 0, diagram: 'circuit', steps: ['同じ電圧なら、全体の発熱量は「回路全体に流れる電流」に比例する！並列2本＝電流2倍、直列2本＝電流1/2倍！'] },
+      { id: 'sanda_42', sanda: true, sandaNew: true, field: '物理', unit: '電熱線と発熱', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: '上の実験で、「(う)2本並列の電熱線1本あたり」が出す熱量は、「(い)2本直列の電熱線1本あたり」が出す熱量の何倍？', hint: '全体の発熱量を、それぞれ電熱線の本数（2本）で割って比べよう！', choices: ['4倍（1本あたり：う＝1、い＝1/4 → 1 ÷ 1/4 ＝ 4倍）'], answerIndex: 0, diagram: 'circuit', steps: ['全体で2倍と1/2倍なので、1本あたりでも比は変わらず 2 ÷ (1/2) ＝ 4倍！'] },
+      { id: 'sanda_43', sanda: true, sandaNew: true, field: '物理', unit: '電熱線と発熱', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: '10℃の水100gを電熱線(い)で温めると、10分間で22℃（＋12℃）になった。①スイッチを入れて6分後の水温は何℃？ ②同じ電池で発熱量が4倍のつなぎ方にすると、10℃から14.5℃（＋4.5℃）にするのに何分かかる？', hint: '(い)は1分あたり 1.2℃上昇。発熱量4倍なら1分あたり何℃上がる？', choices: ['① 17.2℃ ／ ② 0.9375分（15/16分・約0.94分）※もし発熱量2倍(2.4℃/分)なら1.875分'], answerIndex: 0, diagram: 'circuit', steps: ['① 10℃ ＋ 1.2℃/分 × 6分 ＝ 17.2℃！', '② 発熱量4倍なら1分あたり 1.2×4＝4.8℃上昇 → 4.5÷4.8 ＝ 15/16分（0.9375分）！'] },
+      { id: 'sanda_44', sanda: true, sandaNew: true, field: '物理', unit: 'ばね', diff: '基本', type: '解き方ステップ', pdfPage: '三田2022', prompt: 'おもり0gで全長20cm、おもり160gで全長30cmになるばねXがある。120gのおもりを吊るしたときの「伸びた長さ」と「全体の長さ」は？', choices: ['伸びた長さ：7.5cm ／ 全体の長さ：27.5cm'], answerIndex: 0, diagram: 'forces', steps: ['160gで10cm伸びる（16gで1cm）→ 120gは160gの3/4倍なので伸びは 10×3/4＝7.5cm。全長20＋7.5＝27.5cm！'] },
+      { id: 'sanda_45', sanda: true, sandaNew: true, field: '物理', unit: '振り子と衝突', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2025', prompt: 'ふりこの最下点に物体を置いて衝突させるとき、おもりの重さを2倍にすると「最下点の速さ」と「物体が飛ぶ距離」はそれぞれどうなる？', choices: ['最下点の速さ：変わらない ／ 物体が飛ぶ距離：長くなる（衝突エネルギーが大きくなる）'], answerIndex: 0, diagram: 'generic', steps: ['「速さ（高さのみ）」と「エネルギー（高さ×重さ）」の違いを明確に分けておくのが三田対策の肝！'] },
+
+      // --- 地学（10問：sanda_46〜sanda_55） ---
+      { id: 'sanda_46', sanda: true, sandaNew: true, field: '地学', unit: '地震とマグニチュード', diff: '基本', type: '解き方ステップ', pdfPage: '三田2025', prompt: '日本の震度は10段階に分けられるが、最大の震度は何？また、マグニチュードが1増えるとエネルギーが32倍になるとき、M7はM5の何倍のエネルギー？', choices: ['最大震度：7 ／ M7はM5の 1024倍（32 × 32）'], answerIndex: 0, diagram: 'generic', steps: ['震度は0, 1, 2, 3, 4, 5弱, 5強, 6弱, 6強, 7の10段階！Mが2増えると32×32＝1024倍（約1000倍）！'] },
+      { id: 'sanda_47', sanda: true, sandaNew: true, field: '地学', unit: '地震とマグニチュード', diff: '応用', type: '解き方ステップ', pdfPage: '三田2025', prompt: '震源から50kmの地点にP波が10秒後、30kmの地点にS波が10秒後に届く地震がある。震源から120kmの地点で初期微動（小さなゆれ）が続く時間は何秒間？', hint: 'P波＝5km/秒、S波＝3km/秒だよ！それぞれの到着時間の差を出そう。', choices: ['16秒間（S波40秒 − P波24秒）'], answerIndex: 0, diagram: 'generic', steps: ['P波：120÷5＝24秒、S波：120÷3＝40秒。差は 40−24＝16秒！'] },
+      { id: 'sanda_48', sanda: true, sandaNew: true, field: '地学', unit: '地震とマグニチュード', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2025', prompt: '机の中心を手で叩くと遠いほど揺れは小さくなるが、実際の地震の震度は「震源から遠いほど小さくなるとは限らない」。その理由は？', choices: ['地震のゆれを伝える地中の岩石の固さ（地盤の固さ）が場所によって異なるから'], answerIndex: 0, diagram: 'generic', steps: ['やわらかい地盤の場所は遠くても揺れが増幅され、震度が大きくなることがある！'] },
+      { id: 'sanda_49', sanda: true, sandaNew: true, field: '地学', unit: '地震とマグニチュード', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2025', prompt: '2024年8月8日の日向灘地震（M7.1）を受け、気象庁が初めて発表した「〇〇〇〇〇地震臨時情報（巨大地震注意）」の5文字は？', choices: ['南海トラフ'], answerIndex: 0, diagram: 'generic', steps: ['三田学園は兵庫県のため、地震防災や南海トラフ関連の時事問題への意識が高い！'] },
+      { id: 'sanda_50', sanda: true, sandaNew: true, field: '地学', unit: '飽和水蒸気量と湿度', diff: '応用', type: '解き方ステップ', pdfPage: '三田2023', prompt: '気温28℃（飽和水蒸気量27.2g/m³）の部屋で金属コップに氷水を入れたら、水温12℃（飽和水蒸気量10.7g/m³）で表面に水滴がつき始めた。この部屋の湿度は何%？（小数第1位まで）', hint: '12℃で水滴が出た＝この部屋の空気1m³に含まれる水蒸気量は10.7g！', choices: ['39.3%（10.7 ÷ 27.2 × 100 ＝ 39.33…）'], answerIndex: 0, diagram: 'weather', steps: ['湿度(%) ＝ 今の水蒸気量(露点の飽和水蒸気量) ÷ 室温の飽和水蒸気量 × 100！'] },
+      { id: 'sanda_51', sanda: true, sandaNew: true, field: '地学', unit: '飽和水蒸気量と湿度', diff: '基本', type: 'なぜ？理由', pdfPage: '三田2023', prompt: 'コップに水滴をつける露点実験で「金属コップ」を使う理由は？また、水滴のついたコップにドライヤーの熱風を当てると水滴はどうなる？', choices: ['金属は熱を伝えやすく、中の水と表面付近の空気の温度を同じにできるから ／ 熱風で水滴はなくなる（蒸発する）'], answerIndex: 0, diagram: 'weather', steps: ['熱風で周囲の空気の温度が上がると飽和水蒸気量が増え、水滴が再び水蒸気として空気中に溶け込む！'] },
+      { id: 'sanda_52', sanda: true, sandaNew: true, field: '地学', unit: '北極星と星の動き', diff: '応用', type: '解き方ステップ', pdfPage: '三田2026', prompt: '①1月17日午後9時に見えた北斗七星は、翌18日午前3時には北極星を中心にどの向きに何度動いている？ ②南半球（オーストラリア・南緯33度）から北極星はどう見える？', choices: ['① 反時計回りに90°（6時間×15°） ／ ② 見ることはできない（地平線の下に隠れている）'], answerIndex: 0, diagram: 'astro', steps: ['三田学園2026年の名作ひっかけ！南半球からは北極星は見えない（南緯33度から北の空33度に見えると選んではダメ）！'] },
+      { id: 'sanda_53', sanda: true, sandaNew: true, field: '地学', unit: '太陽高度とパネル角度', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: '三田市（北緯35度）の夏至の日に、太陽光を直角に受けて最も効率よく発電できる太陽光パネルの角度（パネル面と水平面の間の角度）は何度？', hint: 'まず夏至の南中高度を出してから、90°から引こう！', choices: ['11.6度（90 − 78.4 ＝ 11.6°）'], answerIndex: 0, diagram: 'astro', steps: ['夏至の南中高度＝90 − 35 ＋ 23.4 ＝ 78.4°。', '太陽光とパネルが直角(90°)になるため、パネルの傾きは 90 − 78.4 ＝ 11.6°！'] },
+      { id: 'sanda_54', sanda: true, sandaNew: true, field: '地学', unit: '太陽高度とパネル角度', diff: '応用', type: '解き方ステップ', pdfPage: '三田2024', prompt: '東西南北の各方向に60°の角度で太陽光パネルを設置したとき、「東向き」に設置したパネルの日射量グラフのピークは何時ごろにくる？', choices: ['午前中（9〜10時ごろ、昼前）にピークがくる'], answerIndex: 0, diagram: 'astro', steps: ['太陽は東から昇り南を通って西へ沈むため、東向きは午前中ピーク、南向きは正午ピーク（最大）、西向きは午後ピーク！'] },
+      { id: 'sanda_55', sanda: true, sandaNew: true, field: '地学', unit: '月と太陽', diff: '応用', type: '解き方ステップ', pdfPage: '三田2022', prompt: '太陽の直径は月の直径の約400倍であり、地球から見て同じ大きさに見える。地球から太陽までの距離を1億5000万kmとすると、地球から月までの距離は約何km？', hint: '三角形の相似！直径が1/400なら、距離もちょうど1/400だよ！', choices: ['37万5000km（1億5000万 ÷ 400）'], answerIndex: 0, diagram: 'astro', steps: ['150,000,000 ÷ 400 ＝ 375,000km！地球〜月（約38万km）の定番知識とも一致する。'] },
+
+      // --- 実験・環境問題（5問：sanda_56〜sanda_60） ---
+      { id: 'sanda_56', sanda: true, sandaNew: true, field: '時事', unit: '環境問題とSDGs', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2024', prompt: '環境問題の1つ「酸性雨」による代表的な被害は何？また、ペットボトルをリサイクルに出すときの正しい分別（フタとラベル）は？', choices: ['被害：大理石や金属の像が溶ける（森林枯死） ／ 回収：フタとラベルの両方を取って回収する'], answerIndex: 0, diagram: 'generic', steps: ['ペットボトル本体・フタ・ラベルはプラスチックの種類が違うため、両方外して水洗い・乾燥して出す！'] },
+      { id: 'sanda_57', sanda: true, sandaNew: true, field: '時事', unit: '環境問題とSDGs', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2022', prompt: '「持続可能な開発目標」の略称（4文字）と、温室効果ガスの最大成分は？また、木材を燃やす「バイオマスエネルギー」がCO₂を出すのにカーボンニュートラルとされる理由は？', choices: ['SDGs ／ 二酸化炭素（約75%） ／ 理由：木材が成長する過程で光合成により空気中のCO₂を吸収しているため、差し引き増えないから'], answerIndex: 0, diagram: 'generic', steps: ['化石燃料は地下に閉じ込められていた炭素を掘り出して増やすが、バイオマスは大気中の炭素を循環させるだけ！'] },
+      { id: 'sanda_58', sanda: true, sandaNew: true, field: '時事', unit: '環境問題とSDGs', diff: '基本', type: '知識フラッシュ', pdfPage: '三田2023', prompt: '小学校などでも作られる、生き物たちが生活する空間をカタカナ5文字で何という？また「日本ではどこでも同じ木で森林が形成される」は○か×か？', choices: ['ビオトープ ／ ×（気温や降水量により照葉樹林・ブナ林・針葉樹林など地域ごとに異なる）'], answerIndex: 0, diagram: 'generic', steps: ['若い木の多い森林は成長が盛んなためCO₂をよく吸収する！'] },
+      { id: 'sanda_59', sanda: true, sandaNew: true, field: '実験', unit: '川の働きと実験', diff: '基本', type: '解き方ステップ', pdfPage: '三田2024', prompt: '流れる水のはたらきで、速さが速い方が「けずる（侵食）」働きが大きく、おそい方が「たい積」させる働きが大きい。キャンプでゴツゴツしていない丸い石が多い川原を探すには「上流・下流」のどっち？また曲がりの「内側・外側」のどっち？', choices: ['下流側 ／ 曲がりの内側（流れがおそく石や砂が積もって川原ができる）'], answerIndex: 0, diagram: 'generic', steps: ['曲がりの外側は流れが速く削られてがけになりやすいのでテントには不向き！'] },
+      { id: 'sanda_60', sanda: true, sandaNew: true, field: '実験', unit: '対照実験', diff: '応用', type: 'なぜ？理由', pdfPage: '三田2024', prompt: '「数日前に降った雨が池の水の性質を変えたから濁った」という仮説を確かめるとき、「池の水と雨水を混ぜて観察」「晴れと雨の日の池の水を比較」「雨水が流れ込む道すじを調べる」「池の魚や昆虫を捕まえて数を調べる」のうち不要な実験は？', choices: ['池の魚や昆虫を捕まえて数を調べる（雨と水の濁りの因果関係を直接調べる実験ではないため）'], answerIndex: 0, diagram: 'generic', steps: ['仮説の「原因（雨）」と「結果（水の濁り）」を直接検証する対照実験を選ぶのが三田学園の頻出パターン！'] },
+
+      // ==================== ⚓ 神戸大附属・適性検査エッセンスパック（新規50問） ====================
+      // --- 🕵️ 対照・論理（15問：kobe_01〜kobe_15） ---
+      { id: 'kobe_01', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '対照実験のツッコミ', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2024', prompt: '切り花の葉にすりおろしたワサビを塗って一晩置いたらしおれなかった。これだけでは「ワサビで気孔が閉じて長持ちする」と言い切れない理由と、確かめるための対照実験は？', choices: ['塗らない切り花と比べていない（もともと一晩ではしおれない可能性） ／ 同じ条件の切り花を「ワサビあり・なし」で並べ、気孔の開閉としおれ具合を比較する'], answerIndex: 0, diagram: 'generic', steps: ['【適性検査の鉄則】「効果があった！」と言うには必ず「何もしない対照（コントロール）」と比べること！', 'さらに「気孔が閉じた」ことと「長持ちした」ことは別々に顕微鏡と観察で確認する必要がある。'] },
+      { id: 'kobe_02', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '対照実験のツッコミ', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2024', prompt: 'さまざまな水溶液の性質を赤・青リトマス紙で調べる実験で、何も溶けていない「水」についても色の変化を確かめておく理由は？', choices: ['リトマス紙の色が変わるのは「水」のせいではなく、水に「溶けている物質」の性質によるものだと確かめるため'], answerIndex: 0, diagram: 'chem', steps: ['「水だけでは赤は赤、青は青のまま」を確認して初めて、溶質の働きを証明できる！'] },
+      { id: 'kobe_03', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '対照実験のツッコミ', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2022', prompt: 'ネズミA組に「生ジャガイモ」、B組に「加熱ジャガイモ」を同じ量食べさせたらB組の方が体重が増えた。これだけでは「加熱で消化しやすくなったから」と言い切れない理由は？', choices: ['「消化のしやすさ」ではなく「加熱で食べやすくなりたくさん食べた」「栄養が吸収しやすくなった」「生だとお腹を壊した」など別の原因も考えられるから'], answerIndex: 0, diagram: 'digestion', steps: ['【神大附の定番ツッコミ】結果（体重増）が合っていても、途中のメカニズム（消化しやすさ）を直接測っていないと断定できない！'] },
+      { id: 'kobe_04', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '対照実験のツッコミ', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2026', prompt: 'インゲンマメの種子の発芽に「光が不要である」ことを確かめるための実験方法と、どのような結果が出ればよいか答えよう。', choices: ['水・空気・適当な温度を同じ条件にして「光を当てる組」と「箱をかぶせるなど光を当てない組」を用意し、両方とも同じように発芽すれば確かめられる'], answerIndex: 0, diagram: 'generic', steps: ['条件を3つ（水・空気・温度）そろえ、「光あり／光なし」の1条件だけ変える！'] },
+      { id: 'kobe_05', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '実験の前提条件', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2024', prompt: '5本の竹ひごの長さと重さの比例関係から、床に落ちていた短い竹ひご（合計8.5g）の合計の長さを予想した。この予想が成り立つために必要な「竹ひごの条件」は？（測定や計算が正確という点以外で）', choices: ['落ちていた竹ひごの太さ・材質・密度（乾燥具合など）が、最初に測った5本とすべて同じ（均一）であること'], answerIndex: 0, diagram: 'generic', steps: ['比例計算は「1cmあたりの重さがすべて同じ」という前提が崩れると成り立たない！'] },
+      { id: 'kobe_06', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '化学', unit: '分離・抽出の論理', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2023', prompt: 'しょうゆを加熱すると炭水化物などが焦げて「水に溶けない黒い塊」になり、食塩は焦げずに残る。この黒い塊から白い食塩の粒だけを取り出す3ステップの正しい順番は？', choices: ['①水を加えて食塩を溶かす → ②ろ過して水に溶けない黒い焦げを取り除く → ③ろ液を加熱して水を蒸発させる'], answerIndex: 0, diagram: 'chem', steps: ['「水に溶ける（食塩）」と「水に溶けない（焦げ）」の性質の違いを使う分離の王道パターン！'] },
+      { id: 'kobe_07', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '生物', unit: '資料批判・論理判断', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2023', prompt: '「イノシシが市街地に出るのは、六甲山で食べ物が減ったからだ」という予想に対し、①現在の六甲山は広葉樹が増えドングリが豊富、②出没の最大原因は人間による餌付け、という資料がある。予想は正しい？誤り？', choices: ['誤り（六甲山にはイノシシの食べ物であるドングリ等の堅果類が豊富にあり、市街地出没の最大原因は人間による餌付け行為だから）'], answerIndex: 0, diagram: 'generic', steps: ['自分の思い込み（常識）ではなく、「与えられた資料の事実」だけに基づいて正誤と理由を答えるのが適性検査の鉄則！'] },
+      { id: 'kobe_08', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '時事', unit: '資料批判・論理判断', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2024', prompt: '「日本でプラスチックごみを川や海に流さないようにすれば、将来的に日本沿岸のマイクロプラスチックはゼロになる」と言い切れない理由は？', choices: ['海外から海流に乗って流れ着くプラスチックごみがあるから（また、すでに海にある大きなプラスチックが砕けて微細化し続けるから）'], answerIndex: 0, diagram: 'generic', steps: ['海は世界とつながっている！国内対策だけでは「ゼロ」にはできない視点を持つことが大切。'] },
+      { id: 'kobe_09', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '時事', unit: '身近な科学の論理', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2025', prompt: '石油は大型タンカーで国と国の間で大量に輸出入されているのに、水不足を解消するための「水の輸出入」がほとんど行われていない理由は？', choices: ['生活や農業に必要な水の量は膨大で非常に重く、輸送コスト（運賃やエネルギー）が高くつきすぎて割に合わないから（また傷みやすい・衛生管理が大変）'], answerIndex: 0, diagram: 'generic', steps: ['石油は少量で莫大な価値を生むが、水は単価が安く大量に必要なので長距離輸送に向かない！'] },
+      { id: 'kobe_10', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '化学', unit: '材料の比較思考', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2025', prompt: '地下の水道管の材料を「鉄」から「プラスチック」に変えるとき、①鉄の良くない点、②プラスチックの良くない点（良い点の裏返し）をそれぞれ挙げよう。', choices: ['①鉄の弱点：さびやすい・重い・加工や運搬が大変 ／ ②プラスチックの弱点：鉄より強度（丈夫さ）や耐熱性が劣る・劣化しやすい'], answerIndex: 0, diagram: 'generic', steps: ['科学技術の問題は「メリットとデメリット（トレードオフ）」を対比して整理する癖をつけよう！'] },
+      { id: 'kobe_11', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '対照実験のツッコミ', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '水車の実験で、「粘土玉の重さ」と「板を押すはたらき」の関係を調べるときにそろえる条件と、「粘土玉の速さ」との関係を調べるときにそろえる条件はそれぞれ何？', choices: ['重さを調べる：粘土玉の「速さ」をそろえる ／ 速さを調べる：粘土玉の「重さ」をそろえる'], answerIndex: 0, diagram: 'generic', steps: ['2つの要因が関係するときは「調べない方を一定に固定する」のが対照実験の基本！'] },
+      { id: 'kobe_12', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '生物', unit: '生態と環境変化', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附2025', prompt: '夏は北海道沿岸（北）、冬は石川・高知（南の日本海側と太平洋側）に分かれて暮らすイルカの集団が、地球温暖化で海水温が上がると「1年中出会わなくなる」可能性がある理由は？', choices: ['冬に南下する距離が短くなったり、夏に北上して合流する場所がさらに北へずれて日本海側と太平洋側の集団が合流できなくなったりするから'], answerIndex: 0, diagram: 'generic', steps: ['「なぜ1つだった集団が2つに分断されるか？」→ 移動ルート上の合流点（北海道付近など）の温度変化に注目！'] },
+      { id: 'kobe_13', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '物理', unit: '社会実装の論理', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2026', prompt: '走ると音楽が鳴る「メロディーロード」は居眠り防止やスピード抑制に効果があるが、新しく設置する場所を選ぶときに「避けるべき場所」とその理由は？', choices: ['住宅地（民家）の近くを避ける ／ 理由：車が通るたびに音が響き、近隣住民から「うるさい」という騒音苦情が出るから'], answerIndex: 0, diagram: 'generic', steps: ['地図から設置場所を選ぶときは「建物記号（住宅）が少なく、見通しのよい長い直線道路」を選ぼう！'] },
+      { id: 'kobe_14', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '物理', unit: '音の伝わり方と論理', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2026', prompt: 'メロディーロードを走る車の中で、窓ガラスに耳を当てると音が大きく聞こえるが、窓ガラスを手のひらで強く押さえると音が小さくなった。その理由は？', choices: ['窓ガラスを強く押さえることでガラスのふるえ（振動）が小さくなり、音が伝わりにくくなるから'], answerIndex: 0, diagram: 'generic', steps: ['音＝物体の振動！振動を止めると音も小さくなる。'] },
+      { id: 'kobe_15', kobe: true, kobeNew: true, kobeField: '対照・論理', field: '実験', unit: '実験の条件制御', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2026', prompt: '食塩水・水酸化ナトリウム水溶液・炭酸水・うすい塩酸の4つのうち、泡が出ている炭酸水と、鉄を入れて泡が出たうすい塩酸を特定した。残る「食塩水」と「水酸化ナトリウム水溶液」を見分ける最も確実な実験は？', choices: ['赤色リトマス紙をつける（水酸化ナトリウム水溶液だけ青色に変わり、食塩水は変化しない）'], answerIndex: 0, diagram: 'chem', steps: ['「青色リトマス紙」は中性でもアルカリ性でも青のままなので見分けられない！ひっかけに注意！'] },
+
+      // --- 🧮 データ計算（15問：kobe_16〜kobe_30） ---
+      { id: 'kobe_16', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '化学', unit: 'ppmと割合計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2026', prompt: '1ppmは「100万分の1」。容積300,000Lの教室に30人が入り、40分間の授業で二酸化炭素の割合が500ppmから1500ppmに増えた。1人あたり1分間に約何mLの二酸化炭素が増えた？', hint: 'まず1000ppm（＝1/1000）増えた体積をL→mLに直し、人数×時間で割ろう！', choices: ['250mL（増加300L＝300,000mL ÷ (30人×40分)）'], answerIndex: 0, diagram: 'generic', steps: ['増加割合＝1500−500＝1000ppm＝1000/1,000,000＝1/1000。', '増えたCO₂＝300,000L×(1/1000)＝300L＝300,000mL。', '300,000 ÷ (30×40) ＝ 300,000 ÷ 1,200 ＝ 250mL！（なお100ppmは「1000Lの風呂に100mL」の割合）'] },
+      { id: 'kobe_17', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '地学', unit: '大きな数の割合計算', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2025', prompt: '地球全体の水の総量はおよそ14億km³で、そのうち淡水はわずか2.5%である。地球に存在する淡水の体積はおよそ何万km³？', hint: '14億km³ ＝ 140,000万km³ だよ！', choices: ['3500万km³（140,000万 × 0.025）'], answerIndex: 0, diagram: 'generic', steps: ['14億 × 2.5% ＝ 140,000万 × 0.025 ＝ 3,500万km³！万・億のゼロの個数ミスに要注意！'] },
+      { id: 'kobe_18', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '物理', unit: '体積・密度と制限計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2025', prompt: 'お米は100mLあたり約89g（1合＝180mL、1石＝1000合）。①お米1石の重さは約何kg？ ②縦34cm×横25cm×厚さ3cmのメール便箱（重さ制限3.0kg以内）で送れるお米は最大約何kg？', hint: '1石＝180,000mL。メール便の体積は 34×25×3 ＝ 2550cm³(mL) だよ！', choices: ['① 約160kg（180,000×0.89g） ／ ② 約2.3kg（2550×0.89g＝2.27kg＜3.0kg）'], answerIndex: 0, diagram: 'generic', steps: ['1mL＝1cm³の変換がカギ！メール便は3.0kgより先に「箱の容積2550mL」がいっぱいになるため約2.3kgが上限！'] },
+      { id: 'kobe_19', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '物理', unit: '速さと音の規則性', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2026', prompt: '時速36kmの車が溝間隔40mmのメロディーロードを走ると「ソ」の音が鳴る。①秒速5mの台車で同じ高さの「ソ」を鳴らすには溝間隔は何mm？ ②1分間に四分音符100個のテンポで時速36kmの車が鳴らすとき、四分音符1個分の溝は何mにわたって刻む？', hint: '時速36km ＝ 秒速10m！同じ音の高さ＝「次の溝に当たるまでの時間」が同じ！', choices: ['① 20mm（速さ半分→間隔も半分） ／ ② 6m（0.6秒 × 秒速10m）'], answerIndex: 0, diagram: 'generic', steps: ['時速36km＝36,000m÷3600秒＝秒速10m（よく出るので暗記推奨！）。', '①秒速5mは半分なので40mm÷2＝20mm。②60秒÷100個＝0.6秒 → 10m/秒×0.6秒＝6m！'] },
+      { id: 'kobe_20', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '物理', unit: '規則性（逆2乗則）', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2022', prompt: 'たき火からの距離と明るさの関係が「1m：1000ルクス、2m：250ルクス、3m：111ルクス、4m：62.5ルクス、5m：40ルクス」のとき、明るさが約10ルクスになるのは何m離れたところ？', hint: '1000 ÷ (距離 × 距離) になっている規則性に気づこう！', choices: ['10m（1000 ÷ 10² ＝ 10ルクス）'], answerIndex: 0, diagram: 'generic', steps: ['光は球状に広がるため、距離が2倍で明るさ1/4、3倍で1/9、10倍で1/100（逆2乗の法則）！'] },
+      { id: 'kobe_21', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '化学', unit: '蒸発時間と濃度比', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '同じ火の強さで食塩水を蒸発させたとき、沸騰から全蒸発までの時間と食塩の重さは「A:10分・5g、B:10分・12g、C:15分・8g、D:15分・24g、F:20分・30g」。①最も濃いのはどれ？ ②Cと同じ濃さで食塩120gが取れたGの全蒸発時間は何分？', hint: '蒸発時間∝水の量なので、「食塩の重さ ÷ 蒸発時間」が大きいほど濃いよ！', choices: ['① D（24÷15＝1.6g/分で最大） ／ ② 225分（食塩が15倍なので時間も15倍：15×15）'], answerIndex: 0, diagram: 'chem', steps: ['1分あたりの食塩量：A=0.5、B=1.2、C=0.53、D=1.6、F=1.5 → 1位D、2位F、3位B！'] },
+      { id: 'kobe_22', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '化学', unit: '海水と濃度の計算', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '海水100mLあたり約2.4gの食塩が溶けている。食塩の粒を100g取り出すのに必要な海水は約何L？（小数第1位まで）', hint: '100g ÷ 2.4g で「100mLの何倍か」を出してLに直そう！', choices: ['約4.2L（4166.7mL ≒ 4.2L）'], answerIndex: 0, diagram: 'chem', steps: ['100 ÷ 2.4 ＝ 41.66… → 41.66×100mL ＝ 4166.7mL ＝ 4.166L ≒ 4.2L！'] },
+      { id: 'kobe_23', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '化学', unit: '生活の中の割合計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '15mLに食塩2.4gのしょうゆ10mL、15mLに食塩2.7gのうすくちしょうゆ10mL、食塩3.0gに水を加えて500mLのスープを作った。1日の食塩目安8.0gの4割をこのスープでとるには何mL飲めばよい？', hint: 'まずスープ500mL全体の食塩の合計(g)を出そう！', choices: ['250mL（全体食塩6.4g、目標3.2gなのでちょうど半分）'], answerIndex: 0, diagram: 'generic', steps: ['しょうゆ：2.4×(10/15)＝1.6g、うすくち：2.7×(10/15)＝1.8g。合計＝1.6＋1.8＋3.0＝6.4g。', '目標＝8.0×0.4＝3.2g（6.4gの半分）→ 500mLの半分＝250mL！'] },
+      { id: 'kobe_24', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '生物', unit: '回収率と歩留まり計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2022', prompt: 'ジャガイモ可食部100g中、炭水化物は17.3gでその半分がデンプン。デンプンの80%しか取り出せないとき、デンプン100gを取るのに必要な可食部は何g？また皮が全体の10%・1個150gなら最低何個必要？', hint: '可食部100gから取れるデンプンは 17.3 × 0.5 × 0.8 ＝ 6.92g だよ！', choices: ['可食部：約1445g ／ 個数：少なくとも11個（皮付き約1606g ÷ 150g ＝ 10.7個）'], answerIndex: 0, diagram: 'generic', steps: ['100 ÷ 6.92 × 100 ＝ 1445.08g ≒ 1445g。', '可食部は皮付き全体の90%なので、1445 ÷ 0.9 ＝ 1605.6g → 1605.6 ÷ 150 ＝ 10.7個 → 切り上げて11個！'] },
+      { id: 'kobe_25', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '物理', unit: '2乗比例の立式', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '水が板を押すはたらきは「1秒間に当たる水の重さ」と「水の速さ」の両方に比例する。ホースから秒速1mで当てたときのはたらきを1とすると、同じホースから秒速 a mで当てたときのはたらきは？', hint: '速さが a 倍になると、1秒間に板に当たる「水の量（重さ）」も a 倍になるよ！', choices: ['a × a（a²）倍'], answerIndex: 0, diagram: 'generic', steps: ['速さが2倍なら、水の重さも2倍×速さ2倍＝4倍！3倍なら9倍！グラフは下に凸の放物線になる。'] },
+      { id: 'kobe_26', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '物理', unit: '機構と円周計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2022', prompt: '蒸気機関車のクランク機構で、車輪の直径が1100mm、ピンが車輪の中心から300mmの位置にある。①スライダが左右に動く幅は何mm？ ②スライダが5往復したとき車輪が進む距離は約何m？（円周率3.14）', hint: 'スライダ1往復 ＝ 車輪がちょうど1回転だよ！', choices: ['① 600mm（300mm × 2） ／ ② 約17m（1100mm × 3.14 × 5 ＝ 17270mm）'], answerIndex: 0, diagram: 'generic', steps: ['①ピンの回転直径がスライダの移動幅＝600mm。②1.1m × 3.14 × 5 ＝ 17.27m ≒ 17m！'] },
+      { id: 'kobe_27', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '生物', unit: '人体と湿度のデータ計算', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2024', prompt: '室温25℃の部屋に2時間座ったとき、体重1kgあたりの水分減少量は「湿度10%で3.37mL、湿度50%で2.59mL」だった。体重40kgの人では、湿度10%と50%で失われる水分量に約何mLの差がある？', choices: ['約31mL（(3.37 − 2.59) × 40 ＝ 31.2mL）'], answerIndex: 0, diagram: 'weather', steps: ['差を先に計算（3.37−2.59＝0.78mL/kg）してから40を掛けると計算ミスが減る！'] },
+      { id: 'kobe_28', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '地学', unit: '地形と傾きの計算', diff: '基本', type: '解き方ステップ', pdfPage: '神大附2023', prompt: '住吉川（水源931m・長さ4.1km）と加古川（水源962m・長さ96.0km）について、標高1m下がるあたりの道のりを比べると、住吉川は加古川より平均して約何倍急な川といえる？', hint: 'kmをmに直してから標高で割ろう！（住吉川4100÷931、加古川96000÷962）', choices: ['約23倍急（住吉川：約4.4m/m、加古川：約100m/m → 100÷4.4 ≒ 22.7倍、整数4mと100mなら25倍）'], answerIndex: 0, diagram: 'generic', steps: ['六甲山から海までわずか約4kmで標高931mを一気に下る住吉川は、全国でも有数の急流！'] },
+      { id: 'kobe_29', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '時事', unit: 'エネルギーの数値比較', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2022', prompt: '水1000Lを80℃温めるのに「石炭：13.5kg（CO₂ 2.3kg/kg、11円/kg）」「天然ガス：6.7kg（CO₂ 2.8kg/kg、44円/kg）」が必要。天然ガスはCO₂が少ないのに転換が進みにくい理由を数値で説明しよう。', hint: 'それぞれのCO₂排出量と「かかるお金（円）」を計算して比べよう！', choices: ['CO₂は石炭31.1kg→天然ガス18.8kgと約4割減るが、燃料費は石炭約149円→天然ガス約295円と約2倍に高くなるから'], answerIndex: 0, diagram: 'generic', steps: ['石炭：13.5×11＝148.5円、天然ガス：6.7×44＝294.8円！環境とコストのトレードオフを数値で示すのが神大附流！'] },
+      { id: 'kobe_30', kobe: true, kobeNew: true, kobeField: 'データ計算', field: '生物', unit: '個体数維持の計算', diff: '応用', type: '解き方ステップ', pdfPage: '神大附2025', prompt: 'あるイルカの群れでは5年間で100頭が生まれ、100頭が死ぬ（オス・メス同数）。死んだメス50頭が一生のうちに合計100頭の子どもを産むとき、メス1頭が一生に産む子どもは何頭？またこの群れのどんな特徴を説明できる？', choices: ['メス1頭あたり 2頭 ／ 群れの個体数（頭数）が増えも減りもせず一定に保たれるという特徴'], answerIndex: 0, diagram: 'generic', steps: ['メス1頭が2頭（オス1・メス1）産めば、次世代のメスも1頭残るため全体の頭数がずっと一定になる！'] },
+
+      // --- 🏆 ノーベル・生活（12問：kobe_31〜kobe_42） ---
+      { id: 'kobe_31', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '最新ノーベル賞（2026）', diff: '応用', type: '知識フラッシュ', pdfPage: '時事2026', prompt: '2026年ノーベル化学賞を受賞した日本人（東京理科大学名誉教授・2年連続の日本人化学賞）は誰？またどのような研究？', choices: ['硤合憲三（そあい けんそう）氏 ／ 右手と左手のように鏡像関係にある分子（キラル分子）の片方だけを選択的に作る研究'], answerIndex: 0, diagram: 'chem', steps: ['薬の分子は右手型と左手型で効き目や副作用が大きく違うため、医薬品合成に極めて重要！'] },
+      { id: 'kobe_32', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '最新ノーベル賞（2026）', diff: '応用', type: '知識フラッシュ', pdfPage: '時事2026', prompt: '2026年ノーベル生理学・医学賞（カール・ダイセロス氏ら）が受賞した、光に反応するタンパク質を使って特定の神経細胞の働きを光で制御する技術は何？', choices: ['光遺伝学（オプトジェネティクス）'], answerIndex: 0, diagram: 'generic', steps: ['脳の神経回路の仕組みを解明したり、将来的な神経疾患の治療に役立つ画期的な技術！'] },
+      { id: 'kobe_33', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '最新ノーベル賞（2026）', diff: '応用', type: '知識フラッシュ', pdfPage: '時事2026', prompt: '2026年ノーベル物理学賞（フランシス・ハルツェン氏）は、南極の分厚い氷を巨大な検出器（アイスキューブ）として使い、宇宙から飛来する何という素粒子を発見した？', choices: ['ニュートリノ（宇宙ニュートリノ）'], answerIndex: 0, diagram: 'astro', steps: ['物質をすり抜けて届くニュートリノは、光だけでは見えない宇宙の激しい現象を調べる手がかりになる！'] },
+      { id: 'kobe_34', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '最新ノーベル賞（2025）', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2026', prompt: '2025年ノーベル生理学・医学賞を受賞した坂口志文氏（大阪大学）が発見した免疫のブレーキ役「制御性T細胞」は、どのような病気や症状と最も関係が深い？', choices: ['アレルギーや自己免疫疾患（免疫が自分の体を誤って攻撃するのを防ぐ）'], answerIndex: 0, diagram: 'generic', steps: ['神戸大附属2026年で実際に出題！2025年は日本人ダブル受賞の当たり年。'] },
+      { id: 'kobe_35', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '最新ノーベル賞（2025）', diff: '応用', type: '知識フラッシュ', pdfPage: '時事2025', prompt: '2025年ノーベル化学賞を受賞した北川進氏（京都大学）らが開発した、分子レベルの無数の小さなすき間を持ち、CO₂などの気体を吸着・貯蔵できる新材料は何？', choices: ['金属有機構造体（MOF／多孔性配位高分子）'], answerIndex: 0, diagram: 'chem', steps: ['砂漠の空気から水を集めたり、CO₂を回収したりと地球環境問題の解決にも期待されている！'] },
+      { id: 'kobe_36', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: 'ノーベル賞（2023-24）', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2024-25', prompt: '①2024年ノーベル物理学賞（ホップフィールド氏・ヒントン氏）の研究テーマと、②2023年ノーベル生理学・医学賞（カリコー氏ら）が役立った医療技術はそれぞれ何？', choices: ['① コンピュータに学習させる方法（人工知能・機械学習の基礎） ／ ② 新型コロナウイルス等のmRNAワクチンの開発'], answerIndex: 0, diagram: 'generic', steps: ['神戸大附属は「前年のノーベル賞」を毎年必ず1問出す超鉄板傾向！'] },
+      { id: 'kobe_37', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '生物', unit: '生活科学・栄養素', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2023', prompt: '「五大栄養素」のうち、無機質（ミネラル）以外の残り4つをすべて挙げよう。また、食用油の原料になる植物を菜の花以外に2つ挙げよう。', choices: ['残り4つ：炭水化物・タンパク質・脂質・ビタミン ／ 食用油の原料：ごま・オリーブ・大豆・ひまわり・とうもろこし等'], answerIndex: 0, diagram: 'digestion', steps: ['三大栄養素（炭・タ・脂）＋ ビタミン ＋ 無機質（ミネラル）＝ 五大栄養素！'] },
+      { id: 'kobe_38', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '時事', unit: '生活科学・商品マーク', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2023', prompt: 'スーパーなどの商品についている「エコマーク」「有機JASマーク」「STマーク」「プラマーク」はそれぞれ何を表す？', choices: ['エコ：環境負荷が少ない ／ 有機JAS：農薬や化学肥料に頼らない農産物 ／ ST：安全なおもちゃ ／ プラ：プラスチック製容器包装'], answerIndex: 0, diagram: 'generic', steps: ['身の回りのマークや表示の意味は適性検査の定番！'] },
+      { id: 'kobe_39', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '生物', unit: '天然成分の生活活用', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2024', prompt: '「コーヒーのカフェイン→眠気防止」のように、自然界の成分を生活に利用している具体例を「（何か）に含まれる（成分）を〜すると（効果）」の形で2つ挙げよう。', choices: ['例①：緑茶のカテキン→抗菌・殺菌効果 ／ 例②：ミントのメントール→清涼感・虫よけ ／ 例③：レモンのクエン酸→疲労回復・水あか落とし'], answerIndex: 0, diagram: 'generic', steps: ['他にも「ニンニクのアリシン」「トウガラシのカプサイシン」「ワサビのBITC（抗菌・気孔閉鎖）」など引き出しを持っておこう！'] },
+      { id: 'kobe_40', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '生物', unit: '呼気と冬の白い息', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2024', prompt: 'ヒトが吐いた空気に含まれる気体4つは何？また、気温が低い冬に吐いた息が白く見える現象を科学的に説明しよう。', choices: ['気体4つ：窒素・酸素・二酸化炭素・水蒸気 ／ 理由：息に含まれる水蒸気が冷たい外気で冷やされ、小さな水滴（液体の水）になったから'], answerIndex: 0, diagram: 'weather', steps: ['ひっかけ注意！吐いた息にも「窒素」と「酸素」はたくさん残っている！また白く見えるのは「水蒸気（気体）」ではなく「水滴（液体）」！'] },
+      { id: 'kobe_41', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '地学', unit: '北極星と潮の満ち引き', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2023-25', prompt: '①2等星である北極星が天体観測で重要な2つの理由は？ ②海面が上がりきる「満潮」と下がりきる「干潮」は1日にそれぞれ約何回ずつ起きる？', choices: ['①「ほとんど動かず常に真北を示す」「北極星の高度がその土地の北緯と等しい」 ／ ② 1日に約2回ずつ（約12時間25分周期）'], answerIndex: 0, diagram: 'astro', steps: ['満潮時に海水を陸のくぼみに引き込み、干潮時に海へ戻らないよう水門（せき）でせき止める工夫が昔の塩田で使われた！'] },
+      { id: 'kobe_42', kobe: true, kobeNew: true, kobeField: 'ノーベル・生活', field: '化学', unit: 'マイクロプラスチックと自然発火', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2022-24', prompt: '①海洋汚染で問題視される「マイクロプラスチック」の大きさの定義は？ ②人間が関わらなくても自然界で発火する現象を、火山の噴火以外に1つ挙げよう。', choices: ['① 5mm以下の微細なプラスチック類 ／ ② 落雷（雷が落ちる）・山火事（乾燥した落ち葉や木材の摩擦・レンズ効果など）'], answerIndex: 0, diagram: 'generic', steps: ['マイクロプラスチックは食物連鎖を通じて海の生き物や人間の体にも影響を与える！'] },
+
+      // --- ⚓ 神戸ローカル（8問：kobe_43〜kobe_50） ---
+      { id: 'kobe_43', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '地学', unit: '神戸の水源と兵庫シンボル', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2025', prompt: '神戸市民が使う水道水の約4分の3はどこ（何県の何湖から流れ出る川）の水を買って運んでいる？また兵庫県の「県の花・県の木・県の鳥」は？', choices: ['滋賀県の琵琶湖から流れ出る「淀川」の水 ／ 兵庫県：花＝ノジギク、木＝クスノキ、鳥＝コウノトリ'], answerIndex: 0, diagram: 'generic', steps: ['ちなみに滋賀県は「シャクナゲ・モミジ・カイツブリ」、大阪府は「サクラソウ・ウメ・イチョウ・モズ」、和歌山県は「ウメ・ウバメガシ・メジロ」！'] },
+      { id: 'kobe_44', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '地学', unit: '六甲山・住吉川・砂防ダム', diff: '基本', type: 'なぜ？理由', pdfPage: '神大附2023', prompt: '六甲山（最高峰931m）を流れる住吉川などにたくさんの「砂防ダム（五助堰堤など）」が作られたきっかけの災害と、砂防ダムの役割は？', choices: ['1938年の阪神大水害（土石流災害） ／ 役割：上流から流れ出る土砂をせき止め、下流の市街地への土砂災害を防ぐこと'], answerIndex: 0, diagram: 'generic', steps: ['住吉川は急流のため、昔は水車小屋が多く「灘目の水車」で菜種油しぼりや精米に使われた！'] },
+      { id: 'kobe_45', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '地学', unit: '日本近海の4大海流', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2025', prompt: '日本列島のまわりを流れる4つの海流（暖流2つ・寒流2つ）の名前と、高知・和歌山沿岸を流れる海流がイルカなどの海洋生物にもたらす利点は？', choices: ['暖流：黒潮・対馬海流 ／ 寒流：親潮・リマン海流 ／ 黒潮の利点：水温変化が少なく、エサの小魚が1年中運ばれてくる'], answerIndex: 0, diagram: 'weather', steps: ['黒潮（日本海流）は太平洋側を北上、親潮（千島海流）は北から南下し、ぶつかる三陸沖は豊かな「潮目（好漁場）」になる！'] },
+      { id: 'kobe_46', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '時事', unit: '灘の菜種油と西廻り航路', diff: '応用', type: '知識フラッシュ', pdfPage: '神大附2023-24', prompt: '江戸時代に神戸市灘区で菜種油が盛んに作られ「天下の台所」である大坂へ運ばれた。①しぼりかすの「油かす」は何に使われ社会にどんな変化を起こした？ ②関西で昆布だしが広まった江戸時代の航路名は？', choices: ['① 畑の肥料（金肥）に使われ、農業の生産量（収穫量）が大きく増えた ／ ② 西廻り航路（北海道の昆布が日本海を通り大坂・神戸へ運ばれた）'], answerIndex: 0, diagram: 'generic', steps: ['与謝蕪村の俳句「菜の花や 月は東に 日は西に」は春の夕方の満月（東の空に昇り、太陽は西の空に沈む）の情景！'] },
+      { id: 'kobe_47', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '時事', unit: '神戸港の歴史と開港', diff: '基本', type: '知識フラッシュ', pdfPage: '神大附2024-26', prompt: '①平安時代に現在の神戸港（大輪田泊）を整え、京都から福原（神戸）へ都を移して日宋貿易を進めた人物は？ ②1870年ごろに神戸に多くの外国人が住みスポーツが広まったきっかけの条約名は？', choices: ['① 平清盛 ／ ② 日米修好通商条約（兵庫＝神戸が開港され外国人居留地が作られた）'], answerIndex: 0, diagram: 'generic', steps: ['神戸大附属の【大問1】は毎年「神戸・兵庫の歴史や地理」を入口に理科へつなぐ構成！'] },
+      { id: 'kobe_48', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '地学', unit: '瀬戸内海式気候と兵庫の自然', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附予想', prompt: '神戸や播磨など兵庫県南部（瀬戸内海沿岸）で1年を通して降水量が少なく、日本で最も多く「ため池」が作られてきた理由は？', choices: ['北に中国山地・南に四国山地があり、夏も冬も湿った季節風が山にぶつかって雨を降らせた後の乾いた風が吹き下ろすため'], answerIndex: 0, diagram: 'weather', steps: ['晴天が多く日照時間が長いため、昔から赤穂の塩作りや明石の海苔養殖、淡路島のたまねぎ栽培などが発達！'] },
+      { id: 'kobe_49', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '地学', unit: '明石135度と神戸の地形', diff: '応用', type: '知識フラッシュ', pdfPage: '神大附予想', prompt: '①日本標準時子午線（東経135度）が通る兵庫県の都市と、15度ごとに何時間の時差が生じる？ ②六甲山の土砂をベルトコンベヤー等で運び神戸港の人工島（ポートアイランド等）を造った事業は何と呼ばれた？', choices: ['① 明石市 ／ 経度15°で1時間（1°で4分） ／ ② 「山、海へ行く」'], answerIndex: 0, diagram: 'astro', steps: ['六甲山系は活断層が多数走り、1995年の阪神・淡路大震災（直下型地震）を引き起こしたこともセットで押さえよう！'] },
+      { id: 'kobe_50', kobe: true, kobeNew: true, kobeField: '神戸ローカル', field: '生物', unit: '兵庫の生態系と宮水', diff: '応用', type: 'なぜ？理由', pdfPage: '神大附予想', prompt: '①兵庫県豊岡市で「コウノトリの野生復帰」を成功させるために、田んぼの農薬を減らした理由を食物連鎖の視点で説明しよう。 ②灘五郷の酒造りに使われる西宮の地下水「宮水」の特徴は？', choices: ['① 農薬を減らしてドジョウ・カエル・昆虫などのエサを増やし、生態ピラミッドの土台を豊かにするため ／ ② 六甲山から流れ込むミネラル（リン・カリウム等）が豊富で発酵を助ける硬水'], answerIndex: 0, diagram: 'generic', steps: ['地域の自然・環境保全・地場産業を理科の目線（食物連鎖・水循環・ミネラル）で説明できると神大附に最強！'] }
     ];
+
+    // 既存220問のうち、三田学園（前期A日程）の出題傾向・頻出単元に該当する厳選IDセット（115問）
+    const SANDA_EXISTING_IDS = new Set([
+      // 生物（32問）
+      'bio_06','bio_07','bio_08','bio_09','bio_10','bio_11',
+      'bio_21','bio_22','bio_23','bio_24','bio_25','bio_26','bio_27',
+      'bio_28','bio_29','bio_30','bio_31','bio_32','bio_33','bio_34',
+      'bio_37','bio_38','bio_39','bio_40','bio_41','bio_42','bio_43','bio_44','bio_45',
+      'bio_46','bio_48','bio_49',
+      // 地学（27問）
+      'geo_01','geo_02','geo_04','geo_07','geo_08','geo_12',
+      'geo_13','geo_14','geo_17','geo_18','geo_19','geo_20','geo_21',
+      'geo_23','geo_24','geo_26','geo_28','geo_30','geo_33','geo_34','geo_35',
+      'geo_39','geo_40','geo_41','geo_48','geo_49','geo_54',
+      // 化学（25問）
+      'chem_01','chem_02','chem_03','chem_04','chem_05','chem_06',
+      'chem_07','chem_08','chem_09','chem_10','chem_11','chem_12','chem_13','chem_14',
+      'chem_16','chem_17','chem_18','chem_19','chem_20',
+      'chem_21','chem_22','chem_23','chem_24','chem_25','chem_26',
+      // 物理（17問：ばね・てこ・ふりこ・電磁石・電熱線・地震に厳選）
+      'phy_01','phy_02','phy_04','phy_06','phy_07','phy_08',
+      'phy_19','phy_20','phy_21','phy_22','phy_25','phy_26','phy_27','phy_28',
+      'phy_33','phy_35','phy_46','phy_47','phy_48',
+      // 実験（9問）
+      'exp_01','exp_02','exp_12','exp_13','exp_14','exp_15','exp_17','exp_18','exp_19',
+      // 時事（3問）
+      'news_04','news_05','news_09'
+    ]);
+
+    // 既存220問のうち、神戸大学附属中（自然環境・適性検査）の理科基礎土台となる厳選IDセット（60問）
+    const KOBE_EXISTING_IDS = new Set([
+      // 生物基礎（18問：分類・発芽・光合成・食物連鎖・消化・呼吸）
+      'bio_06','bio_07','bio_16','bio_21','bio_22','bio_25','bio_26','bio_27',
+      'bio_28','bio_31','bio_33','bio_34','bio_37','bio_39','bio_41','bio_43','bio_46','bio_48',
+      // 地学基礎（16問：天体・月・太陽・北極星・天気・川・地層・火山・地震）
+      'geo_01','geo_02','geo_07','geo_13','geo_14','geo_15','geo_17','geo_18',
+      'geo_21','geo_26','geo_28','geo_29','geo_33','geo_39','geo_45','geo_48','geo_49','geo_54',
+      // 化学基礎（14問：水溶液・指示薬・気体・濃度・燃焼・熱）
+      'chem_01','chem_02','chem_04','chem_05','chem_07','chem_09',
+      'chem_16','chem_17','chem_18','chem_20','chem_21','chem_24','chem_26','chem_29',
+      // 物理基礎（6問：振り子・音・地震・てこ）
+      'phy_19','phy_20','phy_25','phy_41','phy_42','phy_46',
+      // 実験・時事基礎（6問：対照実験・ろ過・再エネ・カーボンニュートラル・真鍋氏）
+      'exp_01','exp_02','exp_17','news_04','news_05','news_09'
+    ]);
+
+    function isSandaQuestion(q) {
+      return Boolean(q && (q.sanda === true || SANDA_EXISTING_IDS.has(q.id)));
+    }
+
+    function isKobeQuestion(q) {
+      return Boolean(q && (q.kobe === true || KOBE_EXISTING_IDS.has(q.id)));
+    }
+
+    function getKobeField(q) {
+      if (q && q.kobeField) return q.kobeField;
+      return '理科基礎';
+    }
+
+    function getActiveFieldList() {
+      return state.examTarget === 'kobe' ? KOBE_FIELDS : ALL_FIELDS;
+    }
+
+    function getDisplayField(q) {
+      return state.examTarget === 'kobe' ? getKobeField(q) : q.field;
+    }
 
     // =========================================================================
     // 4. 家族5人アカウント状態管理 ＆ ローカルストレージ・Cookie永続化
@@ -1045,6 +1297,7 @@
     let familyStore = { activeUser: 'Tomo', users: {} };
 
     let state = {
+      examTarget: 'all', // 'all'（一般） | 'sanda'（三田学園） | 'kobe'（神戸大附属）
       field: 'All',
       unit: 'All',
       diff: 'All',
@@ -1183,23 +1436,89 @@
     }
 
     function updateFilterSummaryBar() {
+      const targetName = state.examTarget === 'sanda'
+        ? '🎯三田学園'
+        : state.examTarget === 'kobe'
+          ? '⚓神戸大附属'
+          : '📚一般';
       const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点攻略' };
       const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
       const diffLabel = state.diff === 'All' ? '全レベル' : (state.diff === '基本' ? '★基本' : '★★応用');
       const typeLabel = state.type === 'All' ? '' : ` / ${state.type}`;
       document.getElementById('filter-summary-pills').textContent =
-        `${state.field} / ${unitLabel} / ${diffLabel}${typeLabel} / ${courseNames[state.course] || state.course}`;
+        `${targetName} / ${state.field} / ${unitLabel} / ${diffLabel}${typeLabel} / ${courseNames[state.course] || state.course}`;
+
+      const targetPoolCount = state.examTarget === 'sanda'
+        ? QUESTIONS.filter(isSandaQuestion).length
+        : state.examTarget === 'kobe'
+          ? QUESTIONS.filter(isKobeQuestion).length
+          : QUESTIONS.length;
+      const targetBadge = document.getElementById('target-count-badge');
+      if (targetBadge) {
+        if (state.examTarget === 'sanda') {
+          targetBadge.textContent = `三田対応：${targetPoolCount}問（厳選＋新規60問）`;
+        } else if (state.examTarget === 'kobe') {
+          targetBadge.textContent = `神大附対応：${targetPoolCount}問（基礎＋新規50問）`;
+        } else {
+          targetBadge.textContent = `対象：全${targetPoolCount}問`;
+        }
+      }
 
       const weakBar = document.getElementById('weak-reason-filter-bar');
       if (state.course === 'review') weakBar.classList.remove('hidden');
       else weakBar.classList.add('hidden');
     }
 
+    // 学習モードに応じて「1. 分野」ボタンを動的切替（一般/三田＝6分野、神戸大附属＝適性検査5カテゴリ）
+    function renderFieldButtons() {
+      const container = document.getElementById('field-buttons-container');
+      const labelEl = document.getElementById('field-section-label');
+      const isKobe = state.examTarget === 'kobe';
+      const fields = getActiveFieldList();
+
+      if (!fields.includes(state.field)) state.field = 'All';
+
+      if (labelEl) {
+        labelEl.textContent = isKobe
+          ? '1. 適性検査カテゴリを選ぶ（神戸大附属専用＋All）'
+          : '1. 分野を選ぶ（全6分野＋All）';
+      }
+
+      container.className = isKobe
+        ? 'grid grid-cols-3 sm:grid-cols-6 gap-1.5'
+        : 'grid grid-cols-4 sm:grid-cols-7 gap-1.5';
+
+      const allButtons = ['All', ...fields];
+      container.innerHTML = allButtons.map(f => {
+        const active = state.field === f;
+        const activeCls = f === 'All'
+          ? 'font-bold bg-brand text-white border-brand'
+          : (FIELD_STYLES[f] ? FIELD_STYLES[f].active : 'font-bold bg-brand text-white border-brand');
+        const btnCls = active
+          ? activeCls
+          : 'font-medium bg-linen text-ink border-sand hover:border-brand';
+        const label = f === 'All' ? 'All' : (FIELD_LABELS[f] || f);
+        return `<button type="button" data-field="${f}" class="field-btn py-2 px-1.5 rounded-xl text-xs border transition truncate ${btnCls}">${label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.field-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.field = btn.dataset.field;
+          renderFieldButtons();
+          syncUnitDropdown();
+          buildDeck(true);
+        });
+      });
+    }
+
     function syncUnitDropdown() {
       const sel = document.getElementById('unit-select');
       const unitSet = new Set();
       QUESTIONS.forEach(q => {
-        if (state.field === 'All' || q.field === state.field) {
+        if (state.examTarget === 'sanda' && !isSandaQuestion(q)) return;
+        if (state.examTarget === 'kobe' && !isKobeQuestion(q)) return;
+        const qField = getDisplayField(q);
+        if (state.field === 'All' || qField === state.field) {
           unitSet.add(q.unit);
         }
       });
@@ -1207,8 +1526,13 @@
       if (!units.includes(state.unit)) state.unit = 'All';
 
       sel.innerHTML = units.map(u => {
+        const prefix = state.examTarget === 'sanda'
+          ? '三田対応・'
+          : state.examTarget === 'kobe'
+            ? '神大附・'
+            : '';
         const label = u === 'All'
-          ? (state.field === 'All' ? 'All（収録中の全単元）' : `All（${state.field}の全単元）`)
+          ? (state.field === 'All' ? `All（${prefix}全単元）` : `All（${prefix}${state.field}の全単元）`)
           : u;
         return `<option value="${u}" ${u === state.unit ? 'selected' : ''}>${label}</option>`;
       }).join('');
@@ -1217,7 +1541,10 @@
     function buildDeck(shouldShuffle = true) {
       const statusMap = getStatusMap();
       let pool = QUESTIONS.filter(q => {
-        if (state.field !== 'All' && q.field !== state.field) return false;
+        if (state.examTarget === 'sanda' && !isSandaQuestion(q)) return false;
+        if (state.examTarget === 'kobe' && !isKobeQuestion(q)) return false;
+        const qField = getDisplayField(q);
+        if (state.field !== 'All' && qField !== state.field) return false;
         if (state.unit !== 'All' && q.unit !== state.unit) return false;
         if (state.diff !== 'All' && q.diff !== state.diff) return false;
         if (state.type !== 'All' && q.type !== state.type) return false;
@@ -1313,6 +1640,26 @@
 
       document.getElementById('q-progress-badge').textContent = `${state.currentIndex + 1} / ${state.deck.length}`;
 
+      const sandaBadge = document.getElementById('q-sanda-badge');
+      if (sandaBadge) {
+        if (isSandaQuestion(q)) {
+          sandaBadge.textContent = q.sandaNew ? '🎯三田特化' : '🎯三田対応';
+          sandaBadge.classList.remove('hidden');
+        } else {
+          sandaBadge.classList.add('hidden');
+        }
+      }
+
+      const kobeBadge = document.getElementById('q-kobe-badge');
+      if (kobeBadge) {
+        if (isKobeQuestion(q)) {
+          kobeBadge.textContent = q.kobeNew ? '⚓神大附特化' : '⚓神大附対応';
+          kobeBadge.classList.remove('hidden');
+        } else {
+          kobeBadge.classList.add('hidden');
+        }
+      }
+
       const diffBadge = document.getElementById('q-diff-badge');
       if (q.diff === '応用') {
         diffBadge.textContent = '★★応用';
@@ -1322,14 +1669,15 @@
         diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-bio-light text-bio border border-bio/25';
       }
 
-      const fStyle = FIELD_STYLES[q.field] || { badge: 'bg-brand-light text-brand' };
+      const dispField = getDisplayField(q);
+      const fStyle = FIELD_STYLES[dispField] || { badge: 'bg-brand-light text-brand' };
       const fieldBadge = document.getElementById('q-field-badge');
-      fieldBadge.textContent = q.field;
+      fieldBadge.textContent = dispField;
       fieldBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${fStyle.badge}`;
 
       document.getElementById('q-unit-badge').textContent = q.unit;
       document.getElementById('q-type-badge').textContent = q.type;
-      document.getElementById('q-pdf-ref').textContent = `PDF ${q.pdfPage}`;
+      document.getElementById('q-pdf-ref').textContent = (q.sandaNew || q.kobeNew) ? q.pdfPage : `PDF ${q.pdfPage}`;
 
       const rec = statusMap[q.id];
       const pill = document.getElementById('q-status-pill');
@@ -1496,10 +1844,17 @@
       const stats = calculateUserScore(activeUser);
       const totalQ = QUESTIONS.length;
       const masteryPct = totalQ > 0 ? Math.round((stats.mastered / totalQ) * 100) : 0;
+      const sandaQs = QUESTIONS.filter(isSandaQuestion);
+      const sandaMastered = sandaQs.filter(q => activeUser.statusMap[q.id] && activeUser.statusMap[q.id].status === 'mastered').length;
+      const sandaPct = sandaQs.length > 0 ? Math.round((sandaMastered / sandaQs.length) * 100) : 0;
+
+      const kobeQs = QUESTIONS.filter(isKobeQuestion);
+      const kobeMastered = kobeQs.filter(q => activeUser.statusMap[q.id] && activeUser.statusMap[q.id].status === 'mastered').length;
+      const kobePct = kobeQs.length > 0 ? Math.round((kobeMastered / kobeQs.length) * 100) : 0;
 
       document.getElementById('user-select').value = activeName;
       document.getElementById('header-subtitle').textContent =
-        `収録：${totalQ}問｜${activeName}: ${stats.score.toLocaleString()}pt`;
+        `全${totalQ}問（三田${sandaQs.length}・神大附${kobeQs.length}）｜${activeName}: ${stats.score.toLocaleString()}pt`;
       document.getElementById('header-mastered-count').textContent = stats.mastered;
       document.getElementById('header-checking-count').textContent = stats.checking;
       document.getElementById('header-review-count').textContent = stats.review;
@@ -1508,6 +1863,14 @@
       document.getElementById('stat-user-score').textContent = stats.score.toLocaleString();
       document.getElementById('stat-mastery-ratio').textContent = `${stats.mastered} / ${totalQ}問（${masteryPct}%）`;
       document.getElementById('stat-mastery-bar').style.width = `${masteryPct}%`;
+      const sandaRatioEl = document.getElementById('stat-sanda-ratio');
+      const sandaBarEl = document.getElementById('stat-sanda-bar');
+      if (sandaRatioEl) sandaRatioEl.textContent = `${sandaMastered} / ${sandaQs.length}問（${sandaPct}%）`;
+      if (sandaBarEl) sandaBarEl.style.width = `${sandaPct}%`;
+      const kobeRatioEl = document.getElementById('stat-kobe-ratio');
+      const kobeBarEl = document.getElementById('stat-kobe-bar');
+      if (kobeRatioEl) kobeRatioEl.textContent = `${kobeMastered} / ${kobeQs.length}問（${kobePct}%）`;
+      if (kobeBarEl) kobeBarEl.style.width = `${kobePct}%`;
       document.getElementById('stat-overcome').textContent = `${stats.overcome}回`;
       document.getElementById('stat-max-streak').textContent = `${stats.maxStreak}問`;
       document.getElementById('stat-best-avg').textContent =
@@ -1518,20 +1881,30 @@
       document.getElementById('stat-review').textContent = stats.review;
       document.getElementById('reset-target-user-label').textContent = activeName;
       document.getElementById('reset-modal-user-name').textContent = activeName;
-
-      // 6分野ミニ進捗マップ
+      // 分野・カテゴリ別ミニ進捗マップ（現在選択中の学習モードに連動）
       const fieldGrid = document.getElementById('field-progress-grid');
-      fieldGrid.innerHTML = ALL_FIELDS.map(f => {
-        const fQs = QUESTIONS.filter(q => q.field === f);
+      const fieldTitle = document.getElementById('field-progress-title');
+      const isKobe = state.examTarget === 'kobe';
+      if (fieldTitle) {
+        fieldTitle.textContent = isKobe
+          ? '⚓ 神戸大附属 カテゴリ別 殿堂入りマップ'
+          : state.examTarget === 'sanda'
+            ? '🎯 三田学園 分野別 殿堂入りマップ'
+            : '📚 分野別 殿堂入りマップ';
+      }
+      const targetPool = state.examTarget === 'sanda' ? sandaQs : isKobe ? kobeQs : QUESTIONS;
+      const fieldsToShow = getActiveFieldList();
+      fieldGrid.innerHTML = fieldsToShow.map(f => {
+        const fQs = targetPool.filter(q => (isKobe ? getKobeField(q) : q.field) === f);
         const fMastered = fQs.filter(q => activeUser.statusMap[q.id] && activeUser.statusMap[q.id].status === 'mastered').length;
         const fPct = fQs.length > 0 ? Math.round((fMastered / fQs.length) * 100) : 0;
-        const st = FIELD_STYLES[f];
+        const st = FIELD_STYLES[f] || { bar: 'bg-brand' };
         const statusText = fQs.length > 0 ? `${fMastered}/${fQs.length}` : '準備中';
         return `
           <div class="bg-linen rounded-xl p-2.5 border border-sand space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-ink">${f}</span>
-              <span class="text-[11px] font-bold text-muted tabular-nums">${statusText}</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-ink truncate">${f}</span>
+              <span class="text-[11px] font-bold text-muted tabular-nums shrink-0">${statusText}</span>
             </div>
             <div class="w-full h-1.5 bg-sand/70 rounded-full overflow-hidden">
               <div class="h-full ${st.bar} rounded-full transition-all duration-300" style="width: ${fPct}%;"></div>
@@ -1598,9 +1971,9 @@
         .join('\n') || '  - （なし）';
 
       const lines = [
-        `【science_master v1 学習結果レポート（v2設計・補強用）】`,
+        `【science_master v3 学習結果レポート（次版設計・補強用）】`,
         `対象プレイヤー：${name} ／ アプリ版：${APP_VERSION}`,
-        `戦績サマリー：総合 ${stats.score}pt ／ 殿堂入り ${stats.mastered}/${QUESTIONS.length}問 ／ 確認中 ${stats.checking}問 ／ 要復習 ${stats.review}問（記憶抜け:${memoryCount}, 解き方ミス:${logicCount}）`,
+        `戦績サマリー：総合 ${stats.score}pt ／ 殿堂入り ${stats.mastered}/${QUESTIONS.length}問（三田対応 ${QUESTIONS.filter(q => isSandaQuestion(q) && map[q.id] && map[q.id].status === 'mastered').length}/${QUESTIONS.filter(isSandaQuestion).length}問・神大附対応 ${QUESTIONS.filter(q => isKobeQuestion(q) && map[q.id] && map[q.id].status === 'mastered').length}/${QUESTIONS.filter(isKobeQuestion).length}問） ／ 確認中 ${stats.checking}問 ／ 要復習 ${stats.review}問（記憶抜け:${memoryCount}, 解き方ミス:${logicCount}）`,
         ``,
         `■ 弱点が集中している単元ランキング`,
         sortedUnits,
@@ -1636,6 +2009,7 @@
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadFamilyStore();
+      renderFieldButtons();
       syncUnitDropdown();
       updateGlobalStatsUI();
       buildDeck(true);
@@ -1655,19 +2029,29 @@
         showToast('条件を確定しました！');
       });
 
-      document.querySelectorAll('.field-btn').forEach(btn => {
+      // 0. 最上位フィルター：一般 vs 三田学園 vs 神戸大附属
+      document.querySelectorAll('.target-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.field = btn.dataset.field;
-          document.querySelectorAll('.field-btn').forEach(b => {
-            const active = b.dataset.field === state.field;
-            const activeCls = state.field === 'All'
-              ? 'font-bold bg-brand text-white border-brand'
-              : (FIELD_STYLES[state.field] ? FIELD_STYLES[state.field].active : 'font-bold bg-brand text-white border-brand');
-            b.className = `field-btn py-2 px-1.5 rounded-xl text-xs border transition ${
-              active ? activeCls : 'font-medium bg-linen text-ink border-sand hover:border-brand'
-            }`;
+          state.examTarget = btn.dataset.target;
+          state.field = 'All';
+          state.unit = 'All';
+          document.querySelectorAll('.target-btn').forEach(b => {
+            const active = b.dataset.target === state.examTarget;
+            if (active) {
+              if (state.examTarget === 'sanda') {
+                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-news text-white border-news shadow-sm truncate';
+              } else if (state.examTarget === 'kobe') {
+                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-kobe text-white border-kobe shadow-sm truncate';
+              } else {
+                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-brand text-white border-brand shadow-sm truncate';
+              }
+            } else {
+              b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate';
+            }
           });
+          renderFieldButtons();
           syncUnitDropdown();
+          updateGlobalStatsUI();
           buildDeck(true);
         });
       });
