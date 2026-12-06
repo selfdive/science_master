@@ -251,6 +251,35 @@
       </div>
     </section>
 
+    <!-- 中断セーブがあるときだけ表示される「▶ 続きから再開」バナー -->
+    <section id="resume-banner" class="hidden bg-brand-light border border-brand/30 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5 animate-fade-up">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-full bg-brand text-white flex items-center justify-center text-xs shrink-0">▶</span>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-brand truncate" id="resume-banner-title">前回の続きから再開できます</div>
+          <div class="text-[11px] text-muted truncate" id="resume-banner-sub">残り問題を引き継いでスタート</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+        <button
+          id="btn-resume-session"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-sm transition"
+        >
+          続きから再開
+        </button>
+        <button
+          id="btn-discard-resume"
+          type="button"
+          title="中断データを消す"
+          aria-label="中断データを消す"
+          class="px-2 py-1.5 rounded-xl bg-card hover:bg-sand/50 border border-sand text-muted hover:text-ink text-xs font-bold transition"
+        >
+          ✕
+        </button>
+      </div>
+    </section>
+
     <!-- 2. メイン学習カードエリア -->
     <section id="study-stage" class="bg-card rounded-2xl border border-sand shadow-sm overflow-hidden">
       <div class="px-4 sm:px-6 py-3 border-b border-sand bg-linen/50 flex items-center justify-between gap-2 flex-wrap">
@@ -263,8 +292,24 @@
           <span id="q-unit-badge" class="text-xs font-bold text-ink">循環器官</span>
           <span id="q-type-badge" class="text-[11px] px-2 py-0.5 rounded bg-card border border-sand text-muted">知識フラッシュ</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
           <span id="q-timer-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-light text-brand tabular-nums">⏱ <span id="q-timer-display">0.0</span>秒</span>
+          <button
+            id="btn-pause-timer"
+            type="button"
+            title="タイマーを一時停止"
+            class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-card border border-sand hover:border-brand text-ink transition"
+          >
+            ⏸
+          </button>
+          <button
+            id="btn-finish-early"
+            type="button"
+            title="ここで途中終了する"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-card border border-sand hover:border-phy hover:text-phy text-muted transition"
+          >
+            ⏹ 終了
+          </button>
           <span id="q-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-linen text-muted border border-sand">未回答</span>
           <span id="q-pdf-ref" class="text-[11px] text-muted font-mono">PDF P.001</span>
         </div>
@@ -274,7 +319,26 @@
         <div id="study-progress-bar" class="h-full bg-brand transition-all duration-300" style="width: 20%;"></div>
       </div>
 
-      <div id="question-body" class="p-5 sm:p-7 space-y-6">
+      <div id="question-body" class="relative p-5 sm:p-7 space-y-6">
+        <!-- 一時停止中の目隠しオーバーレイ（カンニング防止＋タイマー保護） -->
+        <div
+          id="pause-overlay"
+          class="hidden absolute inset-0 z-20 bg-card/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4 cursor-pointer"
+        >
+          <div class="text-4xl">⏸</div>
+          <div class="space-y-1">
+            <div class="font-serif-title text-lg sm:text-xl font-bold text-ink">一時停止中</div>
+            <p class="text-xs sm:text-sm text-muted">タイマーを止めているよ。準備ができたら再開しよう！</p>
+          </div>
+          <button
+            id="btn-resume-timer"
+            type="button"
+            class="px-6 py-3 rounded-2xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition"
+          >
+            ▶ 学習を再開する
+          </button>
+        </div>
+
         <div class="space-y-3">
           <p id="q-prompt" class="text-base sm:text-lg font-bold text-ink leading-relaxed"></p>
           <!-- タップするまで隠れるヒントエリア -->
@@ -365,10 +429,10 @@
 
       <!-- 完了リザルト画面 -->
       <div id="result-screen" class="hidden p-6 sm:p-10 text-center space-y-6 animate-fade-up">
-        <div class="text-5xl">🏆</div>
+        <div id="result-icon" class="text-5xl">🏆</div>
         <div class="space-y-1.5">
-          <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-ink">セット完了！お疲れさま！</h2>
-          <p class="text-sm text-muted">あやふやな問題だけ潰すと、一気に得意科目になるよ！</p>
+          <h2 id="result-title" class="font-serif-title text-xl sm:text-2xl font-bold text-ink">セット完了！お疲れさま！</h2>
+          <p id="result-subtitle" class="text-sm text-muted">あやふやな問題だけ潰すと、一気に得意科目になるよ！</p>
         </div>
         <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
           <div class="bg-linen rounded-xl p-3 border border-sand">
@@ -583,7 +647,7 @@
     // =========================================================================
     // 1. アプリ基本設定・分野スタイル・定数定義
     // =========================================================================
-    const APP_VERSION = 'v3.0-kobe';
+    const APP_VERSION = 'v3.1-kobe';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const FAMILY_MEMBERS = ['Tomo', 'Aki', 'Mika', 'guest1', 'guest2'];
     const ALL_FIELDS = ['生物', '地学', '化学', '物理', '実験', '時事'];
@@ -1237,7 +1301,7 @@
     const ACTIVE_USER_COOKIE_NAME = 'science_master_user';
 
     function createEmptyUserProfile() {
-      return { statusMap: {}, maxStreak: 0, overcomeCount: 0, totalSolved: 0, bestAvgSec: null };
+      return { statusMap: {}, maxStreak: 0, overcomeCount: 0, totalSolved: 0, bestAvgSec: null, resumeSession: null };
     }
 
     function getCookieValue(name) {
@@ -1308,6 +1372,7 @@
       deck: [],
       currentIndex: 0,
       hasRevealedCurrent: false,
+      isPaused: false,
       streak: 0,
       qStartTime: 0,
       qElapsedSec: 0,
@@ -1357,7 +1422,8 @@
                   maxStreak: Number(parsed.users[name].maxStreak) || 0,
                   overcomeCount: Number(parsed.users[name].overcomeCount) || 0,
                   totalSolved: Number(parsed.users[name].totalSolved) || 0,
-                  bestAvgSec: typeof parsed.users[name].bestAvgSec === 'number' ? parsed.users[name].bestAvgSec : null
+                  bestAvgSec: typeof parsed.users[name].bestAvgSec === 'number' ? parsed.users[name].bestAvgSec : null,
+                  resumeSession: parsed.users[name].resumeSession || null
                 };
               }
             });
@@ -1376,10 +1442,52 @@
         localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(familyStore));
       } catch (e) {}
       updateGlobalStatsUI();
+      updateResumeBanner();
+    }
+
+    // 中断セーブバナーの表示制御
+    function updateResumeBanner() {
+      const banner = document.getElementById('resume-banner');
+      if (!banner) return;
+      const user = getCurrentUser();
+      const rs = user && user.resumeSession;
+      if (!rs || !Array.isArray(rs.remainingIds) || rs.remainingIds.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const targetName = rs.examTarget === 'sanda'
+        ? '🎯三田学園'
+        : rs.examTarget === 'kobe'
+          ? '⚓神戸大附属'
+          : '📚一般';
+      const fieldText = rs.field && rs.field !== 'All' ? `・${rs.field}` : '';
+      document.getElementById('resume-banner-title').textContent =
+        `前回の続きから再開（${targetName}${fieldText}・残り${rs.remainingIds.length}問）`;
+      document.getElementById('resume-banner-sub').textContent =
+        `${rs.doneCount || 0}問クリア済み ／ 途中終了した次の問題からすぐ始められます`;
+      banner.classList.remove('hidden');
+    }
+
+    // 学習モード切替ボタンの見た目を state.examTarget に同期
+    function syncTargetButtonsUI() {
+      document.querySelectorAll('.target-btn').forEach(b => {
+        const active = b.dataset.target === state.examTarget;
+        if (active) {
+          if (state.examTarget === 'sanda') {
+            b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-news text-white border-news shadow-sm truncate';
+          } else if (state.examTarget === 'kobe') {
+            b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-kobe text-white border-kobe shadow-sm truncate';
+          } else {
+            b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-brand text-white border-brand shadow-sm truncate';
+          }
+        } else {
+          b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate';
+        }
+      });
     }
 
     // =========================================================================
-    // 5. ユーティリティ関数
+    // 5. ユーティリティ関数（シャッフル・トースト通知・クリップボードコピー）
     // =========================================================================
     function shuffleArray(arr) {
       const copied = arr.slice();
@@ -1397,10 +1505,12 @@
       toast.textContent = message;
       toast.style.opacity = '1';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2600);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2400);
     }
 
-    function copyToClipboard(text, successMsg) {
+    function copyToClipboard(text, successMsg = 'クリップボードにコピーしました！') {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -1417,13 +1527,14 @@
     }
 
     // =========================================================================
-    // 6. フィルター連動・折りたたみ制御・デッキ構築
+    // 6. フィルター開閉・サマリー更新・分野ボタン動的描画
     // =========================================================================
     function setFilterOpen(open) {
       state.isFilterOpen = open;
       const body = document.getElementById('filter-panel-body');
       const bar = document.getElementById('filter-toggle-bar');
       const label = document.getElementById('filter-toggle-label');
+      if (!body || !bar || !label) return;
       if (open) {
         body.classList.remove('hidden');
         bar.setAttribute('aria-expanded', 'true');
@@ -1436,69 +1547,73 @@
     }
 
     function updateFilterSummaryBar() {
-      const targetName = state.examTarget === 'sanda'
-        ? '🎯三田学園'
-        : state.examTarget === 'kobe'
-          ? '⚓神戸大附属'
-          : '📚一般';
-      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点攻略' };
-      const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
-      const diffLabel = state.diff === 'All' ? '全レベル' : (state.diff === '基本' ? '★基本' : '★★応用');
-      const typeLabel = state.type === 'All' ? '' : ` / ${state.type}`;
-      document.getElementById('filter-summary-pills').textContent =
-        `${targetName} / ${state.field} / ${unitLabel} / ${diffLabel}${typeLabel} / ${courseNames[state.course] || state.course}`;
-
-      const targetPoolCount = state.examTarget === 'sanda'
+      const targetCount = state.examTarget === 'sanda'
         ? QUESTIONS.filter(isSandaQuestion).length
         : state.examTarget === 'kobe'
           ? QUESTIONS.filter(isKobeQuestion).length
           : QUESTIONS.length;
       const targetBadge = document.getElementById('target-count-badge');
       if (targetBadge) {
-        if (state.examTarget === 'sanda') {
-          targetBadge.textContent = `三田対応：${targetPoolCount}問（厳選＋新規60問）`;
-        } else if (state.examTarget === 'kobe') {
-          targetBadge.textContent = `神大附対応：${targetPoolCount}問（基礎＋新規50問）`;
-        } else {
-          targetBadge.textContent = `対象：全${targetPoolCount}問`;
-        }
+        targetBadge.textContent = state.examTarget === 'sanda'
+          ? `対象：三田対応 ${targetCount}問`
+          : state.examTarget === 'kobe'
+            ? `対象：神大附対応 ${targetCount}問`
+            : `対象：全${targetCount}問`;
+      }
+
+      const targetName = state.examTarget === 'sanda'
+        ? '🎯三田'
+        : state.examTarget === 'kobe'
+          ? '⚓神大附'
+          : '📚一般';
+      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点' };
+      const fieldLabel = state.field === 'All' ? '全分野' : state.field;
+      const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
+      const diffLabel = state.diff === 'All' ? '全レベル' : state.diff;
+      const typeLabel = state.type === 'All' ? '' : ` / ${state.type}`;
+      const summaryEl = document.getElementById('filter-summary-pills');
+      if (summaryEl) {
+        summaryEl.textContent = `${targetName} / ${fieldLabel} / ${unitLabel} / ${diffLabel}${typeLabel} / ${courseNames[state.course] || state.course}`;
       }
 
       const weakBar = document.getElementById('weak-reason-filter-bar');
-      if (state.course === 'review') weakBar.classList.remove('hidden');
-      else weakBar.classList.add('hidden');
+      if (weakBar) {
+        if (state.course === 'review') weakBar.classList.remove('hidden');
+        else weakBar.classList.add('hidden');
+      }
     }
 
-    // 学習モードに応じて「1. 分野」ボタンを動的切替（一般/三田＝6分野、神戸大附属＝適性検査5カテゴリ）
     function renderFieldButtons() {
       const container = document.getElementById('field-buttons-container');
       const labelEl = document.getElementById('field-section-label');
+      if (!container) return;
+
       const isKobe = state.examTarget === 'kobe';
       const fields = getActiveFieldList();
-
-      if (!fields.includes(state.field)) state.field = 'All';
+      if (state.field !== 'All' && !fields.includes(state.field)) {
+        state.field = 'All';
+      }
 
       if (labelEl) {
         labelEl.textContent = isKobe
           ? '1. 適性検査カテゴリを選ぶ（神戸大附属専用＋All）'
           : '1. 分野を選ぶ（全6分野＋All）';
       }
-
       container.className = isKobe
         ? 'grid grid-cols-3 sm:grid-cols-6 gap-1.5'
         : 'grid grid-cols-4 sm:grid-cols-7 gap-1.5';
 
-      const allButtons = ['All', ...fields];
-      container.innerHTML = allButtons.map(f => {
-        const active = state.field === f;
+      const items = ['All', ...fields];
+      container.innerHTML = items.map(f => {
+        const active = f === state.field;
         const activeCls = f === 'All'
           ? 'font-bold bg-brand text-white border-brand'
           : (FIELD_STYLES[f] ? FIELD_STYLES[f].active : 'font-bold bg-brand text-white border-brand');
-        const btnCls = active
+        const cls = active
           ? activeCls
           : 'font-medium bg-linen text-ink border-sand hover:border-brand';
-        const label = f === 'All' ? 'All' : (FIELD_LABELS[f] || f);
-        return `<button type="button" data-field="${f}" class="field-btn py-2 px-1.5 rounded-xl text-xs border transition truncate ${btnCls}">${label}</button>`;
+        const text = f === 'All' ? 'All' : (FIELD_LABELS[f] || f);
+        return `<button type="button" data-field="${f}" class="field-btn py-2 px-1.5 rounded-xl text-xs border transition truncate ${cls}">${text}</button>`;
       }).join('');
 
       container.querySelectorAll('.field-btn').forEach(btn => {
@@ -1587,16 +1702,116 @@
       }
     }
 
-    function startQuestionTimer() {
+    function setPaused(paused) {
+      const overlay = document.getElementById('pause-overlay');
+      const pauseBtn = document.getElementById('btn-pause-timer');
+      state.isPaused = paused;
+      if (paused) {
+        stopQuestionTimer();
+        if (overlay) overlay.classList.remove('hidden');
+        if (pauseBtn) pauseBtn.textContent = '▶';
+      } else {
+        if (overlay) overlay.classList.add('hidden');
+        if (pauseBtn) pauseBtn.textContent = '⏸';
+      }
+    }
+
+    function startQuestionTimer(resumeFromSec = 0) {
       stopQuestionTimer();
-      state.qStartTime = performance.now();
-      state.qElapsedSec = 0;
+      setPaused(false);
+      state.qElapsedSec = resumeFromSec;
+      state.qStartTime = performance.now() - resumeFromSec * 1000;
       const display = document.getElementById('q-timer-display');
-      if (display) display.textContent = '0.0';
+      if (display) display.textContent = state.qElapsedSec.toFixed(1);
       state.timerInterval = setInterval(() => {
         state.qElapsedSec = (performance.now() - state.qStartTime) / 1000;
         if (display) display.textContent = state.qElapsedSec.toFixed(1);
       }, 100);
+    }
+
+    function togglePauseTimer() {
+      if (state.hasRevealedCurrent || state.deck.length === 0 || state.currentIndex >= state.deck.length) return;
+      if (state.isPaused) {
+        startQuestionTimer(state.qElapsedSec);
+      } else {
+        state.qElapsedSec = Math.max(0, (performance.now() - state.qStartTime) / 1000);
+        const display = document.getElementById('q-timer-display');
+        if (display) display.textContent = state.qElapsedSec.toFixed(1);
+        setPaused(true);
+      }
+    }
+
+    // ⏹ 途中終了処理（案A＋案C連携）
+    function handleFinishEarly() {
+      if (state.deck.length === 0 || state.currentIndex >= state.deck.length) return;
+      stopQuestionTimer();
+      setPaused(false);
+
+      // まだ1問も解いていない場合はリザルトを出さず条件変更パネルを開く
+      if (state.sessionStats.total === 0) {
+        setFilterOpen(true);
+        showToast('条件を変更できます（まだ未回答のため終了しました）');
+        return;
+      }
+
+      // 残りの問題を中断セーブ（次回「▶ 続きから再開」可能）
+      const remainingIds = state.deck.slice(state.currentIndex).map(q => q.id);
+      const user = getCurrentUser();
+      if (remainingIds.length > 0) {
+        user.resumeSession = {
+          examTarget: state.examTarget,
+          field: state.field,
+          unit: state.unit,
+          diff: state.diff,
+          type: state.type,
+          course: state.course,
+          weakFilter: state.weakFilter,
+          remainingIds,
+          doneCount: state.sessionStats.total,
+          savedAt: Date.now()
+        };
+        saveFamilyStore();
+      }
+
+      showResultScreen(true, remainingIds.length);
+    }
+
+    // ▶ 保存済みの中断セッションを再開（案C）
+    function resumeSavedSession() {
+      const user = getCurrentUser();
+      const rs = user && user.resumeSession;
+      if (!rs || !Array.isArray(rs.remainingIds) || rs.remainingIds.length === 0) return;
+
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const resumedDeck = rs.remainingIds.map(id => qMap.get(id)).filter(Boolean);
+      if (resumedDeck.length === 0) {
+        user.resumeSession = null;
+        saveFamilyStore();
+        return;
+      }
+
+      state.examTarget = rs.examTarget || 'all';
+      state.field = rs.field || 'All';
+      state.unit = rs.unit || 'All';
+      state.diff = rs.diff || 'All';
+      state.type = rs.type || 'All';
+      state.course = rs.course || 'all';
+      state.weakFilter = rs.weakFilter || 'all';
+
+      syncTargetButtonsUI();
+      renderFieldButtons();
+      syncUnitDropdown();
+      updateFilterSummaryBar();
+
+      state.deck = resumedDeck;
+      state.currentIndex = 0;
+      state.hasRevealedCurrent = false;
+      state.sessionStats = { total: 0, mastered: 0, review: 0, totalSec: 0 };
+
+      document.getElementById('deck-summary-label').textContent = `${state.deck.length}問（続き）`;
+      setFilterOpen(false);
+      renderCurrentQuestion();
+      showToast(`▶ 前回の続き（残り${state.deck.length}問）から再開しました！`);
     }
 
     function renderCurrentQuestion() {
@@ -1605,6 +1820,8 @@
       const footerEl = document.getElementById('stage-footer');
       const statusMap = getStatusMap();
 
+      setPaused(false);
+
       if (state.deck.length === 0) {
         stopQuestionTimer();
         bodyEl.classList.remove('hidden');
@@ -1612,6 +1829,8 @@
         footerEl.classList.add('hidden');
         document.getElementById('q-progress-badge').textContent = '0 / 0';
         document.getElementById('q-timer-pill').classList.add('hidden');
+        document.getElementById('btn-pause-timer').classList.add('hidden');
+        document.getElementById('btn-finish-early').classList.add('hidden');
         if (state.course === 'review') {
           document.getElementById('q-prompt').textContent =
             `${familyStore.activeUser} の該当する弱点問題はありません！素晴らしい✨「5問」や「全問」コースで新しい問題に挑戦しよう！`;
@@ -1626,7 +1845,7 @@
       }
 
       if (state.currentIndex >= state.deck.length) {
-        showResultScreen();
+        showResultScreen(false, 0);
         return;
       }
 
@@ -1634,6 +1853,8 @@
       resultEl.classList.add('hidden');
       footerEl.classList.remove('hidden');
       document.getElementById('q-timer-pill').classList.remove('hidden');
+      document.getElementById('btn-pause-timer').classList.remove('hidden');
+      document.getElementById('btn-finish-early').classList.remove('hidden');
 
       const q = state.deck[state.currentIndex];
       state.hasRevealedCurrent = false;
@@ -1729,7 +1950,9 @@
     function revealExplanation(q) {
       if (state.hasRevealedCurrent) return;
       state.hasRevealedCurrent = true;
+      setPaused(false);
       stopQuestionTimer();
+      document.getElementById('btn-pause-timer').classList.add('hidden');
       state.qElapsedSec = Math.max(0.1, (performance.now() - state.qStartTime) / 1000);
       const display = document.getElementById('q-timer-display');
       if (display) display.textContent = state.qElapsedSec.toFixed(1);
@@ -1795,19 +2018,45 @@
       }
 
       document.getElementById('streak-indicator').textContent = `連続完璧: ${state.streak}`;
-      saveFamilyStore();
       state.sessionStats.total += 1;
       state.sessionStats.totalSec += state.qElapsedSec;
       state.currentIndex += 1;
+
+      // 完走した場合は中断セーブをクリア、途中なら既存バナーとの整合性を保つ
+      if (state.currentIndex >= state.deck.length && user.resumeSession) {
+        user.resumeSession = null;
+      }
+      saveFamilyStore();
       renderCurrentQuestion();
     }
 
-    function showResultScreen() {
+    function showResultScreen(isEarlyFinish = false, remainingCount = 0) {
       stopQuestionTimer();
+      setPaused(false);
       document.getElementById('question-body').classList.add('hidden');
       document.getElementById('stage-footer').classList.add('hidden');
+      document.getElementById('btn-pause-timer').classList.add('hidden');
+      document.getElementById('btn-finish-early').classList.add('hidden');
       document.getElementById('result-screen').classList.remove('hidden');
-      document.getElementById('study-progress-bar').style.width = '100%';
+
+      const resIcon = document.getElementById('result-icon');
+      const resTitle = document.getElementById('result-title');
+      const resSub = document.getElementById('result-subtitle');
+
+      if (isEarlyFinish) {
+        resIcon.textContent = '⏹';
+        resTitle.textContent = '途中終了！お疲れさま！';
+        resSub.textContent = remainingCount > 0
+          ? `ここまでの記録はしっかり保存されたよ！残り${remainingCount}問は「続きから再開」できるよ。`
+          : 'ここまでの記録はしっかり保存されたよ！また続きに挑戦しよう！';
+        const pct = state.deck.length > 0 ? Math.round((state.sessionStats.total / state.deck.length) * 100) : 0;
+        document.getElementById('study-progress-bar').style.width = `${pct}%`;
+      } else {
+        resIcon.textContent = '🏆';
+        resTitle.textContent = 'セット完了！お疲れさま！';
+        resSub.textContent = 'あやふやな問題だけ潰すと、一気に得意科目になるよ！';
+        document.getElementById('study-progress-bar').style.width = '100%';
+      }
 
       document.getElementById('res-total').textContent = state.sessionStats.total;
       document.getElementById('res-mastered').textContent = state.sessionStats.mastered;
@@ -2012,15 +2261,32 @@
       renderFieldButtons();
       syncUnitDropdown();
       updateGlobalStatsUI();
+      updateResumeBanner();
       buildDeck(true);
 
       document.getElementById('user-select').addEventListener('change', (e) => {
+        stopQuestionTimer();
+        setPaused(false);
         familyStore.activeUser = e.target.value;
         state.streak = 0;
         document.getElementById('streak-indicator').textContent = '連続完璧: 0';
         saveFamilyStore();
         buildDeck(true);
         showToast(`👤 ${familyStore.activeUser} に固定しました`);
+      });
+
+      // 一時停止・再開・途中終了・中断再開バナーのイベント登録
+      document.getElementById('btn-pause-timer').addEventListener('click', togglePauseTimer);
+      document.getElementById('pause-overlay').addEventListener('click', () => {
+        if (state.isPaused) togglePauseTimer();
+      });
+      document.getElementById('btn-finish-early').addEventListener('click', handleFinishEarly);
+      document.getElementById('btn-resume-session').addEventListener('click', resumeSavedSession);
+      document.getElementById('btn-discard-resume').addEventListener('click', () => {
+        const user = getCurrentUser();
+        user.resumeSession = null;
+        saveFamilyStore();
+        showToast('中断データをクリアしました');
       });
 
       document.getElementById('filter-toggle-bar').addEventListener('click', () => setFilterOpen(!state.isFilterOpen));
@@ -2035,20 +2301,7 @@
           state.examTarget = btn.dataset.target;
           state.field = 'All';
           state.unit = 'All';
-          document.querySelectorAll('.target-btn').forEach(b => {
-            const active = b.dataset.target === state.examTarget;
-            if (active) {
-              if (state.examTarget === 'sanda') {
-                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-news text-white border-news shadow-sm truncate';
-              } else if (state.examTarget === 'kobe') {
-                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-kobe text-white border-kobe shadow-sm truncate';
-              } else {
-                b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-brand text-white border-brand shadow-sm truncate';
-              }
-            } else {
-              b.className = 'target-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate';
-            }
-          });
+          syncTargetButtonsUI();
           renderFieldButtons();
           syncUnitDropdown();
           updateGlobalStatsUI();
