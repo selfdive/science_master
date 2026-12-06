@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>science_master v3｜中学受験 理科フラッシュ道場</title>
 
+  <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="science_master">
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +145,7 @@
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
           <span class="text-xs font-bold text-brand shrink-0">⚙️ 出題条件</span>
           <span id="filter-summary-pills" class="text-xs font-bold text-ink truncate">
-            📚一般 / All / 全単元 / 全レベル / 5問
+            📚一般全問 / All / 全単元 / 全レベル / 5問
           </span>
         </div>
         <span id="filter-toggle-label" class="px-2.5 py-1 rounded-full bg-card border border-sand text-[11px] font-bold text-muted shrink-0">
@@ -225,7 +233,7 @@
               🔀 シャッフル
             </button>
             <button type="button" id="btn-start-collapse" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold shadow-sm transition">
-              🚀 条件確定（たたむ）
+              🚀 条件確定 | スタート
             </button>
           </div>
         </div>
@@ -274,6 +282,16 @@
 
       <!-- 問題ボディ -->
       <div id="question-body" class="relative p-5 sm:p-7 space-y-6">
+        <!-- スタート待機カバー（条件変更直後のフライング計測＆ネタバレ防止） -->
+        <div id="ready-overlay" class="hidden absolute inset-0 z-20 bg-linen/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3.5">
+          <div class="text-4xl">🚀</div>
+          <div class="font-serif-title text-lg sm:text-xl font-bold text-ink">準備はいい？</div>
+          <p id="ready-overlay-sub" class="text-xs sm:text-sm text-muted">スタートを押すと問題が表示されてタイマーが始まります！</p>
+          <button id="btn-start-session" type="button" class="px-8 py-3 rounded-full bg-brand hover:bg-brand-dark text-white text-sm sm:text-base font-bold shadow-md transition">
+            ▶ スタート！
+          </button>
+        </div>
+
         <!-- 一時停止カバー -->
         <div id="pause-overlay" class="hidden absolute inset-0 z-20 bg-linen/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
           <div class="text-4xl">⏸</div>
@@ -518,9 +536,9 @@
 
   <script>
     // =========================================================================
-    // 1. アプリ基本設定・定数・SVG記憶リンク図解（全35種）
+    // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.3-clean-rebuild';
+    const APP_VERSION = 'v3.4-ready-overlay-complete';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -629,7 +647,7 @@
     };
 
     // =========================================================================
-    // 2. 問題データ（第1バッチ：生物65問＋先行サンプル）
+    // 2. 全330問マスターデータ（一般220問 ＋ 三田60問 ＋ 神戸大附属50問）
     // =========================================================================
     const QUESTIONS = [
       // ==================== 生物（一般50問：bio_01 〜 bio_50） ====================
@@ -1031,6 +1049,7 @@
       qElapsedSec: 0,
       timerInterval: null,
       isPaused: false,
+      isWaitingStart: false,
       sessionStats: { total: 0, mastered: 0, review: 0, totalSec: 0 }
     };
 
@@ -1191,12 +1210,35 @@
     }
 
     // =========================================================================
-    // 4. タイマー制御（開始・一時停止・再開・停止）
+    // 4. タイマー制御（スタート待機・開始・一時停止・再開・停止）
     // =========================================================================
+    function showReadyOverlay() {
+      stopQuestionTimer();
+      state.qElapsedSec = 0;
+      state.isPaused = false;
+      state.isWaitingStart = true;
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('ready-overlay').classList.remove('hidden');
+      document.getElementById('ready-overlay-sub').textContent =
+        `全${state.deck.length}問セット｜スタートを押すとタイマーが始まります！`;
+      document.getElementById('q-timer-pill').textContent = '⏱ 0.0秒';
+      document.getElementById('btn-pause-timer').textContent = '⏸';
+    }
+
+    function beginFromReadyOverlay() {
+      if (!state.isWaitingStart) return;
+      state.isWaitingStart = false;
+      document.getElementById('ready-overlay').classList.add('hidden');
+      if (state.isFilterOpen) setFilterOpen(false);
+      startQuestionTimer(true);
+    }
+
     function startQuestionTimer(resetElapsed = true) {
       stopQuestionTimer();
       if (resetElapsed) state.qElapsedSec = 0;
       state.isPaused = false;
+      state.isWaitingStart = false;
+      document.getElementById('ready-overlay').classList.add('hidden');
       document.getElementById('pause-overlay').classList.add('hidden');
       document.getElementById('btn-pause-timer').textContent = '⏸';
 
@@ -1205,7 +1247,7 @@
       document.getElementById('q-timer-pill').textContent = `⏱ ${baseSec.toFixed(1)}秒`;
 
       state.timerInterval = setInterval(() => {
-        if (state.isPaused || state.hasRevealedCurrent) return;
+        if (state.isPaused || state.isWaitingStart || state.hasRevealedCurrent) return;
         state.qElapsedSec = baseSec + (performance.now() - state.qStartTimeMs) / 1000;
         document.getElementById('q-timer-pill').textContent = `⏱ ${state.qElapsedSec.toFixed(1)}秒`;
       }, 100);
@@ -1219,7 +1261,7 @@
     }
 
     function togglePauseTimer() {
-      if (state.hasRevealedCurrent || state.deck.length === 0) return;
+      if (state.hasRevealedCurrent || state.isWaitingStart || state.deck.length === 0) return;
       if (!state.isPaused) {
         stopQuestionTimer();
         state.isPaused = true;
@@ -1351,13 +1393,13 @@
         state.deck.length > 0 ? `${state.deck.length}問出題` : '該当0問';
 
       updateFilterSummaryBar();
-      renderCurrentQuestion();
+      renderCurrentQuestion(true);
     }
 
     // =========================================================================
     // 6. 問題画面・解説画面レンダリング（1カラム自動対応）
     // =========================================================================
-    function renderCurrentQuestion() {
+    function renderCurrentQuestion(waitForStart = false) {
       const bodyEl = document.getElementById('question-body');
       const resultEl = document.getElementById('result-screen');
       const footerEl = document.getElementById('stage-footer');
@@ -1365,6 +1407,9 @@
 
       if (state.deck.length === 0) {
         stopQuestionTimer();
+        state.isWaitingStart = false;
+        document.getElementById('ready-overlay').classList.add('hidden');
+        document.getElementById('pause-overlay').classList.add('hidden');
         bodyEl.classList.remove('hidden');
         resultEl.classList.add('hidden');
         footerEl.classList.add('hidden');
@@ -1445,7 +1490,11 @@
 
       document.getElementById('explanation-panel').classList.add('hidden');
       document.getElementById('flash-reveal-container').classList.remove('hidden');
-      startQuestionTimer(true);
+      if (waitForStart) {
+        showReadyOverlay();
+      } else {
+        startQuestionTimer(true);
+      }
     }
 
     function revealExplanation(q) {
@@ -1525,6 +1574,8 @@
     function showResultScreen(isAborted = false) {
       stopQuestionTimer();
       state.isPaused = false;
+      state.isWaitingStart = false;
+      document.getElementById('ready-overlay').classList.add('hidden');
       document.getElementById('pause-overlay').classList.add('hidden');
       document.getElementById('question-body').classList.add('hidden');
       document.getElementById('stage-footer').classList.add('hidden');
@@ -1633,8 +1684,12 @@
       document.getElementById('filter-toggle-bar').addEventListener('click', () => setFilterOpen(!state.isFilterOpen));
       document.getElementById('btn-start-collapse').addEventListener('click', () => {
         setFilterOpen(false);
-        showToast('条件を確定しました！');
+        if (state.isWaitingStart) {
+          beginFromReadyOverlay();
+        }
+        showToast('条件を確定してスタートしました！');
       });
+      document.getElementById('btn-start-session').addEventListener('click', beginFromReadyOverlay);
 
       document.querySelectorAll('.exam-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1718,6 +1773,8 @@
       document.getElementById('btn-abort-session').addEventListener('click', () => {
         stopQuestionTimer();
         state.isPaused = false;
+        state.isWaitingStart = false;
+        document.getElementById('ready-overlay').classList.add('hidden');
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('btn-pause-timer').textContent = '⏸';
         saveResumeSession();
@@ -1750,7 +1807,7 @@
           state.currentIndex = 0;
           state.sessionStats = { total: 0, mastered: 0, review: 0, totalSec: 0 };
           setFilterOpen(false);
-          renderCurrentQuestion();
+          renderCurrentQuestion(true);
           showToast(`▶ 残り${restoredDeck.length}問から再開しました！`);
         } catch (e) {}
       });
