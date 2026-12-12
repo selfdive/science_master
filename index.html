@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v3｜中学受験 理科フラッシュ道場</title>
+  <title>science_master v3.1｜中学受験 理科フラッシュ道場</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -13,14 +13,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="science_master">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#F7F5F0">
+<script>
     tailwind.config = {
       theme: {
         extend: {
@@ -47,10 +43,10 @@
 
   <style>
     body, button, input, select, textarea, span, p, div, a, label, li, code, pre {
-      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-family: 'Hiragino Sans', 'Yu Gothic', Meiryo, system-ui, sans-serif;
     }
     h1, h2, .font-serif-title {
-      font-family: 'Shippori Mincho', serif;
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -80,7 +76,7 @@
             <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
               science_master
             </h1>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.1</span>
           </div>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田175・神大附112）｜Tomo: 0pt</p>
         </div>
@@ -126,6 +122,7 @@
         </button>
       </div>
     </div>
+    <div id="offline-status" role="status" aria-live="polite" style="font-size:11px;text-align:center;padding:3px 8px;color:#646B73">オフライン準備中…</div>
   </header>
 
   <!-- =====================================================================
@@ -538,7 +535,7 @@
     // =========================================================================
     // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.4-ready-overlay-complete';
+    const APP_VERSION = 'v3.1-offline (base v3.4-ready-overlay-complete)';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -1852,6 +1849,28 @@
         showToast('学習履歴をリセットしました');
       });
     });
+  </script>
+  <script>
+  (() => {
+    const el = document.getElementById('offline-status');
+    let prepared = false;
+    const show = () => { el.textContent = prepared ? '✓ オフライン準備完了' + (navigator.onLine ? '' : ' ｜ オフラインで学習中') : 'オフライン未準備（通信できる状態で開いてください）'; el.style.color = prepared ? '#1E7A5C' : '#646B73'; };
+    const check = async () => {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (!reg.active) return;
+        const channel = new MessageChannel();
+        channel.port1.onmessage = e => { prepared = e.data === 'ready'; show(); channel.port1.close(); };
+        reg.active.postMessage('check-offline', [channel.port2]);
+      } catch (_) { show(); }
+    };
+    addEventListener('online', () => { show(); if ('serviceWorker' in navigator) check(); });
+    addEventListener('offline', show);
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.addEventListener('controllerchange', check);
+      navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(check).catch(show);
+    } else { el.textContent = 'オフライン準備には公開URL（HTTPS）が必要です'; }
+  })();
   </script>
 </body>
 </html>
