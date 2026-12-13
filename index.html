@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v3.1｜中学受験 理科フラッシュ道場</title>
+  <title>science_master v3.2｜中学受験 理科フラッシュ道場</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -16,30 +16,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#F7F5F0">
-<script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            linen: '#F7F5F0',
-            card: '#FFFFFF',
-            sand: '#E4E0D8',
-            ink: '#26292E',
-            muted: '#646B73',
-            brand: { DEFAULT: '#1E4E68', dark: '#14384B', light: '#E8F2F7' },
-            bio: { DEFAULT: '#1E7A5C', light: '#E6F5EF' },
-            geo: { DEFAULT: '#2563EB', light: '#EFF6FF' },
-            chem: { DEFAULT: '#7C3AED', light: '#F5F3FF' },
-            phy: { DEFAULT: '#C96A1B', light: '#FDF1E6' },
-            exp: { DEFAULT: '#0D9488', light: '#F0FDFA' },
-            news: { DEFAULT: '#BE123C', light: '#FFF1F2' },
-            sanda: { DEFAULT: '#B91C1C', light: '#FEF2F2' },
-            kobe: { DEFAULT: '#0369A1', light: '#F0F9FF' }
-          }
-        }
-      }
-    };
-  </script>
+
 
   <style>
     body, button, input, select, textarea, span, p, div, a, label, li, code, pre {
@@ -76,7 +53,7 @@
             <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
               science_master
             </h1>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.1</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.2</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
           </div>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田175・神大附112）｜Tomo: 0pt</p>
         </div>
@@ -535,7 +512,7 @@
     // =========================================================================
     // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.1-offline (base v3.4-ready-overlay-complete)';
+    const APP_VERSION = 'v3.2-offline (base v3.4-ready-overlay-complete)';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -1029,6 +1006,7 @@
       users: {}
     };
 
+    let updateAborted = false;
     let state = {
       exam: 'general',
       field: 'All',
@@ -1231,6 +1209,7 @@
     }
 
     function startQuestionTimer(resetElapsed = true) {
+      updateAborted = false;
       stopQuestionTimer();
       if (resetElapsed) state.qElapsedSec = 0;
       state.isPaused = false;
@@ -1397,6 +1376,7 @@
     // 6. 問題画面・解説画面レンダリング（1カラム自動対応）
     // =========================================================================
     function renderCurrentQuestion(waitForStart = false) {
+      updateAborted = false;
       const bodyEl = document.getElementById('question-body');
       const resultEl = document.getElementById('result-screen');
       const footerEl = document.getElementById('stage-footer');
@@ -1775,6 +1755,7 @@
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('btn-pause-timer').textContent = '⏸';
         saveResumeSession();
+        updateAborted = true;
         if (state.sessionStats.total > 0) {
           showResultScreen(true);
         } else {
@@ -1853,23 +1834,97 @@
   <script>
   (() => {
     const el = document.getElementById('offline-status');
-    let prepared = false;
+    const button = document.getElementById('manual-update');
+    const sw = navigator.serviceWorker;
+    const SNAP = 'science_master_update_snapshot_v1';
+    let reg, prepared = false, checking = false, pending = false, switching = false, changed = false, timer;
+    const visible = id => !document.getElementById(id).classList.contains('hidden');
+    const safe = () => document.visibilityState === 'visible' && !visible('stats-modal') && !visible('reset-confirm-modal') && (updateAborted || state.isWaitingStart || !state.deck.length || visible('result-screen'));
     const show = () => { el.textContent = prepared ? '✓ オフライン準備完了' + (navigator.onLine ? '' : ' ｜ オフラインで学習中') : 'オフライン未準備（通信できる状態で開いてください）'; el.style.color = prepared ? '#1E7A5C' : '#646B73'; };
-    const check = async () => {
+    function ask(worker, type, timeout=5000) {
+      return new Promise((resolve,reject) => {
+        const ch = new MessageChannel();
+        const t = setTimeout(() => { ch.port1.close(); reject(new Error('timeout')); }, timeout);
+        ch.port1.onmessage = e => { clearTimeout(t); ch.port1.close(); resolve(e.data); };
+        worker.postMessage(type,[ch.port2]);
+      });
+    }
+    async function offlineCheck() {
+      try { prepared = !!reg?.active && await ask(reg.active,'check-offline') === 'ready'; } catch (_) { prepared = false; }
+      show();
+    }
+    function snapshot() {
+      const config = {};
+      for (const k of ['exam','field','unit','level','type','course','weakFilter','isFilterOpen']) config[k]=state[k];
+      sessionStorage.setItem(SNAP,JSON.stringify({config, ids:state.deck.map(q=>q.id), index:state.currentIndex, stats:state.sessionStats, streak:state.streak, result:visible('result-screen'), aborted:updateAborted}));
+    }
+    function reload() {
+      if (!safe()) { changed=true; return; }
+      try { snapshot(); } catch (_) { showToast('設定を保存できないため更新を保留します'); return; }
+      location.reload();
+    }
+    async function apply() {
+      if (!safe() || switching || !navigator.onLine) return;
+      if (changed) { reload(); return; }
+      if (!reg?.waiting) return;
+      switching=true;
+      // Prevent starting a new session during the short activation handshake.
+      document.documentElement.style.pointerEvents='none';
       try {
-        const reg = await navigator.serviceWorker.ready;
-        if (!reg.active) return;
-        const channel = new MessageChannel();
-        channel.port1.onmessage = e => { prepared = e.data === 'ready'; show(); channel.port1.close(); };
-        reg.active.postMessage('check-offline', [channel.port2]);
-      } catch (_) { show(); }
-    };
-    addEventListener('online', () => { show(); if ('serviceWorker' in navigator) check(); });
-    addEventListener('offline', show);
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.addEventListener('controllerchange', check);
-      navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(check).catch(show);
-    } else { el.textContent = 'オフライン準備には公開URL（HTTPS）が必要です'; }
+        const answer=await ask(reg.waiting,'activate-if-alone',10000);
+        if (answer !== 'activating') { switching=false; document.documentElement.style.pointerEvents=''; pending=true; showToast('他のタブを閉じると更新できます'); }
+        else setTimeout(()=>{ switching=false; document.documentElement.style.pointerEvents=''; if(changed) reload(); }, 10000);
+      } catch (_) { switching=false; document.documentElement.style.pointerEvents=''; }
+    }
+    function readyUpdate() {
+      if (!reg?.waiting) return;
+      pending=true;
+      if (safe()) apply(); else showToast('学習終了後に更新します');
+    }
+    function watch(worker) {
+      if (!worker) return;
+      worker.addEventListener('statechange',()=>{ if(worker.state==='installed') setTimeout(()=>{readyUpdate();offlineCheck();},0); if(worker.state==='redundant') offlineCheck(); });
+    }
+    async function check(manual=false) {
+      if (!navigator.onLine) { if(manual) showToast('オフラインのため更新できません'); return; }
+      if (!reg || checking) return;
+      checking=true; button.disabled=true;
+      if(manual) showToast('最新版を確認しています…');
+      try {
+        await reg.update();
+        if(reg.waiting) readyUpdate();
+        else if(reg.installing) { watch(reg.installing); if(manual) showToast('更新ファイルを取得しています'); }
+        else if(manual) showToast('最新版です');
+      } catch (_) { if(manual) showToast('更新確認に失敗しました。現行版で継続します'); }
+      finally { checking=false; button.disabled=false; }
+    }
+    document.addEventListener('DOMContentLoaded',()=>{
+      try {
+        const raw=sessionStorage.getItem(SNAP); sessionStorage.removeItem(SNAP);
+        if(raw) {
+          const saved=JSON.parse(raw), c=saved.config;
+          // Use existing UI handlers to restore both filters and their visual selection.
+          for(const k of ['exam','field']) document.querySelectorAll('[data-'+k+']').forEach(b=>{if(b.dataset[k]===c[k]) b.click();});
+          const unit=document.getElementById('unit-select'); unit.value=c.unit; if(unit.value) unit.dispatchEvent(new Event('change')); else unit.value='All';
+          for(const k of ['level','type','course']) document.querySelectorAll('[data-'+k+']').forEach(b=>{if(b.dataset[k]===c[k]) b.click();});
+          state.weakFilter=c.weakFilter; buildDeck(false); setFilterOpen(c.isFilterOpen);
+          const map=new Map(QUESTIONS.map(q=>[q.id,q]));
+          if(saved.result) { state.deck=saved.ids.map(id=>map.get(id)).filter(Boolean); state.currentIndex=saved.index; state.sessionStats=saved.stats; state.streak=saved.streak; showResultScreen(saved.aborted); }
+          showToast('最新版に更新しました');
+        }
+      } catch (_) {}
+      // UI transitions only; no periodic network checks or focus/return checks.
+      const observer=new MutationObserver(()=>{ if(!pending&&!changed) return; clearTimeout(timer); timer=setTimeout(apply,80); });
+      for(const id of ['ready-overlay','result-screen','filter-panel-body','stats-modal','reset-confirm-modal']) observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
+      document.addEventListener('click',e=>{ if(switching){e.preventDefault();e.stopImmediatePropagation();} },true);
+      document.addEventListener('click',()=>{ if(pending||changed) {clearTimeout(timer);timer=setTimeout(apply,80);} });
+      button.addEventListener('click',()=>check(true));
+      if(!sw || location.protocol==='file:') { el.textContent='オフライン準備には公開URL（HTTPS）が必要です'; button.disabled=true; return; }
+      let hadController=!!sw.controller;
+      sw.addEventListener('controllerchange',()=>{ offlineCheck(); if(hadController){changed=true; pending=true; switching=false;document.documentElement.style.pointerEvents='';reload();} hadController=true; });
+      sw.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r; r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);offlineCheck();if(r.waiting)readyUpdate();check();}).catch(()=>show());
+      addEventListener('online',()=>{show();offlineCheck();check();}); addEventListener('offline',show);
+    });
   })();
   </script>
 </body>
