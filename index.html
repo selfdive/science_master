@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v3.3｜中学受験 理科フラッシュ道場</title>
+  <title>science_master v3.4｜中学受験 理科フラッシュ道場</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -36,6 +36,9 @@
       animation: fadeSlideUp 0.22s ease-out forwards;
     }
   </style>
+<style>
+.sm-nav{display:flex;gap:8px;max-width:896px;margin:auto;padding:8px 16px}.sm-nav button{flex:1;padding:9px;border:1px solid #E4E0D8;border-radius:12px;font-weight:700;font-size:13px;background:white}.sm-nav button[aria-current=page]{background:#1E4E68;color:white}.sm-page{width:100%;max-width:896px;margin:auto;padding:16px;flex:1}.sm-page[hidden],.sm-nav[hidden],#study-page[hidden],#home-resume[hidden],#map-detail[hidden]{display:none!important}.sm-hero{background:#1E4E68;color:white;border-radius:20px;padding:20px}.sm-hero h2{font-size:22px;font-weight:700}.sm-hero p{font-size:13px}.sm-bar{height:10px;background:#E4E0D8;border-radius:10px;overflow:hidden;display:flex}.sm-hero .sm-bar{background:#50768A}.sm-bar span{height:100%;display:block}.sm-line{display:flex;justify-content:space-between;gap:8px;margin:12px 0 5px;font-size:13px;font-weight:700}.sm-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}.sm-counts div{background:#ffffff20;border-radius:10px;padding:10px 4px;text-align:center;font-size:12px}.sm-counts strong{display:block;font-size:23px}.sm-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.sm-menu button,.sm-card{background:white;border:1px solid #E4E0D8;border-radius:16px;padding:16px}.sm-menu button{text-align:left;color:#1E4E68;font-weight:700;min-height:78px}.sm-menu small{display:block;color:#646B73;font-weight:400;margin-top:5px}.sm-card{margin-bottom:12px}.sm-card h2{font-weight:700;font-size:18px;margin-bottom:8px}.sm-card details{border-top:1px solid #E4E0D8;padding:10px 0}.sm-card summary{cursor:pointer;font-weight:700}.sm-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:4px;margin:8px 0}.sm-map button{height:32px;border-radius:5px;font-size:10px;color:#26292E;border:1px solid #0001}.sm-map button[data-status=mastered]{background:#1E7A5C;color:white}.sm-map button[data-status=checking]{background:#648DA5;color:white}.sm-map button[data-status=review]{background:#C96A1B;color:white}.sm-map button[data-status=none]{background:#E4E0D8}.sm-legend{font-size:12px;color:#646B73;margin:8px 0}.sm-detail{padding:12px;border:1px solid #E4E0D8;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}.sm-detail button{background:#1E4E68;color:white;padding:8px 14px;border-radius:10px;margin-top:8px}.sm-courses{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(min-width:640px){.sm-courses{grid-template-columns:repeat(6,minmax(0,1fr))!important}.sm-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.sm-page{padding:10px}.sm-hero{padding:13px}.sm-counts div{font-size:10px}.sm-menu button{padding:12px}}
+</style>
 </head>
 <body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-brand-light selection:text-brand">
 
@@ -53,7 +56,7 @@
             <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
               science_master
             </h1>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.3</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.4</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
           </div>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田175・神大附112）｜Tomo: 0pt</p>
         </div>
@@ -105,7 +108,11 @@
   <!-- =====================================================================
        メインコンテンツ
        ===================================================================== -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4">
+<nav class="sm-nav" aria-label="メインメニュー"><button id="nav-home" aria-current="page">⌂ HOME</button><button id="nav-study">📖 学習</button><button id="nav-progress">📊 戦績・進捗</button></nav>
+<section id="home-page" class="sm-page"><div class="sm-hero"><p>MY LEARNING RECORD</p><h2>全330問への挑戦</h2><div class="sm-line"><span>総合スコア</span><strong id="home-score"></strong></div><div class="sm-line"><span>学習網羅率</span><span id="home-coverage"></span></div><div class="sm-bar" id="home-cover-bar"></div><div class="sm-line"><span>👑 殿堂入りチャレンジ</span><span id="home-mastery"></span></div><div class="sm-bar" id="home-master-bar"></div><div class="sm-counts" id="home-counts"></div></div>
+<div class="sm-menu"><button id="home-resume" hidden>⏯ 続きから再開<small id="home-resume-label"></small></button><button id="home-start">▶ 学習スタート<small>出題条件を選んで学習</small></button><button id="home-new">📖 未学習に挑戦<small id="home-new-label"></small></button><button id="home-review">🔥 弱点克服<small id="home-review-label"></small></button><button id="home-checking">👑 殿堂入りへの挑戦<small id="home-checking-label"></small></button><button id="home-sanda" style="color:#B91C1C">🎯 三田学園<small>志望校別対策</small></button><button id="home-kobe" style="color:#0369A1">⚓ 神戸大附属<small>適性検査・探究対策</small></button><button id="home-map">📊 コンプリートマップ<small>分野・単元・全問題の進捗</small></button></div><p class="text-xs text-muted">学習記録のない問題は「未学習」と表示します。</p></section>
+<section id="progress-page" class="sm-page" hidden><div class="sm-card"><h2>📊 学習進捗</h2><div id="progress-summary"></div><p class="sm-legend">🟩 殿堂入り　🟦 確認中　🟧 要復習　⬜ 未学習（記録なし）</p><button id="progress-stats" class="px-3 py-2 rounded-xl bg-brand text-white font-bold text-sm">🏅 詳細戦績・弱点リスト</button></div><div class="sm-card"><h2>分野別・単元別進捗</h2><div id="progress-fields"></div></div><div class="sm-card"><h2>全330問 コンプリートマップ</h2><p class="sm-legend">分野を開いて問題番号をタップすると、問題と学習状態を確認できます。</p><div id="map-detail" class="sm-detail" hidden></div><div id="progress-map"></div></div></section>
+  <main id="study-page" hidden class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4">
 
     <!-- 1. 出題条件フィルターカード -->
     <section class="bg-card rounded-2xl border border-sand shadow-sm overflow-hidden">
@@ -179,11 +186,12 @@
               <label class="block text-xs font-bold text-muted tracking-wider">5. 出題コース</label>
               <span id="deck-summary-label" class="text-xs font-bold text-brand tabular-nums">5問出題</span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5">
+            <div class="grid grid-cols-4 gap-1.5 sm-courses">
               <button type="button" data-course="quick" class="course-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">5問</button>
               <button type="button" data-course="standard" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">10問</button>
               <button type="button" data-course="all" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">全問</button>
               <button type="button" data-course="review" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-phy border-sand hover:border-phy">🔥弱点</button>
+              <button type="button" data-course="unseen" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border bg-linen border-sand">未学習</button><button type="button" data-course="checking" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border bg-linen border-sand">確認中</button>
             </div>
           </div>
         </div>
@@ -192,7 +200,7 @@
         <div id="weak-reason-filter-bar" class="hidden bg-phy-light/70 border border-phy/25 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold text-phy">🔥 弱点の絞り込み：</span>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-weak-filter="all" class="weak-filter-btn px-2.5 py-1 rounded-lg font-bold bg-phy text-white transition">すべて</button>
+            <button type="button" data-weak-filter="all" class="weak-filter-btn px-2.5 py-1 rounded-lg font-bold bg-phy text-white transition">すべて</button><button type="button" data-weak-filter="review-only" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand">要復習のみ</button>
             <button type="button" data-weak-filter="memory" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">🧠 記憶抜け</button>
             <button type="button" data-weak-filter="logic" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">📐 解き方ミス</button>
             <button type="button" data-weak-filter="checking" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-brand transition">🌱 あと1回で殿堂</button>
@@ -380,6 +388,7 @@
           <button id="btn-retry-review" type="button" class="px-5 py-3 rounded-xl bg-phy text-white font-bold text-sm hover:opacity-90 transition">
             🔥 要復習だけすぐ解き直す
           </button>
+          <button id="btn-result-home" type="button" class="px-5 py-3 rounded-xl bg-linen border border-sand font-bold text-sm">⌂ HOMEへ</button>
           <button id="btn-retry-same" type="button" class="px-5 py-3 rounded-xl bg-brand text-white font-bold text-sm hover:bg-brand-dark transition">
             🔁 もう1セット挑戦する
           </button>
@@ -512,7 +521,7 @@
     // =========================================================================
     // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.3-offline (base v3.4-ready-overlay-complete)';
+    const APP_VERSION = 'v3.4-offline (base v3.4-ready-overlay-complete)';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -1007,6 +1016,8 @@
     };
 
     let updateAborted = false;
+    let currentPage='home';
+    let resumedSession=false;
     let state = {
       exam: 'general',
       field: 'All',
@@ -1182,6 +1193,7 @@
           unit: state.unit,
           level: state.level,
           type: state.type,
+          course: state.course, weakFilter: state.weakFilter,
           remainingIds,
           savedAt: Date.now()
         };
@@ -1212,10 +1224,12 @@
           const examNames = { general: '📚一般', sanda: '🎯三田学園', kobe: '⚓神戸大附属' };
           textEl.textContent = `前回の続きから再開する（${examNames[saved.exam] || ''}・残り${saved.remainingIds.length}問）`;
           banner.classList.remove('hidden');
+          document.getElementById('home-resume').hidden=false; document.getElementById('home-resume-label').textContent=textEl.textContent;
           return;
         }
       } catch (e) {}
       banner.classList.add('hidden');
+      document.getElementById('home-resume').hidden=true;
     }
 
     function shuffleArray(arr) {
@@ -1379,18 +1393,19 @@
 
     function updateFilterSummaryBar() {
       const examNames = { general: '📚一般全問', sanda: '🎯三田学園', kobe: '⚓神戸大附属' };
-      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点' };
+      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点', unseen: '未学習', checking: '確認中' };
       const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
       const levelLabel = state.level === 'All' ? '全レベル' : `★${state.level}`;
       document.getElementById('filter-summary-pills').textContent =
         `${examNames[state.exam]} / ${state.field} / ${unitLabel} / ${levelLabel} / ${courseNames[state.course]}`;
 
       const weakBar = document.getElementById('weak-reason-filter-bar');
-      if (state.course === 'review') weakBar.classList.remove('hidden');
+      if (state.course === 'review') {weakBar.classList.remove('hidden');document.querySelectorAll('[data-weak-filter]').forEach(b=>{const a=b.dataset.weakFilter===state.weakFilter;b.style.background=a?'#C96A1B':'#FFFFFF';b.style.color=a?'white':'#26292E';});}
       else weakBar.classList.add('hidden');
     }
 
     function buildDeck(shouldShuffle = true) {
+      resumedSession=false;
       const statusMap = getStatusMap();
       let pool = getExamFilteredPool().filter(q => {
         if (state.field !== 'All' && getQuestionDisplayField(q) !== state.field) return false;
@@ -1399,8 +1414,11 @@
         if (state.type !== 'All' && q.type !== state.type) return false;
 
         const rec = statusMap[q.id];
+        if (state.course === 'unseen') return !rec;
+        if (state.course === 'checking') return rec?.status === 'checking';
         if (state.course === 'review') {
           if (!rec) return false;
+          if (state.weakFilter === 'review-only') return rec.status === 'review';
           if (state.weakFilter === 'memory') return rec.status === 'review' && rec.reason === 'memory';
           if (state.weakFilter === 'logic') return rec.status === 'review' && rec.reason === 'logic';
           if (state.weakFilter === 'checking') return rec.status === 'checking';
@@ -1604,6 +1622,7 @@
     }
 
     function showResultScreen(isAborted = false) {
+      if (!isAborted && resumedSession) { clearResumeSession(); resumedSession=false; }
       stopQuestionTimer();
       state.isPaused = false;
       state.isWaitingStart = false;
@@ -1640,7 +1659,64 @@
     // =========================================================================
     // 7. 戦績UI更新＆イベント登録
     // =========================================================================
+
+    const dashColors={mastered:'#1E7A5C',checking:'#648DA5',review:'#C96A1B',none:'#E4E0D8'};
+    const dashLabels={mastered:'殿堂入り',checking:'確認中',review:'要復習',none:'未学習'};
+    function dashStatus(q){const s=getStatusMap()[q.id]?.status;return ['mastered','checking','review'].includes(s)?s:'none';}
+    function dashCounts(pool){const c={mastered:0,checking:0,review:0,none:0};pool.forEach(q=>c[dashStatus(q)]++);return c;}
+    function dashBar(c,n){return Object.keys(dashColors).map(k=>`<span style="background:${dashColors[k]};width:${n?c[k]/n*100:0}%"></span>`).join('');}
+    function dashRatio(a,n){return `${a} / ${n}問（${n?(a/n*100).toFixed(1):'0.0'}%）`;}
+    function dashRow(label,pool){const c=dashCounts(pool),n=pool.length;return `<div class="sm-line"><span>${label}</span><span>${dashRatio(n-c.none,n)}</span></div><div class="sm-bar">${dashBar(c,n)}</div><div class="sm-legend">殿堂 ${c.mastered} ／ 確認 ${c.checking} ／ 復習 ${c.review} ／ 未学習 ${c.none}</div>`;}
+    function renderDashboard(){
+      const c=dashCounts(QUESTIONS),n=QUESTIONS.length,score=calculateUserScore(getCurrentUser()).score;
+      document.getElementById('home-score').textContent=score.toLocaleString()+' pt';
+      document.getElementById('home-coverage').textContent=dashRatio(n-c.none,n);
+      document.getElementById('home-mastery').textContent=dashRatio(c.mastered,n);
+      document.getElementById('home-cover-bar').innerHTML=`<span style="background:white;width:${(n-c.none)/n*100}%"></span>`;
+      document.getElementById('home-master-bar').innerHTML=`<span style="background:#86EFAC;width:${c.mastered/n*100}%"></span>`;
+      document.getElementById('home-counts').innerHTML=Object.keys(c).map(k=>`<div>${dashLabels[k]}<strong>${c[k]}</strong></div>`).join('');
+      for(const [id,k] of [['new','none'],['review','review'],['checking','checking']]) document.getElementById('home-'+id+'-label').textContent=`残り${c[k]}問`;
+      if(currentPage!=='progress')return;
+      document.getElementById('progress-summary').innerHTML=dashRow('学習網羅率',QUESTIONS)+`<p class="sm-line">殿堂入り ${dashRatio(c.mastered,n)}</p>`;
+      const fields=[...new Set(QUESTIONS.map(q=>q.field))];
+      document.getElementById('progress-fields').innerHTML=fields.map(f=>{const pool=QUESTIONS.filter(q=>q.field===f);return `<details><summary>${f}（${pool.length}問）</summary>${dashRow(f,pool)}${[...new Set(pool.map(q=>q.unit))].map(u=>dashRow(u,pool.filter(q=>q.unit===u))).join('')}</details>`;}).join('');
+      document.getElementById('progress-map').innerHTML=fields.map(f=>`<details><summary>${f}（${QUESTIONS.filter(q=>q.field===f).length}問）</summary><div class="sm-map">${QUESTIONS.map((q,i)=>q.field===f?`<button type="button" data-map-index="${i}" data-status="${dashStatus(q)}" aria-label="問題${i+1} ${dashLabels[dashStatus(q)]}">${i+1}</button>`:'').join('')}</div></details>`).join('');
+      document.getElementById('map-detail').hidden=true;
+    }
+    function isActiveStudy(){return currentPage==='study'&&!updateAborted&&!state.isWaitingStart&&state.deck.length>0&&state.currentIndex<state.deck.length&&document.getElementById('result-screen').classList.contains('hidden');}
+    function setPage(page){
+      if(page!==currentPage&&isActiveStudy()){
+        if(!confirm('学習を中断して移動しますか？ 続きから再開できます。'))return false;
+        document.getElementById('btn-abort-session').click();
+      }
+      currentPage=page; stopQuestionTimer();
+      for(const p of ['home','study','progress']){document.getElementById(p+'-page').hidden=p!==page;const b=document.getElementById('nav-'+p);if(p===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+      refreshHistory();renderDashboard();updateResumeBanner();window.scrollTo(0,0);return true;
+    }
+    function startHomeCourse(course='quick',exam='general',weak='all'){
+      if(isActiveStudy()){if(!confirm('現在の学習を中断しますか？'))return;document.getElementById('btn-abort-session').click();}
+      if(!setPage('study'))return;
+      document.querySelector(`[data-exam="${exam}"]`).click();
+      document.querySelector('[data-level="All"]').click(); document.querySelector('[data-type="All"]').click();
+      state.weakFilter=weak;document.querySelector(`[data-course="${course}"]`).click();
+      setFilterOpen(course==='quick');
+    }
+    function bindDashboard(){
+      for(const p of ['home','study','progress'])document.getElementById('nav-'+p).onclick=()=>{if(p===currentPage)return;if(setPage(p)&&p==='study') {buildDeck(false);setFilterOpen(true);}};
+      document.getElementById('home-start').onclick=()=>startHomeCourse();
+      document.getElementById('home-new').onclick=()=>startHomeCourse('unseen');
+      document.getElementById('home-review').onclick=()=>startHomeCourse('review','general','review-only');
+      document.getElementById('home-checking').onclick=()=>startHomeCourse('checking');
+      document.getElementById('home-sanda').onclick=()=>startHomeCourse('quick','sanda');
+      document.getElementById('home-kobe').onclick=()=>startHomeCourse('quick','kobe');
+      document.getElementById('home-map').onclick=()=>setPage('progress');
+      document.getElementById('home-resume').onclick=()=>{if(setPage('study'))document.getElementById('btn-resume-session').click();};
+      document.getElementById('progress-stats').onclick=()=>{updateGlobalStatsUI();document.getElementById('stats-modal').classList.remove('hidden');};
+      document.getElementById('progress-map').onclick=e=>{const b=e.target.closest('[data-map-index]');if(!b)return;const q=QUESTIONS[Number(b.dataset.mapIndex)];const detail=document.getElementById('map-detail');detail.replaceChildren();const t=document.createElement('p');t.textContent=`No.${Number(b.dataset.mapIndex)+1} ｜ ${q.field}・${q.unit} ｜ ${dashLabels[dashStatus(q)]}：${q.prompt}`;detail.append(t);const start=document.createElement('button');start.textContent='この問題を学習';start.onclick=()=>{startHomeCourse('all');state.deck=[q];state.currentIndex=0;document.getElementById('deck-summary-label').textContent='1問出題';setFilterOpen(false);renderCurrentQuestion(true);};detail.append(start);detail.hidden=false;detail.scrollIntoView({block:'nearest'});};
+    }
+
     function updateGlobalStatsUI() {
+      renderDashboard();
       const activeName = familyStore.activeUser;
       const activeUser = getCurrentUser();
       const stats = calculateUserScore(activeUser);
@@ -1699,6 +1775,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadFamilyStore();
+      bindDashboard();
       renderFieldButtons();
       syncUnitDropdown();
       updateGlobalStatsUI();
@@ -1706,6 +1783,7 @@
       buildDeck(true);
 
       document.getElementById('user-select').addEventListener('change', (e) => {
+        if(isActiveStudy()){ if(!confirm('現在の学習を中断してプレイヤーを切り替えますか？')){e.target.value=familyStore.activeUser;return;} document.getElementById('btn-abort-session').click(); }
         if (!refreshHistory()) {e.target.value=familyStore.activeUser;return;}
         familyStore.activeUser = e.target.value;
         state.streak = 0;
@@ -1731,6 +1809,7 @@
           state.field = 'All';
           state.unit = 'All';
           document.querySelectorAll('.exam-btn').forEach(b => {
+            b.style.background=''; b.style.color='';
             const active = b.dataset.exam === state.exam;
             b.className = `exam-btn py-2 px-2 rounded-xl text-xs sm:text-sm border transition ${
               active ? 'font-bold bg-brand text-white border-brand' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
@@ -1751,6 +1830,7 @@
         btn.addEventListener('click', () => {
           state.level = btn.dataset.level;
           document.querySelectorAll('.level-btn').forEach(b => {
+            b.style.background=''; b.style.color='';
             const active = b.dataset.level === state.level;
             b.className = `level-btn py-2 px-1 rounded-xl text-xs border transition ${
               active ? 'font-bold bg-brand text-white border-brand' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
@@ -1764,6 +1844,7 @@
         btn.addEventListener('click', () => {
           state.type = btn.dataset.type;
           document.querySelectorAll('.type-btn').forEach(b => {
+            b.style.background=''; b.style.color='';
             const active = b.dataset.type === state.type;
             b.className = `type-btn py-2 px-1 rounded-xl text-xs border transition truncate ${
               active ? 'font-bold bg-brand text-white border-brand' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
@@ -1777,6 +1858,7 @@
         btn.addEventListener('click', () => {
           state.course = btn.dataset.course;
           document.querySelectorAll('.course-btn').forEach(b => {
+            b.style.background=''; b.style.color='';
             const active = b.dataset.course === state.course;
             b.className = `course-btn py-2 px-1 rounded-xl text-xs border transition ${
               active ? 'font-bold bg-brand text-white border-brand' : 'font-medium bg-linen text-ink border-sand hover:border-brand'
@@ -1786,6 +1868,8 @@
         });
       });
 
+      document.querySelectorAll('[data-weak-filter]').forEach(b=>b.addEventListener('click',()=>{state.weakFilter=b.dataset.weakFilter;buildDeck(true);}));
+      document.getElementById('btn-jump-weak-from-modal').addEventListener('click',()=>{document.getElementById('stats-modal').classList.add('hidden');startHomeCourse('review','general','review-only');});
       document.getElementById('shuffle-restart-btn').addEventListener('click', () => {
         buildDeck(true);
         showToast('問題をシャッフルしました！');
@@ -1833,11 +1917,16 @@
             clearResumeSession();
             return;
           }
+          resumedSession=true;
           state.exam = saved.exam || 'general';
           state.field = saved.field || 'All';
           state.unit = saved.unit || 'All';
+          state.level=saved.level||'All'; state.type=saved.type||'All'; state.course=saved.course||'quick'; state.weakFilter=saved.weakFilter||'all';
           renderFieldButtons();
           syncUnitDropdown();
+          for(const key of ['exam','level','type','course']) document.querySelectorAll('[data-'+key+']').forEach(b=>{const a=b.dataset[key]===state[key];b.style.background=a?'#1E4E68':'';b.style.color=a?'#FFFFFF':'';});
+          updateFilterSummaryBar();
+          document.getElementById('deck-summary-label').textContent=`${restoredDeck.length}問出題`;
           state.deck = restoredDeck;
           state.currentIndex = 0;
           state.sessionStats = { total: 0, mastered: 0, review: 0, totalSec: 0 };
@@ -1867,6 +1956,7 @@
         state.course = 'review';
         buildDeck(true);
       });
+      document.getElementById('btn-result-home').addEventListener('click',()=>setPage('home'));
       document.getElementById('btn-retry-same').addEventListener('click', () => buildDeck(true));
 
       const statsModal = document.getElementById('stats-modal');
@@ -1898,7 +1988,7 @@
     const SNAP = 'science_master_update_snapshot_v1';
     let reg, prepared = false, checking = false, pending = false, switching = false, changed = false, timer;
     const visible = id => !document.getElementById(id).classList.contains('hidden');
-    const safe = () => document.visibilityState === 'visible' && !visible('stats-modal') && !visible('reset-confirm-modal') && (updateAborted || state.isWaitingStart || !state.deck.length || visible('result-screen'));
+    const safe = () => document.visibilityState === 'visible' && !visible('stats-modal') && !visible('reset-confirm-modal') && (currentPage==='home' || (currentPage==='study' && (updateAborted || state.isWaitingStart || !state.deck.length || visible('result-screen'))));
     const show = () => { el.textContent = prepared ? '✓ オフライン準備完了' + (navigator.onLine ? '' : ' ｜ オフラインで学習中') : 'オフライン未準備（通信できる状態で開いてください）'; el.style.color = prepared ? '#1E7A5C' : '#646B73'; };
     function ask(worker, type, timeout=5000) {
       return new Promise((resolve,reject) => {
@@ -1915,7 +2005,7 @@
     function snapshot() {
       const config = {};
       for (const k of ['exam','field','unit','level','type','course','weakFilter','isFilterOpen']) config[k]=state[k];
-      sessionStorage.setItem(SNAP,JSON.stringify({config, ids:state.deck.map(q=>q.id), index:state.currentIndex, stats:state.sessionStats, streak:state.streak, result:visible('result-screen'), aborted:updateAborted}));
+      sessionStorage.setItem(SNAP,JSON.stringify({page:currentPage,config, ids:state.deck.map(q=>q.id), index:state.currentIndex, stats:state.sessionStats, streak:state.streak, result:visible('result-screen'), aborted:updateAborted}));
     }
     function reload() {
       if (!safe()) { changed=true; return; }
@@ -1969,7 +2059,11 @@
           for(const k of ['level','type','course']) document.querySelectorAll('[data-'+k+']').forEach(b=>{if(b.dataset[k]===c[k]) b.click();});
           state.weakFilter=c.weakFilter; buildDeck(false); setFilterOpen(c.isFilterOpen);
           const map=new Map(QUESTIONS.map(q=>[q.id,q]));
-          if(saved.result) { state.deck=saved.ids.map(id=>map.get(id)).filter(Boolean); state.currentIndex=saved.index; state.sessionStats=saved.stats; state.streak=saved.streak; showResultScreen(saved.aborted); }
+          if(saved.page==='study') {
+            setPage('study');
+            state.deck=saved.ids.map(id=>map.get(id)).filter(Boolean); state.currentIndex=Math.min(saved.index,state.deck.length); state.sessionStats=saved.stats; state.streak=saved.streak;
+            if(saved.result) showResultScreen(saved.aborted); else renderCurrentQuestion(true);
+          }
           showToast('最新版に更新しました');
         }
       } catch (_) {}

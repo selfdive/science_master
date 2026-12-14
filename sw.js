@@ -1,6 +1,6 @@
 const PREFIX = 'science-master-offline-';
 // Every release (including question-only edits) MUST change this identifier.
-const RELEASE = '3.3-20261214-r1';
+const RELEASE = '3.4-20261214-r1';
 const CACHE = PREFIX + RELEASE;
 const url = p => new URL(p,self.registration.scope).href;
 const CORE = ['./index.html','./style.css','./manifest.json'].map(url);
@@ -10,7 +10,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
     const responses=await Promise.all(CORE.map(u=>fetch(new Request(u,{cache:'reload'}))));
     if(responses.some(r=>!r.ok)) throw Error('Incomplete release');
     // Protect against a partially published GitHub Pages deployment.
-    if(!(await responses[0].clone().text()).includes("const APP_VERSION = 'v3.3-offline")) throw Error('Version mismatch');
+    if(!(await responses[0].clone().text()).includes("const APP_VERSION = 'v3.4-offline")) throw Error('Version mismatch');
     await Promise.all(CORE.map((u,i)=>c.put(u,responses[i])));
     try {await c.add(new Request(url('./icon.png'),{cache:'reload'}));} catch (_) {}
   } catch(e) {await caches.delete(CACHE);throw e;}
