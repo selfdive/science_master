@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v3.2｜中学受験 理科フラッシュ道場</title>
+  <title>science_master v3.3｜中学受験 理科フラッシュ道場</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -53,7 +53,7 @@
             <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
               science_master
             </h1>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.2</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.3</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
           </div>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田175・神大附112）｜Tomo: 0pt</p>
         </div>
@@ -512,7 +512,7 @@
     // =========================================================================
     // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.2-offline (base v3.4-ready-overlay-complete)';
+    const APP_VERSION = 'v3.3-offline (base v3.4-ready-overlay-complete)';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -1071,47 +1071,100 @@
       } catch (e) {}
     }
 
-    function loadFamilyStore() {
-      const initialUsers = {};
-      FAMILY_MEMBERS.forEach(name => { initialUsers[name] = createEmptyUserProfile(); });
-      let savedActive = 'Tomo';
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const urlUser = params.get('user');
-        const localUser = localStorage.getItem(USER_LOCAL_KEY);
-        const cookieUser = getCookieValue(USER_COOKIE_KEY);
-        const raw = localStorage.getItem(FAMILY_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.users) {
-            FAMILY_MEMBERS.forEach(name => {
-              if (parsed.users[name]) {
-                initialUsers[name] = {
-                  statusMap: parsed.users[name].statusMap || {},
-                  maxStreak: Number(parsed.users[name].maxStreak) || 0,
-                  overcomeCount: Number(parsed.users[name].overcomeCount) || 0,
-                  totalSolved: Number(parsed.users[name].totalSolved) || 0,
-                  bestAvgSec: parsed.users[name].bestAvgSec || null
-                };
-              }
-            });
-          }
-          if (parsed && FAMILY_MEMBERS.includes(parsed.activeUser)) savedActive = parsed.activeUser;
+    // Data protection: independent of the application cache. Never infer missing question IDs.
+    const BACKUP_PREFIX = 'science_master_history_backup_v1_';
+    let loadedRaw = null, storageBlocked = false;
+    function decodeFamily(raw) {
+      if (raw === null) return null;
+      const x = JSON.parse(raw);
+      if (!x || !x.users || typeof x.users !== 'object' || Array.isArray(x.users)) throw Error('Invalid family');
+      for (const name of FAMILY_MEMBERS) {
+        const u = x.users[name];
+        if (!u || !u.statusMap || typeof u.statusMap !== 'object' || Array.isArray(u.statusMap)) throw Error('Invalid profile');
+        for (const r of Object.values(u.statusMap)) {
+          if (!r || !['mastered','checking','review'].includes(r.status)) throw Error('Invalid record');
         }
-        if (FAMILY_MEMBERS.includes(urlUser)) savedActive = urlUser;
-        else if (FAMILY_MEMBERS.includes(localUser)) savedActive = localUser;
-        else if (FAMILY_MEMBERS.includes(cookieUser)) savedActive = cookieUser;
-      } catch (e) {}
-      familyStore = { activeUser: savedActive, users: initialUsers };
-      syncUserPersistence(savedActive);
+      }
+      return x;
     }
-
+    function backupHistory(force=false) {
+      try {
+        const raw = localStorage.getItem(FAMILY_STORAGE_KEY);
+        if (!decodeFamily(raw)) return true;
+        const resume = localStorage.getItem(RESUME_STORAGE_KEY);
+        const last = JSON.parse(localStorage.getItem(BACKUP_PREFIX+'latest') || 'null');
+        const day = new Date().toISOString().slice(0,10);
+        if (last && ((!force && last.day===day) || (last.raw===raw && last.resume===resume))) return true;
+        const slot = last ? (last.slot+1)%5 : 0;
+        const entry = JSON.stringify({raw,resume,day,slot,at:Date.now()});
+        localStorage.setItem(BACKUP_PREFIX+slot,entry);
+        localStorage.setItem(BACKUP_PREFIX+'latest',entry);
+        return true;
+      } catch(e) { return false; }
+    }
+    function restoreValidBackup() {
+      const candidates=[];
+      for(let i=0;i<5;i++) {
+        try { const e=JSON.parse(localStorage.getItem(BACKUP_PREFIX+i)); if(e && decodeFamily(e.raw)) candidates.push(e); } catch(_) {}
+      }
+      return candidates.sort((a,b)=>b.at-a.at)[0] || null;
+    }
+    function loadFamilyStore() {
+      let savedActive='Tomo';
+      const initialUsers={}; FAMILY_MEMBERS.forEach(n=>initialUsers[n]=createEmptyUserProfile());
+      try {
+        loadedRaw=localStorage.getItem(FAMILY_STORAGE_KEY);
+        let parsed;
+        try { parsed=decodeFamily(loadedRaw); } catch(e) { parsed=null; }
+        if (!parsed) {
+          const old=restoreValidBackup();
+          if(old && loadedRaw===null) { localStorage.setItem(FAMILY_STORAGE_KEY,old.raw); loadedRaw=old.raw; parsed=decodeFamily(loadedRaw); }
+          // Do not replace malformed data: it may contain newer recoverable records.
+          else if(loadedRaw!==null) throw Error('Invalid data retained');
+        }
+        if(parsed) {
+          Object.assign(initialUsers,parsed.users);
+          if(FAMILY_MEMBERS.includes(parsed.activeUser)) savedActive=parsed.activeUser;
+        }
+        const urlUser=new URLSearchParams(window.location.search).get('user');
+        const localUser=localStorage.getItem(USER_LOCAL_KEY), cookieUser=getCookieValue(USER_COOKIE_KEY);
+        for(const n of [urlUser,localUser,cookieUser]) if(FAMILY_MEMBERS.includes(n)) {savedActive=n;break;}
+        storageBlocked=false;
+      } catch(e) { storageBlocked=true; }
+      familyStore={activeUser:savedActive,users:initialUsers};
+      if(!storageBlocked) {
+        syncUserPersistence(savedActive); backupHistory();
+        const inconsistent=Object.values(familyStore.users).flatMap(u=>Object.values(u.statusMap)).filter(r=>r.status==='checking' && Number(r.streak)>=2);
+        if(inconsistent.length && backupHistory(true)) {
+          for(const r of inconsistent) r.status='mastered';
+          // Avoid UI calls before initialization; compare raw immediately before writing.
+          try {if(localStorage.getItem(FAMILY_STORAGE_KEY)===loadedRaw){const next=JSON.stringify(familyStore);localStorage.setItem(FAMILY_STORAGE_KEY,next);loadedRaw=next;}else throw Error('Concurrent change');}
+          catch(e){for(const r of inconsistent)r.status='checking';}
+        }
+      }
+    }
+    // Refresh before each mutation. A stale page cannot write a whole old profile over newer data.
+    function refreshHistory() {
+      try {
+        if(storageBlocked) throw Error('Blocked');
+        const raw=localStorage.getItem(FAMILY_STORAGE_KEY);
+        if(raw!==loadedRaw) {
+          const latest=decodeFamily(raw);
+          if(!latest) throw Error('Missing data');
+          familyStore.users=latest.users; loadedRaw=raw;
+        }
+        return true;
+      } catch(e) { showToast('学習データを確認できません。保存を保留しました'); return false; }
+    }
     function saveFamilyStore() {
       try {
-        localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(familyStore));
+        if(storageBlocked || localStorage.getItem(FAMILY_STORAGE_KEY)!==loadedRaw) throw Error('Concurrent change');
+        const next=JSON.stringify(familyStore); decodeFamily(next);
+        localStorage.setItem(FAMILY_STORAGE_KEY,next); loadedRaw=next;
         syncUserPersistence(familyStore.activeUser);
-      } catch (e) {}
-      updateGlobalStatsUI();
+        backupHistory();
+        updateGlobalStatsUI(); return true;
+      } catch(e) { showToast('学習データの保存に失敗しました。再起動してください'); return false; }
     }
 
     function saveResumeSession() {
@@ -1510,6 +1563,8 @@
       const q = state.deck[state.currentIndex];
       if (!q) return;
 
+      if (!refreshHistory()) return;
+      const before=JSON.stringify(familyStore), sessionBefore={...state.sessionStats}, streakBefore=state.streak;
       const user = getCurrentUser();
       const statusMap = user.statusMap;
       const prev = statusMap[q.id];
@@ -1522,7 +1577,7 @@
       if (actionType === 'mastered') {
         state.streak += 1;
         if (state.streak > user.maxStreak) user.maxStreak = state.streak;
-        const nextStreak = prev ? prev.streak + 1 : 1;
+        const nextStreak = prev ? Math.max(prev.status==='mastered'?2:prev.status==='checking'?1:0, Number(prev.streak)||0)+1 : 1;
         if (nextStreak >= 2) {
           const alreadyMastered = prev && prev.status === 'mastered';
           statusMap[q.id] = { status: 'mastered', reason: null, streak: nextStreak, wasWeak: false };
@@ -1543,7 +1598,7 @@
       }
 
       document.getElementById('streak-indicator').textContent = `連続完璧: ${state.streak}`;
-      saveFamilyStore();
+      if (!saveFamilyStore()) { familyStore=JSON.parse(before); state.sessionStats=sessionBefore; state.streak=streakBefore; return; }
       state.currentIndex += 1;
       renderCurrentQuestion();
     }
@@ -1574,6 +1629,7 @@
       const totalWeak = Object.values(statusMap).filter(v => v && (v.status === 'review' || v.status === 'checking')).length;
       retryReviewBtn.classList.toggle('hidden', totalWeak === 0);
 
+      if (!refreshHistory()) return;
       const user = getCurrentUser();
       if (solved >= 5 && (!user.bestAvgSec || avgSec < user.bestAvgSec)) {
         user.bestAvgSec = Number(avgSec.toFixed(1));
@@ -1650,6 +1706,7 @@
       buildDeck(true);
 
       document.getElementById('user-select').addEventListener('change', (e) => {
+        if (!refreshHistory()) {e.target.value=familyStore.activeUser;return;}
         familyStore.activeUser = e.target.value;
         state.streak = 0;
         saveFamilyStore();
@@ -1823,8 +1880,10 @@
       document.getElementById('btn-open-reset-confirm').addEventListener('click', () => resetModal.classList.remove('hidden'));
       document.getElementById('btn-reset-cancel').addEventListener('click', () => resetModal.classList.add('hidden'));
       document.getElementById('btn-reset-ok').addEventListener('click', () => {
+        if (!refreshHistory() || !backupHistory(true)) {showToast('履歴を保護できないためリセットを中止しました');return;}
+        const oldProfile=familyStore.users[familyStore.activeUser];
         familyStore.users[familyStore.activeUser] = createEmptyUserProfile();
-        saveFamilyStore();
+        if(!saveFamilyStore()){familyStore.users[familyStore.activeUser]=oldProfile;return;}
         resetModal.classList.add('hidden');
         buildDeck(true);
         showToast('学習履歴をリセットしました');
@@ -1860,13 +1919,14 @@
     }
     function reload() {
       if (!safe()) { changed=true; return; }
-      try { snapshot(); } catch (_) { showToast('設定を保存できないため更新を保留します'); return; }
+      try { if(!refreshHistory() || !backupHistory(true)) throw Error('Backup failed'); snapshot(); } catch (_) { showToast('設定を保存できないため更新を保留します'); return; }
       location.reload();
     }
     async function apply() {
       if (!safe() || switching || !navigator.onLine) return;
       if (changed) { reload(); return; }
       if (!reg?.waiting) return;
+      if(!refreshHistory() || !backupHistory(true)) {showToast('履歴を保護できないため更新を保留します');return;}
       switching=true;
       // Prevent starting a new session during the short activation handshake.
       document.documentElement.style.pointerEvents='none';
