@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>science_master v3.4｜中学受験 理科フラッシュ道場</title>
+  <title>science_master v3.4.1｜中学受験 理科フラッシュ道場</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 -->
   <link rel="apple-touch-icon" href="./icon.png">
@@ -38,6 +38,7 @@
   </style>
 <style>
 .sm-nav{display:flex;gap:8px;max-width:896px;margin:auto;padding:8px 16px}.sm-nav button{flex:1;padding:9px;border:1px solid #E4E0D8;border-radius:12px;font-weight:700;font-size:13px;background:white}.sm-nav button[aria-current=page]{background:#1E4E68;color:white}.sm-page{width:100%;max-width:896px;margin:auto;padding:16px;flex:1}.sm-page[hidden],.sm-nav[hidden],#study-page[hidden],#home-resume[hidden],#map-detail[hidden]{display:none!important}.sm-hero{background:#1E4E68;color:white;border-radius:20px;padding:20px}.sm-hero h2{font-size:22px;font-weight:700}.sm-hero p{font-size:13px}.sm-bar{height:10px;background:#E4E0D8;border-radius:10px;overflow:hidden;display:flex}.sm-hero .sm-bar{background:#50768A}.sm-bar span{height:100%;display:block}.sm-line{display:flex;justify-content:space-between;gap:8px;margin:12px 0 5px;font-size:13px;font-weight:700}.sm-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}.sm-counts div{background:#ffffff20;border-radius:10px;padding:10px 4px;text-align:center;font-size:12px}.sm-counts strong{display:block;font-size:23px}.sm-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.sm-menu button,.sm-card{background:white;border:1px solid #E4E0D8;border-radius:16px;padding:16px}.sm-menu button{text-align:left;color:#1E4E68;font-weight:700;min-height:78px}.sm-menu small{display:block;color:#646B73;font-weight:400;margin-top:5px}.sm-card{margin-bottom:12px}.sm-card h2{font-weight:700;font-size:18px;margin-bottom:8px}.sm-card details{border-top:1px solid #E4E0D8;padding:10px 0}.sm-card summary{cursor:pointer;font-weight:700}.sm-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:4px;margin:8px 0}.sm-map button{height:32px;border-radius:5px;font-size:10px;color:#26292E;border:1px solid #0001}.sm-map button[data-status=mastered]{background:#1E7A5C;color:white}.sm-map button[data-status=checking]{background:#648DA5;color:white}.sm-map button[data-status=review]{background:#C96A1B;color:white}.sm-map button[data-status=none]{background:#E4E0D8}.sm-legend{font-size:12px;color:#646B73;margin:8px 0}.sm-detail{padding:12px;border:1px solid #E4E0D8;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}.sm-detail button{background:#1E4E68;color:white;padding:8px 14px;border-radius:10px;margin-top:8px}.sm-courses{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(min-width:640px){.sm-courses{grid-template-columns:repeat(6,minmax(0,1fr))!important}.sm-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.sm-page{padding:10px}.sm-hero{padding:13px}.sm-counts div{font-size:10px}.sm-menu button{padding:12px}}
+.sm-nav{width:100%;box-sizing:border-box;margin:0 auto;flex-shrink:0}.sm-nav button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 4px;border-radius:999px;min-height:38px;font-size:14px}.sm-filter-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.sm-filter-row button,.sm-courses button{white-space:nowrap;min-width:0}.sm-courses{grid-template-columns:repeat(4,minmax(0,1fr))!important}.sm-map{grid-template-columns:repeat(22,minmax(0,1fr));gap:3px}.sm-map span{aspect-ratio:1.5;border-radius:3px}.sm-map-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.sm-map-header h2{margin:0}.sm-map-header button{white-space:nowrap;flex-shrink:0}.sm-map-panel[hidden]{display:none!important}@media(max-width:480px){.sm-nav button{font-size:12px}.sm-map{gap:2px}.sm-filter-row button{font-size:11px;padding-left:0;padding-right:0}.sm-map-header h2{font-size:14px}}
 </style>
 </head>
 <body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-brand-light selection:text-brand">
@@ -56,7 +57,7 @@
             <h1 class="font-serif-title text-base sm:text-lg font-bold text-ink truncate leading-tight">
               science_master
             </h1>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.4</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-light text-brand">v3.4.1</span><button id="manual-update" type="button" aria-label="最新版を確認する" title="最新版を確認する" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E4E0D8;border-radius:50%;color:#1E4E68;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-3L20 9M4 15l2.5 3a7 7 0 0 0 12-3"/></svg></button>
           </div>
           <p id="header-subtitle" class="text-[10px] sm:text-xs text-muted truncate">全330問（三田175・神大附112）｜Tomo: 0pt</p>
         </div>
@@ -91,15 +92,7 @@
           <strong id="header-review-count" class="text-phy font-bold">0</strong>
         </div>
 
-        <!-- 戦績・弱点モーダルボタン -->
-        <button
-          id="open-stats-btn"
-          type="button"
-          class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs font-bold border border-sand bg-card hover:border-brand text-ink transition flex items-center gap-1.5"
-        >
-          <span>🏅</span>
-          <span>戦績・弱点</span>
-        </button>
+
       </div>
     </div>
     <div id="offline-status" role="status" aria-live="polite" style="font-size:11px;text-align:center;padding:3px 8px;color:#646B73">オフライン準備中…</div>
@@ -110,8 +103,84 @@
        ===================================================================== -->
 <nav class="sm-nav" aria-label="メインメニュー"><button id="nav-home" aria-current="page">⌂ HOME</button><button id="nav-study">📖 学習</button><button id="nav-progress">📊 戦績・進捗</button></nav>
 <section id="home-page" class="sm-page"><div class="sm-hero"><p>MY LEARNING RECORD</p><h2>全330問への挑戦</h2><div class="sm-line"><span>総合スコア</span><strong id="home-score"></strong></div><div class="sm-line"><span>学習網羅率</span><span id="home-coverage"></span></div><div class="sm-bar" id="home-cover-bar"></div><div class="sm-line"><span>👑 殿堂入りチャレンジ</span><span id="home-mastery"></span></div><div class="sm-bar" id="home-master-bar"></div><div class="sm-counts" id="home-counts"></div></div>
-<div class="sm-menu"><button id="home-resume" hidden>⏯ 続きから再開<small id="home-resume-label"></small></button><button id="home-start">▶ 学習スタート<small>出題条件を選んで学習</small></button><button id="home-new">📖 未学習に挑戦<small id="home-new-label"></small></button><button id="home-review">🔥 弱点克服<small id="home-review-label"></small></button><button id="home-checking">👑 殿堂入りへの挑戦<small id="home-checking-label"></small></button><button id="home-sanda" style="color:#B91C1C">🎯 三田学園<small>志望校別対策</small></button><button id="home-kobe" style="color:#0369A1">⚓ 神戸大附属<small>適性検査・探究対策</small></button><button id="home-map">📊 コンプリートマップ<small>分野・単元・全問題の進捗</small></button></div><p class="text-xs text-muted">学習記録のない問題は「未学習」と表示します。</p></section>
-<section id="progress-page" class="sm-page" hidden><div class="sm-card"><h2>📊 学習進捗</h2><div id="progress-summary"></div><p class="sm-legend">🟩 殿堂入り　🟦 確認中　🟧 要復習　⬜ 未学習（記録なし）</p><button id="progress-stats" class="px-3 py-2 rounded-xl bg-brand text-white font-bold text-sm">🏅 詳細戦績・弱点リスト</button></div><div class="sm-card"><h2>分野別・単元別進捗</h2><div id="progress-fields"></div></div><div class="sm-card"><h2>全330問 コンプリートマップ</h2><p class="sm-legend">分野を開いて問題番号をタップすると、問題と学習状態を確認できます。</p><div id="map-detail" class="sm-detail" hidden></div><div id="progress-map"></div></div></section>
+<div class="sm-menu"><button id="home-resume" hidden>⏯ 続きから再開<small id="home-resume-label"></small></button><button id="home-start">▶ 学習スタート<small>出題条件を選んで学習</small></button><button id="home-new">📖 未学習に挑戦<small id="home-new-label"></small></button><button id="home-review">🔥 弱点克服<small id="home-review-label"></small></button><button id="home-checking">👑 殿堂入りへの挑戦<small id="home-checking-label"></small></button><button id="home-sanda" style="color:#B91C1C">🎯 三田学園<small>志望校別対策</small></button><button id="home-kobe" style="color:#0369A1">⚓ 神戸大附属<small>適性検査・探究対策</small></button><button id="home-map">📊 コンプリートマップ<small>全330問の学習状態</small></button></div><p class="text-xs text-muted">学習記録のない問題は「未学習」と表示します。</p></section>
+<section id="progress-page" class="sm-page" hidden><div class="sm-card"><h2>📊 学習進捗</h2><div id="progress-summary"></div><p class="sm-legend">🟩 殿堂入り　🟦 確認中　🟧 要復習　⬜ 未学習（記録なし）</p></div><div class="sm-card space-y-4"><h2>詳細戦績・要復習</h2>        <div class="bg-brand text-white rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-white/75 font-bold tracking-wider">PLAYER RECORD</div>
+              <div class="text-xl sm:text-2xl font-bold flex items-center gap-2 mt-0.5">
+                <span>👤</span>
+                <span id="stat-current-user-name">Tomo</span>
+              </div>
+            </div>
+            <div class="text-right tabular-nums">
+              <div class="text-[11px] text-white/75 font-bold">総合スコア</div>
+              <div class="text-2xl sm:text-3xl font-black tracking-tight">
+                <span id="stat-user-score">0</span>
+                <span class="text-xs font-bold ml-0.5">pt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/85 font-bold">👑 全問殿堂入りチャレンジ</span>
+              <span id="stat-mastery-ratio" class="font-bold tabular-nums">0 / 0問（0%）</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="stat-mastery-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
+              <div class="text-white/80 text-[10px]">💪 弱点克服</div>
+              <strong id="stat-overcome" class="text-sm tabular-nums">0回</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
+              <div class="text-white/80 text-[10px]">⚡ 最大連続</div>
+              <strong id="stat-max-streak" class="text-sm tabular-nums">0問</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
+              <div class="text-white/80 text-[10px]">⏱ 最速平均</div>
+              <strong id="stat-best-avg" class="text-sm tabular-nums">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-bio-light rounded-xl p-2.5 border border-bio/20">
+            <div class="text-[11px] text-bio font-bold">👑 殿堂入り</div>
+            <div id="stat-mastered" class="text-xl font-bold text-bio tabular-nums">0</div>
+          </div>
+          <div class="bg-brand-light rounded-xl p-2.5 border border-brand/20">
+            <div class="text-[11px] text-brand font-bold">🌱 確認中(1回)</div>
+            <div id="stat-checking" class="text-xl font-bold text-brand tabular-nums">0</div>
+          </div>
+          <div class="bg-phy-light rounded-xl p-2.5 border border-phy/20">
+            <div class="text-[11px] text-phy font-bold">🔥 要復習</div>
+            <div id="stat-review" class="text-xl font-bold text-phy tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-muted tracking-wider">🔥 要復習リスト</h3>
+            <button id="btn-jump-weak-from-modal" type="button" class="text-[11px] font-bold text-phy hover:underline">
+              弱点だけすぐ解く →
+            </button>
+          </div>
+          <div id="weak-list-box" class="bg-linen rounded-xl border border-sand p-3 max-h-44 overflow-y-auto space-y-1.5 text-xs">
+            <p class="text-muted">まだ要復習の問題はありません。</p>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-sand flex justify-end">
+          <button id="btn-open-reset-confirm" type="button" class="text-xs text-muted hover:text-ink underline underline-offset-2">
+            <span id="reset-target-user-label">Tomo</span> の学習履歴をリセット
+          </button>
+        </div>
+</div><div class="sm-card"><h2>分野別・単元別進捗</h2><div id="progress-fields"></div></div><div class="sm-card"><div class="sm-map-header"><h2>全330問 コンプリートマップ</h2><button id="map-toggle" type="button" aria-expanded="false" aria-controls="map-panel" class="px-2.5 py-1 rounded-full border border-sand text-xs font-bold text-muted">▼ 広げる</button></div><div id="map-panel" class="sm-map-panel" hidden><div id="progress-map" class="sm-map" role="img" aria-label="全330問の学習状態"></div><p class="sm-legend" id="map-legend"></p></div></div></section>
   <main id="study-page" hidden class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4">
 
     <!-- 1. 出題条件フィルターカード -->
@@ -170,9 +239,9 @@
           </div>
         </div>
 
-        <!-- 4. 出題タイプ ＆ 5. 出題コース -->
+        <!-- 4. 出題タイプ ＆ 6. 出題数 -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-          <div class="md:col-span-7 space-y-1.5">
+          <div class="space-y-1.5" style="grid-column:1/-1">
             <label class="block text-xs font-bold text-muted tracking-wider">4. 出題タイプ</label>
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-type="All" class="type-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">All</button>
@@ -181,29 +250,30 @@
               <button type="button" data-type="なぜ？理由" class="type-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand truncate">🔍なぜ？</button>
             </div>
           </div>
-          <div class="md:col-span-5 space-y-1.5">
+        </div>
+        <div class="space-y-1.5" id="learning-filter-row"><label class="block text-xs font-bold text-muted tracking-wider">5. 学習状態</label><div class="sm-filter-row"><button type="button" data-learning="all" class="learning-btn py-2 px-1 rounded-xl text-xs border bg-linen border-sand">All</button><button type="button" data-learning="unseen" class="learning-btn py-2 px-1 rounded-xl text-xs border bg-linen border-sand">未学習</button><button type="button" data-learning="checking" class="learning-btn py-2 px-1 rounded-xl text-xs border bg-linen border-sand">確認中</button><button type="button" data-learning="review" class="learning-btn py-2 px-1 rounded-xl text-xs border bg-linen border-sand">要復習</button><button type="button" data-learning="mastered" class="learning-btn py-2 px-1 rounded-xl text-xs border bg-linen border-sand">殿堂入り</button></div></div>
+
+        <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-muted tracking-wider">5. 出題コース</label>
+              <label class="block text-xs font-bold text-muted tracking-wider">6. 出題数</label>
               <span id="deck-summary-label" class="text-xs font-bold text-brand tabular-nums">5問出題</span>
             </div>
             <div class="grid grid-cols-4 gap-1.5 sm-courses">
               <button type="button" data-course="quick" class="course-btn py-2 px-1 rounded-xl text-xs font-bold border transition bg-brand text-white border-brand">5問</button>
               <button type="button" data-course="standard" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">10問</button>
+              <button type="button" data-course="twenty" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border bg-linen border-sand">20問</button>
               <button type="button" data-course="all" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-ink border-sand hover:border-brand">全問</button>
-              <button type="button" data-course="review" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border transition bg-linen text-phy border-sand hover:border-phy">🔥弱点</button>
-              <button type="button" data-course="unseen" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border bg-linen border-sand">未学習</button><button type="button" data-course="checking" class="course-btn py-2 px-1 rounded-xl text-xs font-medium border bg-linen border-sand">確認中</button>
             </div>
           </div>
-        </div>
 
         <!-- 弱点絞り込みバー -->
         <div id="weak-reason-filter-bar" class="hidden bg-phy-light/70 border border-phy/25 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-phy">🔥 弱点の絞り込み：</span>
+          <span class="font-bold text-phy">要復習の絞り込み：</span>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-weak-filter="all" class="weak-filter-btn px-2.5 py-1 rounded-lg font-bold bg-phy text-white transition">すべて</button><button type="button" data-weak-filter="review-only" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand">要復習のみ</button>
+            <button type="button" data-weak-filter="all" class="weak-filter-btn px-2.5 py-1 rounded-lg font-bold bg-phy text-white transition">すべて</button>
             <button type="button" data-weak-filter="memory" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">🧠 記憶抜け</button>
             <button type="button" data-weak-filter="logic" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-phy transition">📐 解き方ミス</button>
-            <button type="button" data-weak-filter="checking" class="weak-filter-btn px-2.5 py-1 rounded-lg font-medium bg-card text-ink border border-sand hover:border-brand transition">🌱 あと1回で殿堂</button>
+            
           </div>
         </div>
 
@@ -411,93 +481,6 @@
   <!-- =====================================================================
        モーダル：マイ戦績カード ＆ 要復習リスト
        ===================================================================== -->
-  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-[1px] p-4 flex items-center justify-center" role="dialog" aria-modal="true">
-    <div class="bg-card rounded-2xl border border-sand max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-xl">
-      <div class="px-5 py-4 border-b border-sand flex items-center justify-between">
-        <h2 class="font-serif-title text-base sm:text-lg font-bold text-ink">🏅 マイ戦績カード ＆ 弱点</h2>
-        <button id="close-stats-modal" type="button" class="text-muted hover:text-ink font-bold px-2 py-1">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-5 text-sm">
-        <div class="bg-brand text-white rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <div class="text-[11px] text-white/75 font-bold tracking-wider">PLAYER RECORD</div>
-              <div class="text-xl sm:text-2xl font-bold flex items-center gap-2 mt-0.5">
-                <span>👤</span>
-                <span id="stat-current-user-name">Tomo</span>
-              </div>
-            </div>
-            <div class="text-right tabular-nums">
-              <div class="text-[11px] text-white/75 font-bold">総合スコア</div>
-              <div class="text-2xl sm:text-3xl font-black tracking-tight">
-                <span id="stat-user-score">0</span>
-                <span class="text-xs font-bold ml-0.5">pt</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-white/85 font-bold">👑 全問殿堂入りチャレンジ</span>
-              <span id="stat-mastery-ratio" class="font-bold tabular-nums">0 / 0問（0%）</span>
-            </div>
-            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
-              <div id="stat-mastery-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
-            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
-              <div class="text-white/80 text-[10px]">💪 弱点克服</div>
-              <strong id="stat-overcome" class="text-sm tabular-nums">0回</strong>
-            </div>
-            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
-              <div class="text-white/80 text-[10px]">⚡ 最大連続</div>
-              <strong id="stat-max-streak" class="text-sm tabular-nums">0問</strong>
-            </div>
-            <div class="bg-white/10 rounded-xl px-2.5 py-2 text-center">
-              <div class="text-white/80 text-[10px]">⏱ 最速平均</div>
-              <strong id="stat-best-avg" class="text-sm tabular-nums">--</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="bg-bio-light rounded-xl p-2.5 border border-bio/20">
-            <div class="text-[11px] text-bio font-bold">👑 殿堂入り</div>
-            <div id="stat-mastered" class="text-xl font-bold text-bio tabular-nums">0</div>
-          </div>
-          <div class="bg-brand-light rounded-xl p-2.5 border border-brand/20">
-            <div class="text-[11px] text-brand font-bold">🌱 確認中(1回)</div>
-            <div id="stat-checking" class="text-xl font-bold text-brand tabular-nums">0</div>
-          </div>
-          <div class="bg-phy-light rounded-xl p-2.5 border border-phy/20">
-            <div class="text-[11px] text-phy font-bold">🔥 要復習</div>
-            <div id="stat-review" class="text-xl font-bold text-phy tabular-nums">0</div>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-muted tracking-wider">🔥 要復習リスト</h3>
-            <button id="btn-jump-weak-from-modal" type="button" class="text-[11px] font-bold text-phy hover:underline">
-              弱点だけすぐ解く →
-            </button>
-          </div>
-          <div id="weak-list-box" class="bg-linen rounded-xl border border-sand p-3 max-h-44 overflow-y-auto space-y-1.5 text-xs">
-            <p class="text-muted">まだ要復習の問題はありません。</p>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-sand flex justify-end">
-          <button id="btn-open-reset-confirm" type="button" class="text-xs text-muted hover:text-ink underline underline-offset-2">
-            <span id="reset-target-user-label">Tomo</span> の学習履歴をリセット
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- リセット確認モーダル -->
   <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-ink/50 p-4 flex items-center justify-center" role="dialog" aria-modal="true">
     <div class="bg-card rounded-2xl border border-sand max-w-sm w-full p-5 space-y-4 shadow-xl">
@@ -521,7 +504,7 @@
     // =========================================================================
     // 1. アプリ基本設定・定数・SVG記憶リンク図解（全51種）
     // =========================================================================
-    const APP_VERSION = 'v3.4-offline (base v3.4-ready-overlay-complete)';
+    const APP_VERSION = 'v3.4.1-offline (base v3.4-ready-overlay-complete)';
     const FAMILY_STORAGE_KEY = 'science_master_family_v1';
     const RESUME_STORAGE_KEY = 'science_master_resume_v1';
     const USER_COOKIE_KEY = 'science_master_user';
@@ -1025,6 +1008,7 @@
       level: 'All',
       type: 'All',
       course: 'quick',
+      learning: 'all',
       weakFilter: 'all',
       isFilterOpen: true,
       deck: [],
@@ -1193,7 +1177,7 @@
           unit: state.unit,
           level: state.level,
           type: state.type,
-          course: state.course, weakFilter: state.weakFilter,
+          course: state.course, learning: state.learning, weakFilter: state.weakFilter,
           remainingIds,
           savedAt: Date.now()
         };
@@ -1391,16 +1375,19 @@
       }).join('');
     }
 
+    function restoreCourse(saved){const old=saved.course;state.learning=saved.learning||(['unseen','review','checking','mastered'].includes(old)?old:'all');state.course=['quick','standard','twenty','all'].includes(old)?old:'all';state.weakFilter=['memory','logic'].includes(saved.weakFilter)?saved.weakFilter:'all';if(!saved.learning&&old==='review'&&saved.weakFilter==='checking')state.learning='checking';}
     function updateFilterSummaryBar() {
       const examNames = { general: '📚一般全問', sanda: '🎯三田学園', kobe: '⚓神戸大附属' };
-      const courseNames = { quick: '5問', standard: '10問', all: '全問', review: '🔥弱点', unseen: '未学習', checking: '確認中' };
+      const courseNames = { quick: '5問', standard: '10問', twenty:'20問', all: '全問' };
+      const learningNames={all:'All',unseen:'未学習',checking:'確認中',review:'要復習',mastered:'殿堂入り'};
+      for(const k of ['course','learning']) document.querySelectorAll('[data-'+k+']').forEach(b=>{const a=b.dataset[k]===state[k];b.style.background=a?'#1E4E68':'#F7F5F0';b.style.color=a?'white':'#26292E';b.style.fontWeight=a?'700':'500';b.setAttribute('aria-pressed',String(a));});
       const unitLabel = state.unit === 'All' ? '全単元' : state.unit;
       const levelLabel = state.level === 'All' ? '全レベル' : `★${state.level}`;
       document.getElementById('filter-summary-pills').textContent =
-        `${examNames[state.exam]} / ${state.field} / ${unitLabel} / ${levelLabel} / ${courseNames[state.course]}`;
+        `${examNames[state.exam]} / ${state.field} / ${unitLabel} / ${levelLabel} / ${learningNames[state.learning]} / ${courseNames[state.course]}`;
 
       const weakBar = document.getElementById('weak-reason-filter-bar');
-      if (state.course === 'review') {weakBar.classList.remove('hidden');document.querySelectorAll('[data-weak-filter]').forEach(b=>{const a=b.dataset.weakFilter===state.weakFilter;b.style.background=a?'#C96A1B':'#FFFFFF';b.style.color=a?'white':'#26292E';});}
+      if (state.learning === 'review') {weakBar.classList.remove('hidden');document.querySelectorAll('[data-weak-filter]').forEach(b=>{const a=b.dataset.weakFilter===state.weakFilter;b.style.background=a?'#C96A1B':'#FFFFFF';b.style.color=a?'white':'#26292E';});}
       else weakBar.classList.add('hidden');
     }
 
@@ -1414,15 +1401,16 @@
         if (state.type !== 'All' && q.type !== state.type) return false;
 
         const rec = statusMap[q.id];
-        if (state.course === 'unseen') return !rec;
-        if (state.course === 'checking') return rec?.status === 'checking';
-        if (state.course === 'review') {
+        if (state.learning === 'unseen') return !rec;
+        if (state.learning === 'checking') return rec?.status === 'checking';
+        if (state.learning === 'mastered') return rec?.status === 'mastered';
+        if (state.learning === 'review') {
           if (!rec) return false;
           if (state.weakFilter === 'review-only') return rec.status === 'review';
           if (state.weakFilter === 'memory') return rec.status === 'review' && rec.reason === 'memory';
           if (state.weakFilter === 'logic') return rec.status === 'review' && rec.reason === 'logic';
           if (state.weakFilter === 'checking') return rec.status === 'checking';
-          return rec.status === 'review' || rec.status === 'checking';
+          return rec.status === 'review';
         }
         return true;
       });
@@ -1430,6 +1418,7 @@
       if (shouldShuffle) pool = shuffleArray(pool);
       if (state.course === 'quick') pool = pool.slice(0, 5);
       else if (state.course === 'standard') pool = pool.slice(0, 10);
+      else if (state.course === 'twenty') pool = pool.slice(0, 20);
 
       state.deck = pool;
       state.currentIndex = 0;
@@ -1680,8 +1669,10 @@
       document.getElementById('progress-summary').innerHTML=dashRow('学習網羅率',QUESTIONS)+`<p class="sm-line">殿堂入り ${dashRatio(c.mastered,n)}</p>`;
       const fields=[...new Set(QUESTIONS.map(q=>q.field))];
       document.getElementById('progress-fields').innerHTML=fields.map(f=>{const pool=QUESTIONS.filter(q=>q.field===f);return `<details><summary>${f}（${pool.length}問）</summary>${dashRow(f,pool)}${[...new Set(pool.map(q=>q.unit))].map(u=>dashRow(u,pool.filter(q=>q.unit===u))).join('')}</details>`;}).join('');
-      document.getElementById('progress-map').innerHTML=fields.map(f=>`<details><summary>${f}（${QUESTIONS.filter(q=>q.field===f).length}問）</summary><div class="sm-map">${QUESTIONS.map((q,i)=>q.field===f?`<button type="button" data-map-index="${i}" data-status="${dashStatus(q)}" aria-label="問題${i+1} ${dashLabels[dashStatus(q)]}">${i+1}</button>`:'').join('')}</div></details>`).join('');
-      document.getElementById('map-detail').hidden=true;
+      if(!document.getElementById('map-panel').hidden) renderCompleteMap();
+    }
+    function renderCompleteMap(){const c=dashCounts(QUESTIONS);document.getElementById('progress-map').innerHTML=QUESTIONS.map(q=>`<span style="background:${dashColors[dashStatus(q)]}" aria-hidden="true"></span>`).join('');document.getElementById('map-legend').textContent=Object.keys(c).map(k=>`${dashLabels[k]} ${c[k]}問`).join(' ／ ');}
+    function toggleCompleteMap(open){document.getElementById('map-panel').hidden=!open;const b=document.getElementById('map-toggle');b.setAttribute('aria-expanded',String(open));b.textContent=open?'▲ たたむ':'▼ 広げる';if(open)renderCompleteMap();
     }
     function isActiveStudy(){return currentPage==='study'&&!updateAborted&&!state.isWaitingStart&&state.deck.length>0&&state.currentIndex<state.deck.length&&document.getElementById('result-screen').classList.contains('hidden');}
     function setPage(page){
@@ -1691,14 +1682,14 @@
       }
       currentPage=page; stopQuestionTimer();
       for(const p of ['home','study','progress']){document.getElementById(p+'-page').hidden=p!==page;const b=document.getElementById('nav-'+p);if(p===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
-      refreshHistory();renderDashboard();updateResumeBanner();window.scrollTo(0,0);return true;
+      refreshHistory();updateGlobalStatsUI();updateResumeBanner();window.scrollTo(0,0);return true;
     }
     function startHomeCourse(course='quick',exam='general',weak='all'){
       if(isActiveStudy()){if(!confirm('現在の学習を中断しますか？'))return;document.getElementById('btn-abort-session').click();}
       if(!setPage('study'))return;
       document.querySelector(`[data-exam="${exam}"]`).click();
       document.querySelector('[data-level="All"]').click(); document.querySelector('[data-type="All"]').click();
-      state.weakFilter=weak;document.querySelector(`[data-course="${course}"]`).click();
+      state.weakFilter=weak;state.learning=['unseen','review','checking','mastered'].includes(course)?course:'all';state.course=state.learning==='all'?course:'all';buildDeck(true);
       setFilterOpen(course==='quick');
     }
     function bindDashboard(){
@@ -1709,10 +1700,9 @@
       document.getElementById('home-checking').onclick=()=>startHomeCourse('checking');
       document.getElementById('home-sanda').onclick=()=>startHomeCourse('quick','sanda');
       document.getElementById('home-kobe').onclick=()=>startHomeCourse('quick','kobe');
-      document.getElementById('home-map').onclick=()=>setPage('progress');
+      document.getElementById('home-map').onclick=()=>{if(setPage('progress')){toggleCompleteMap(true);document.getElementById('map-toggle').scrollIntoView({block:'center'});}};
       document.getElementById('home-resume').onclick=()=>{if(setPage('study'))document.getElementById('btn-resume-session').click();};
-      document.getElementById('progress-stats').onclick=()=>{updateGlobalStatsUI();document.getElementById('stats-modal').classList.remove('hidden');};
-      document.getElementById('progress-map').onclick=e=>{const b=e.target.closest('[data-map-index]');if(!b)return;const q=QUESTIONS[Number(b.dataset.mapIndex)];const detail=document.getElementById('map-detail');detail.replaceChildren();const t=document.createElement('p');t.textContent=`No.${Number(b.dataset.mapIndex)+1} ｜ ${q.field}・${q.unit} ｜ ${dashLabels[dashStatus(q)]}：${q.prompt}`;detail.append(t);const start=document.createElement('button');start.textContent='この問題を学習';start.onclick=()=>{startHomeCourse('all');state.deck=[q];state.currentIndex=0;document.getElementById('deck-summary-label').textContent='1問出題';setFilterOpen(false);renderCurrentQuestion(true);};detail.append(start);detail.hidden=false;detail.scrollIntoView({block:'nearest'});};
+      document.getElementById('map-toggle').onclick=()=>toggleCompleteMap(document.getElementById('map-panel').hidden);
     }
 
     function updateGlobalStatsUI() {
@@ -1790,7 +1780,7 @@
         saveFamilyStore();
         updateResumeBanner();
         buildDeck(true);
-        showToast(`👤 ${familyStore.activeUser} に切り替えました`);
+        updateGlobalStatsUI();showToast(`👤 ${familyStore.activeUser} に切り替えました`);
       });
 
       document.getElementById('filter-toggle-bar').addEventListener('click', () => setFilterOpen(!state.isFilterOpen));
@@ -1868,8 +1858,9 @@
         });
       });
 
+      document.querySelectorAll('[data-learning]').forEach(b=>b.addEventListener('click',()=>{state.learning=b.dataset.learning;state.weakFilter='all';buildDeck(true);}));
       document.querySelectorAll('[data-weak-filter]').forEach(b=>b.addEventListener('click',()=>{state.weakFilter=b.dataset.weakFilter;buildDeck(true);}));
-      document.getElementById('btn-jump-weak-from-modal').addEventListener('click',()=>{document.getElementById('stats-modal').classList.add('hidden');startHomeCourse('review','general','review-only');});
+      document.getElementById('btn-jump-weak-from-modal').addEventListener('click',()=>{startHomeCourse('review','general','review-only');});
       document.getElementById('shuffle-restart-btn').addEventListener('click', () => {
         buildDeck(true);
         showToast('問題をシャッフルしました！');
@@ -1921,7 +1912,7 @@
           state.exam = saved.exam || 'general';
           state.field = saved.field || 'All';
           state.unit = saved.unit || 'All';
-          state.level=saved.level||'All'; state.type=saved.type||'All'; state.course=saved.course||'quick'; state.weakFilter=saved.weakFilter||'all';
+          state.level=saved.level||'All'; state.type=saved.type||'All'; restoreCourse(saved);
           renderFieldButtons();
           syncUnitDropdown();
           for(const key of ['exam','level','type','course']) document.querySelectorAll('[data-'+key+']').forEach(b=>{const a=b.dataset[key]===state[key];b.style.background=a?'#1E4E68':'';b.style.color=a?'#FFFFFF':'';});
@@ -1953,18 +1944,11 @@
       });
 
       document.getElementById('btn-retry-review').addEventListener('click', () => {
-        state.course = 'review';
+        state.learning = 'review'; state.weakFilter='all'; state.course='all';
         buildDeck(true);
       });
       document.getElementById('btn-result-home').addEventListener('click',()=>setPage('home'));
       document.getElementById('btn-retry-same').addEventListener('click', () => buildDeck(true));
-
-      const statsModal = document.getElementById('stats-modal');
-      document.getElementById('open-stats-btn').addEventListener('click', () => {
-        updateGlobalStatsUI();
-        statsModal.classList.remove('hidden');
-      });
-      document.getElementById('close-stats-modal').addEventListener('click', () => statsModal.classList.add('hidden'));
 
       const resetModal = document.getElementById('reset-confirm-modal');
       document.getElementById('btn-open-reset-confirm').addEventListener('click', () => resetModal.classList.remove('hidden'));
@@ -1976,7 +1960,7 @@
         if(!saveFamilyStore()){familyStore.users[familyStore.activeUser]=oldProfile;return;}
         resetModal.classList.add('hidden');
         buildDeck(true);
-        showToast('学習履歴をリセットしました');
+        updateGlobalStatsUI();showToast('学習履歴をリセットしました');
       });
     });
   </script>
@@ -1988,7 +1972,7 @@
     const SNAP = 'science_master_update_snapshot_v1';
     let reg, prepared = false, checking = false, pending = false, switching = false, changed = false, timer;
     const visible = id => !document.getElementById(id).classList.contains('hidden');
-    const safe = () => document.visibilityState === 'visible' && !visible('stats-modal') && !visible('reset-confirm-modal') && (currentPage==='home' || (currentPage==='study' && (updateAborted || state.isWaitingStart || !state.deck.length || visible('result-screen'))));
+    const safe = () => document.visibilityState === 'visible' && !visible('reset-confirm-modal') && (currentPage==='home' || (currentPage==='study' && (updateAborted || state.isWaitingStart || !state.deck.length || visible('result-screen'))));
     const show = () => { el.textContent = prepared ? '✓ オフライン準備完了' + (navigator.onLine ? '' : ' ｜ オフラインで学習中') : 'オフライン未準備（通信できる状態で開いてください）'; el.style.color = prepared ? '#1E7A5C' : '#646B73'; };
     function ask(worker, type, timeout=5000) {
       return new Promise((resolve,reject) => {
@@ -2004,7 +1988,7 @@
     }
     function snapshot() {
       const config = {};
-      for (const k of ['exam','field','unit','level','type','course','weakFilter','isFilterOpen']) config[k]=state[k];
+      for (const k of ['exam','field','unit','level','type','course','learning','weakFilter','isFilterOpen']) config[k]=state[k];
       sessionStorage.setItem(SNAP,JSON.stringify({page:currentPage,config, ids:state.deck.map(q=>q.id), index:state.currentIndex, stats:state.sessionStats, streak:state.streak, result:visible('result-screen'), aborted:updateAborted}));
     }
     function reload() {
@@ -2057,7 +2041,7 @@
           for(const k of ['exam','field']) document.querySelectorAll('[data-'+k+']').forEach(b=>{if(b.dataset[k]===c[k]) b.click();});
           const unit=document.getElementById('unit-select'); unit.value=c.unit; if(unit.value) unit.dispatchEvent(new Event('change')); else unit.value='All';
           for(const k of ['level','type','course']) document.querySelectorAll('[data-'+k+']').forEach(b=>{if(b.dataset[k]===c[k]) b.click();});
-          state.weakFilter=c.weakFilter; buildDeck(false); setFilterOpen(c.isFilterOpen);
+          restoreCourse(c); buildDeck(false); setFilterOpen(c.isFilterOpen);
           const map=new Map(QUESTIONS.map(q=>[q.id,q]));
           if(saved.page==='study') {
             setPage('study');
@@ -2069,7 +2053,7 @@
       } catch (_) {}
       // UI transitions only; no periodic network checks or focus/return checks.
       const observer=new MutationObserver(()=>{ if(!pending&&!changed) return; clearTimeout(timer); timer=setTimeout(apply,80); });
-      for(const id of ['ready-overlay','result-screen','filter-panel-body','stats-modal','reset-confirm-modal']) observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
+      for(const id of ['ready-overlay','result-screen','filter-panel-body','reset-confirm-modal']) observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
       document.addEventListener('click',e=>{ if(switching){e.preventDefault();e.stopImmediatePropagation();} },true);
       document.addEventListener('click',()=>{ if(pending||changed) {clearTimeout(timer);timer=setTimeout(apply,80);} });
       button.addEventListener('click',()=>check(true));
